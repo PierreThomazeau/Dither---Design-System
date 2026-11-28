@@ -134,6 +134,10 @@
         {
           "path": "registry/dither/lib/moment-settings.tsx",
           "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/dither-gather.tsx",
+          "type": "registry:lib"
         }
       ]
     },

@@ -46,8 +46,9 @@ function makeParticles(el: HTMLElement, w: number, h: number): Particle[] {
       out.push({
         x,
         y,
-        vx: (Math.random() - 0.3) * 40,
-        vy: -20 - Math.random() * 40,
+        // Dust in a light wind: up and to the right, each grain at its own pace.
+        vx: 24 + Math.random() * 70,
+        vy: -18 - Math.random() * 46,
         delay: (x / w) * 0.45 + Math.random() * 0.12,
         color: `rgb(${c.join(",")})`,
       });
@@ -119,11 +120,13 @@ function Disintegrate({ gone = false, onGone, reassemble = false, duration = 900
       ctx.clearRect(-pad, -pad, w + pad * 2, h + pad * 2);
       for (const p of parts) {
         const t = Math.max(0, T - p.delay * total);
-        const life = Math.max(0, 1 - t / (total * 0.55));
+        const life = Math.max(0, 1 - Math.pow(t / (total * 0.6), 1.6));
         if (life <= 0) continue;
         ctx.globalAlpha = life;
         ctx.fillStyle = p.color;
-        ctx.fillRect(p.x + p.vx * t, p.y + p.vy * t + 160 * t * t, DITHER_DOT, DITHER_DOT);
+        // Slight sway, then a gentle sink as the grain fades.
+        const sway = Math.sin(t * 9 + p.x * 0.05) * 3 * t;
+        ctx.fillRect(p.x + p.vx * t + sway, p.y + p.vy * t + 38 * t * t, DITHER_DOT, DITHER_DOT);
       }
       ctx.globalAlpha = 1;
       if (elapsed < total) raf = requestAnimationFrame(frame);

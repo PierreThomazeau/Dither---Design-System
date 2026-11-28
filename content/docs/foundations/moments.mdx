@@ -13,7 +13,7 @@ A moment is a product event with one choreography across the whole system. Emit 
 
 | Moment | Look | Companion | Sound (off by default) | Haptics |
 | --- | --- | --- | --- | --- |
-| `success` | The signature sweep: a band of 2px dots in the chart colours | Bravo, rainbow through the body | Two-note chime | Short double tap |
+| `success` | The signature: a soft aurora in the chart colours with a 2px dither edge, rising once | Bravo, rainbow through the body | Two-note chime | Short double tap |
 | `upload` | Same signature, the preview develops | Bravo | Rising notes | Ripple |
 | `delete` | The element disintegrates into dots, the row collapses | Shrugs; judges you after 4 deletes in 8 s | Soft falling blip | One tap |
 | `undo` | The dots gather back into place | Relieved blink | Rising blip | Light double tap |
@@ -54,6 +54,17 @@ The same band, once, through any `relative overflow-hidden` surface (buttons and
 
 ```tsx
 <Button><MomentSweep play={publishedCount} direction="right" />Publish</Button>
+```
+
+## Gather
+
+The 100 % moment: the dots of a finished progress take off, fly in soft arcs and settle on the grid of the target (a thumbnail, a table), coloured along the signature, then the content develops there. File Drop and the Data import screen use it.
+
+```tsx
+import { gatherDots } from "@/lib/dither-gather";
+
+await gatherDots({ from: bar.getBoundingClientRect(), to: preview.getBoundingClientRect() });
+setReady(true); // DitherDevelop reveals the content
 ```
 
 ## Disintegrate

@@ -5,6 +5,7 @@ import { Alert02Icon, Cancel01Icon, CloudUploadIcon, File02Icon, RefreshIcon } f
 
 import { DitherFill } from "@/registry/dither/lib/dither";
 import { DitherDevelop } from "@/registry/dither/lib/dither-develop";
+import { gatherDots } from "@/registry/dither/lib/dither-gather";
 import { Disintegrate } from "@/registry/dither/lib/disintegrate";
 import { Icon } from "@/registry/dither/lib/icon";
 import { MomentSweep } from "@/registry/dither/lib/moment-sweep";
@@ -19,6 +20,7 @@ import { toast } from "@/registry/dither/ui/toast";
  *  - drag a file anywhere on the page: the zone's halo lights up in the
  *    brand colours and breathes; over the zone it tightens
  *  - uploading: progress as dither density (dots light up)
+ *  - 100 %: the progress dots take off and gather into the thumbnail
  *  - done: the signature sweep crosses the card, the preview develops,
  *    moment "upload" (companion bravo, sound / haptics if on)
  *  - too big / failed: short error pulse, moment "error", Retry
@@ -29,7 +31,7 @@ import { toast } from "@/registry/dither/ui/toast";
 
 export type UploadFn = (file: File, onProgress: (percent: number) => void) => Promise<void>;
 
-type Item = { id: number; file: File; progress: number; status: "uploading" | "done" | "error"; error?: string; url?: string; gone?: boolean; back?: boolean };
+type Item = { id: number; file: File; progress: number; status: "uploading" | "gathering" | "done" | "error"; error?: string; url?: string; gone?: boolean; back?: boolean };
 
 export interface FileDropProps extends Omit<React.ComponentProps<"div">, "onChange"> {
   accept?: string;
@@ -57,8 +59,25 @@ const simulate: UploadFn = (file, onProgress) =>
 
 const formatSize = (b: number) => (b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1048576).toFixed(1)} MB`);
 
-function FileRow({ item, onRemove, onRetry }: { item: Item; onRemove: () => void; onRetry: () => void }) {
+function FileRow({ item, onRemove, onRetry, onGathered }: { item: Item; onRemove: () => void; onRetry: () => void; onGathered: () => void }) {
   const image = item.file.type.startsWith("image/") && item.url;
+  const barRef = React.useRef<HTMLDivElement>(null);
+  const thumbRef = React.useRef<HTMLDivElement>(null);
+  const gathered = React.useRef(onGathered);
+  React.useEffect(() => {
+    gathered.current = onGathered;
+  });
+  // 100 %: the bar's dots fly into the thumbnail, then the preview develops.
+  React.useEffect(() => {
+    if (item.status !== "gathering") return;
+    const from = barRef.current?.getBoundingClientRect(), to = thumbRef.current?.getBoundingClientRect();
+    if (!from || !to) return void gathered.current();
+    let alive = true;
+    gatherDots({ from, to, themeFrom: thumbRef.current ?? undefined }).then(() => alive && gathered.current());
+    return () => {
+      alive = false;
+    };
+  }, [item.status]);
   return (
     <div
       className={cn(
@@ -67,7 +86,7 @@ function FileRow({ item, onRemove, onRetry }: { item: Item; onRemove: () => void
       )}
     >
       {item.status === "done" ? <MomentSweep play={item.id} direction="right" duration={1000} /> : null}
-      <DitherDevelop ready={item.status === "done"} className="size-11 shrink-0 rounded-micro border bg-background-muted">
+      <DitherDevelop ref={thumbRef} ready={item.status === "done"} className="size-11 shrink-0 rounded-micro border bg-background-muted">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={item.url} alt="" className="size-11 object-cover" />
@@ -81,11 +100,13 @@ function FileRow({ item, onRemove, onRetry }: { item: Item; onRemove: () => void
         <div className="flex items-baseline justify-between gap-2">
           <span className="truncate text-sm font-medium">{item.file.name}</span>
           <span className="shrink-0 font-mono text-xs text-muted-foreground tabular">
-            {item.status === "uploading" ? `${Math.round(item.progress)}%` : formatSize(item.file.size)}
+            {item.status === "uploading" ? `${Math.round(item.progress)}%` : item.status === "gathering" ? "100%" : formatSize(item.file.size)}
           </span>
         </div>
-        {item.status === "uploading" ? (
-          <Progress variant="density" size="sm" value={item.progress} aria-label={`Uploading ${item.file.name}`} />
+        {item.status === "uploading" || item.status === "gathering" ? (
+          <div ref={barRef} className={cn("transition-opacity duration-300", item.status === "gathering" && "opacity-0")}>
+            <Progress variant="density" size="sm" value={item.progress} aria-label={`Uploading ${item.file.name}`} />
+          </div>
         ) : item.status === "error" ? (
           <span className="flex items-center gap-1 text-xs text-destructive-ink">
             <Icon icon={Alert02Icon} size={12} />
@@ -126,8 +147,7 @@ function FileDrop({ accept, multiple = true, maxSize = 10 * 1024 * 1024, upload 
     (id: number, file: File) => {
       upload(file, (progress) => patch(id, { progress }))
         .then(() => {
-          patch(id, { status: "done", progress: 100 });
-          emitMoment("upload", file.name);
+          patch(id, { status: "gathering", progress: 100 });
         })
         .catch((e: unknown) => {
           patch(id, { status: "error", error: e instanceof Error ? e.message : "Upload failed." });
@@ -255,6 +275,10 @@ function FileDrop({ accept, multiple = true, maxSize = 10 * 1024 * 1024, upload 
               <FileRow
                 item={item}
                 onRemove={() => remove(item)}
+                onGathered={() => {
+                  patch(item.id, { status: "done" });
+                  emitMoment("upload", item.file.name);
+                }}
                 onRetry={() => {
                   patch(item.id, { status: "uploading", progress: 0, error: undefined });
                   start(item.id, item.file);

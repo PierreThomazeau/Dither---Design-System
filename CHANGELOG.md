@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 · 2026-11-28
+
+- Moments redesigned: the signature is now a soft aurora in the chart colours riding a curved front, with an organic 2px dither edge, a smooth start and landing and a fade-out (toasts, buttons, develop).
+- Gather: at 100 % the progress dots fly in arcs and settle on the target before it develops (File Drop, Data import).
+- Disintegrate drifts like dust in a light wind; toasts enter with a light blur and zoom.
+- Showcase sorted by type (Dashboards, Workflows, AI, Account & settings) with four new screens: Files, Data import, Sign in, Upgrade.
+
 ## 0.2.0 · 2026-11-27
 
 ### Moments

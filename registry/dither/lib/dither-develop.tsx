@@ -27,7 +27,7 @@ export interface DitherDevelopProps extends React.ComponentProps<"div"> {
 
 type Phase = "loading" | "revealing" | "done";
 
-function DitherDevelop({ ready, placeholder, duration = 1100, moment, onRevealed, className, children, ...props }: DitherDevelopProps) {
+function DitherDevelop({ ready, placeholder, duration = 1500, moment, onRevealed, className, children, ...props }: DitherDevelopProps) {
   // Already ready on first render: no animation.
   const [phase, setPhase] = React.useState<Phase>(ready ? "done" : "loading");
   if (!ready && phase !== "loading") setPhase("loading");
@@ -80,8 +80,8 @@ function DitherDevelop({ ready, placeholder, duration = 1100, moment, onRevealed
       const p = Math.min(1, (now - t0) / total);
       const front = drawSweep(ctx, w, h, p, { dir: "up", colors, skeleton });
       // Content shows behind the band: everything below (front) from the bottom, softly.
-      const edge = Math.max(0, front - 8);
-      const mask = `linear-gradient(to top, #000 ${edge}px, transparent ${edge + 24}px)`;
+      const edge = Math.max(0, front - 12);
+      const mask = `linear-gradient(to top, #000 ${edge}px, transparent ${edge + 56}px)`;
       content.style.maskImage = content.style.webkitMaskImage = mask;
       if (p < 1) raf = requestAnimationFrame(frame);
       else finish();

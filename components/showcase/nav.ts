@@ -16,6 +16,7 @@ import {
   SparklesIcon,
   Target02Icon,
   UserMultiple02Icon,
+  Upload04Icon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 
@@ -41,6 +42,7 @@ export function northwind(active: string): Shell {
             { label: "Board", icon: KanbanIcon },
             { label: "Planning", icon: Calendar01Icon },
             { label: "Inbox", icon: Mail01Icon, count: 4 },
+            { label: "Files", icon: Folder02Icon },
             { label: "Reports", icon: Analytics01Icon },
             { label: "Settings", icon: Settings01Icon },
           ],
@@ -83,6 +85,7 @@ export function lumen(active: string): Shell {
             { label: "Revenue", icon: ChartHistogramIcon },
             { label: "Cash flow", icon: Wallet01Icon },
             { label: "Invoices", icon: Invoice03Icon, count: 31 },
+            { label: "Import", icon: Upload04Icon },
             { label: "Live", icon: Analytics01Icon },
           ],
           active,

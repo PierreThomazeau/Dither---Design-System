@@ -3,13 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 
-import { screens } from "@/components/showcase/screens";
+import { categories, screens } from "@/components/showcase/screens";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Badge } from "@/registry/dither/ui/badge";
 
 export const metadata: Metadata = {
   title: "Showcase",
-  description: "Twelve product screens built only with Dither components.",
+  description: "Sixteen product screens built only with Dither components, sorted by type.",
 };
 
 export default function ShowcaseIndex() {
@@ -19,11 +19,26 @@ export default function ShowcaseIndex() {
         <p className="text-sm font-medium text-muted-foreground">Dither / Showcase</p>
         <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Showcase</h1>
         <p className="max-w-2xl text-muted-foreground">
-          Twelve product screens assembled only from Dither components, blocks and charts. Every screen works in light and dark.
+          Sixteen product screens assembled only from Dither components, blocks and charts, sorted by type. Every screen works in light and dark;
+          the ones marked Moments play the success, gather and delete moments.
         </p>
+        <nav aria-label="Categories" className="flex flex-wrap gap-2 pt-2">
+          {categories.map((c) => (
+            <a key={c.id} href={`#${c.id}`} className="inline-flex h-control-sm items-center gap-2 rounded-control border bg-surface px-4 text-sm outline-none hover:bg-hover focus-visible:shadow-focus">
+              {c.title}
+              <span className="font-mono text-xs text-muted-foreground tabular">{screens.filter((s) => s.category === c.id).length}</span>
+            </a>
+          ))}
+        </nav>
       </header>
+      {categories.map((c) => (
+      <section key={c.id} id={c.id} className="flex scroll-mt-20 flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xl font-semibold tracking-tight">{c.title}</h2>
+          <p className="text-sm text-muted-foreground">{c.description}</p>
+        </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {screens.map((s, i) => (
+        {screens.filter((s) => s.category === c.id).map((s) => (
           <li key={s.slug}>
             <Link
               href={`/showcase/${s.slug}`}
@@ -45,7 +60,7 @@ export default function ShowcaseIndex() {
                   sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
                   className="hidden object-cover object-top-left transition-transform duration-(--duration-liquid) ease-(--ease-out-soft) group-hover:scale-[1.03] dark:block"
                 />
-                <Badge variant="tag" className="absolute top-3 left-3 tabular-nums">{String(i + 1).padStart(2, "0")}</Badge>
+                {s.moments ? <Badge variant="tag" className="absolute top-3 left-3">Moments</Badge> : null}
                 <span className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-full border bg-surface">
                   <Icon icon={ArrowUpRight01Icon} className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
@@ -59,6 +74,8 @@ export default function ShowcaseIndex() {
           </li>
         ))}
       </ul>
+      </section>
+      ))}
     </main>
   );
 }
