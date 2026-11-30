@@ -1040,9 +1040,11 @@ function Companion({
         hold("proud", 2200);
       } else if (name === "delete") {
         // Many deletes in a row: it starts judging.
+        const series = deletes.length > 0 && at - deletes[deletes.length - 1] < 3000;
         deletes.push(at);
         while (deletes.length && at - deletes[0] > 8000) deletes.shift();
-        a?.play("hop");
+        // Hop on the first delete only: in a quick series the mood speaks, not a bounce per row.
+        if (!series) a?.play("hop");
         hold(deletes.length >= 4 ? "disdainful" : "bored", deletes.length >= 4 ? 3200 : 1600);
       } else if (name === "undo") {
         a?.play("blink");
@@ -1095,7 +1097,8 @@ function Companion({
   }, []);
 
   const activate = () => {
-    api.current?.play("spin");
+    // A small hop answers the click (a full spin on every open got tiring).
+    api.current?.play("hop");
     setOpen((o) => !o);
   };
 
@@ -1195,6 +1198,9 @@ function CompanionLayer({ companion, className, children, ...props }: CompanionL
   const anchors = React.useRef<AnchorEntry[]>([]);
   const [anchor, setAnchor] = React.useState<AnchorEntry | null>(null);
   const [box, setBox] = React.useState<{ x: number; y: number; size: number } | null>(null);
+  // The companion renders at the largest size seen and is scaled down: gliding animates
+  // translate + scale only (no layout, no WebGL canvas resize on every frame).
+  const [base, setBase] = React.useState(0);
 
   const register = React.useCallback((a: AnchorEntry) => {
     anchors.current.push(a);
@@ -1212,6 +1218,7 @@ function CompanionLayer({ companion, className, children, ...props }: CompanionL
       const l = layer.getBoundingClientRect();
       const r = anchor.el.getBoundingClientRect();
       setBox({ x: r.left - l.left, y: r.top - l.top, size: anchor.size });
+      setBase((b) => Math.max(b, anchor.size));
     };
     // Fires once on observe, then whenever the layout around the anchor changes (new messages, streaming text).
     const ro = new ResizeObserver(update);
@@ -1227,12 +1234,12 @@ function CompanionLayer({ companion, className, children, ...props }: CompanionL
         <div
           aria-hidden={!anchor}
           className={cn(
-            "pointer-events-none absolute top-0 left-0 z-10 transition-[translate,width,height,opacity] duration-500 ease-(--motion-open-ease) motion-reduce:transition-none",
+            "pointer-events-none absolute top-0 left-0 z-10 origin-top-left transition-[translate,scale,opacity] duration-[350ms] ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none",
             !anchor && "opacity-0",
           )}
-          style={{ translate: `${box.x}px ${box.y}px`, width: box.size, height: box.size }}
+          style={{ translate: `${box.x}px ${box.y}px`, scale: base ? box.size / base : 1, width: base || box.size, height: base || box.size }}
         >
-          <Companion {...companion} size={box.size} style={{ width: "100%", height: "100%" }} />
+          <Companion {...companion} size={base || box.size} style={{ width: "100%", height: "100%" }} />
         </div>
       ) : null}
     </div>

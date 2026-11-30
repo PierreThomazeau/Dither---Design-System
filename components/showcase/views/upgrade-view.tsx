@@ -29,7 +29,7 @@ export function UpgradeView() {
 
   if (state === "paid")
     return (
-      <DitherDevelop ready className="mx-auto w-full max-w-lg">
+      <DitherDevelop ready duration={1500} className="mx-auto w-full max-w-lg">
         <section className="flex flex-col gap-5 rounded-surface border bg-surface p-6 shadow-xs">
           <span className="flex size-10 items-center justify-center rounded-full bg-positive/10 text-positive-ink">
             <Icon icon={CheckmarkCircle02Icon} />
@@ -121,7 +121,7 @@ export function UpgradeView() {
               }, 1100);
             }}
           >
-            <MomentSweep play={swept} direction="right" duration={1000} />
+            <MomentSweep play={swept} direction="right" duration={1100} />
             <Icon icon={CreditCardIcon} />
             Pay {fmt(yearly)}
           </Button>

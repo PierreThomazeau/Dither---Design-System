@@ -153,13 +153,13 @@ export interface MomentSweepProps extends Omit<React.ComponentProps<"canvas">, "
   /** Plays the sweep each time this value changes to something truthy (a counter, a status, true). */
   play: unknown;
   direction?: SweepDirection;
-  /** Duration in ms at normal motion (scaled by the viewer's motion intensity). */
+  /** Duration in ms at normal motion (scaled by the viewer's motion intensity). 650 for everyday actions; ~1100 for milestones (payment, sign in, import). */
   duration?: number;
   onDone?: () => void;
 }
 
 /** Overlay for any `relative overflow-hidden` surface: plays the signature sweep once per `play` change. */
-function MomentSweep({ play, direction = "right", duration = 1100, onDone, className, ...props }: MomentSweepProps) {
+function MomentSweep({ play, direction = "right", duration = 650, onDone, className, ...props }: MomentSweepProps) {
   const ref = React.useRef<HTMLCanvasElement>(null);
   const done = React.useRef(onDone);
   React.useEffect(() => {

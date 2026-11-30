@@ -7,7 +7,7 @@ import { Accordion as AccordionPrimitive } from "radix-ui";
 import { Icon } from "@/registry/dither/lib/icon";
 import { cn } from "@/registry/dither/lib/utils";
 
-/** Accordion: opens in 200ms ease-out, closes in 100ms ease-in (motion rule). */
+/** Accordion: opens in 200ms ease-out, closes in 150ms ease-out (motion rule). */
 function Accordion(props: React.ComponentProps<typeof AccordionPrimitive.Root>) {
   return <AccordionPrimitive.Root data-slot="accordion" {...props} />;
 }

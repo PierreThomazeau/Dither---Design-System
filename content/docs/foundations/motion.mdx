@@ -1,18 +1,18 @@
 ---
 title: Motion
-description: "Open in 200ms ease-out, close in 100ms ease-in. Liquid springs for small feedback, a dither that moves out of the way."
+description: "Open in 200ms ease-out, close in 150ms ease-out. Liquid springs for small feedback, a dither that moves out of the way."
 ---
 
 Two layers. **Opening and closing** follow one strict rule, so every surface feels the same. **Small feedback** (switches, tabs, checks) keeps a liquid spring. Every animation stops when the user asks for reduced motion.
 
 ## Open and close
 
-An element **opens in 200ms ease-out** and **closes in 100ms ease-in**. Opening decelerates into place so the eye can follow it; closing accelerates away, twice as fast, because the user has already moved on.
+An element **opens in 200ms ease-out** and **closes in 150ms ease-out**. Opening decelerates into place so the eye can follow it; closing reacts at once and is a little faster, because the user has already moved on. Never ease-in on a close: it holds still at the moment of the click, then lurches away, which reads as lag.
 
 | | Duration | Easing | Token |
 |---|---|---|---|
 | Open | 200ms | ease-out `cubic-bezier(0.22, 1, 0.36, 1)` | `--motion-open-duration`, `--motion-open-ease` |
-| Close | 100ms | ease-in `cubic-bezier(0.4, 0, 1, 1)` | `--motion-close-duration`, `--motion-close-ease` |
+| Close | 150ms | ease-out `cubic-bezier(0.23, 1, 0.32, 1)` | `--motion-close-duration`, `--motion-close-ease` |
 
 Two utilities apply it from `data-state`:
 
@@ -37,7 +37,7 @@ Never set a per-component duration on an open / close: change the tokens instead
 | Tabs | The active pill (or underline) slides between triggers on a spring and stretches on the way. |
 | Button (primary) | On hover, a soft light and a small organic dither follow the cursor; on press, the button squashes and springs back. |
 | Checkbox, Radio, Chip | The mark pops in with a small overshoot. |
-| Dialog, Popover, Menus, Select, Tooltip, Sheet, Side Panel | Open / close rule above (200ms ease-out in, 100ms ease-in out). |
+| Dialog, Popover, Menus, Select, Tooltip, Sheet, Side Panel | Open / close rule above (200ms ease-out in, 150ms ease-out out). |
 
 ## Living dither
 
@@ -64,8 +64,8 @@ import { DitherFill } from "@/lib/dither";
 
 --motion-open-duration: 200ms;
 --motion-open-ease: cubic-bezier(0.22, 1, 0.36, 1);  /* ease-out */
---motion-close-duration: 100ms;
---motion-close-ease: cubic-bezier(0.4, 0, 1, 1);     /* ease-in */
+--motion-close-duration: 150ms;
+--motion-close-ease: cubic-bezier(0.23, 1, 0.32, 1); /* ease-out */
 ```
 
 In React, use the springs from `lib/motion.ts` (`liquidSpring`, `softSpring`) with [motion](https://motion.dev).

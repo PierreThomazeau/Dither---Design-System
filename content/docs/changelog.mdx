@@ -3,6 +3,16 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.2.2 · 2026-11-30
+
+Animation review.
+- Fixed: on Retina screens the delete dust appeared about 40px up-left of the deleted item (canvas offset applied in device pixels). The dust now blows off to the right and sinks instead of rising, and the row closes while it is still flying.
+- Close timing is now 150ms ease-out (was 100ms ease-in): a close reacts at once instead of lagging, then lurching away.
+- Toasts enter and leave with CSS transitions (interruptible when they come in bursts); swipe-out follows the finger.
+- Shorter everyday moments: the sweep defaults to 650ms and the develop to 900ms; milestones (payment, sign in, receipt) keep the long versions.
+- Progress bar animates `translate` instead of `width`; the companion glides with `translate` + `scale` in 350ms (no WebGL resize per frame) and answers a click with a hop, not a full spin. A quick series of deletes no longer makes it hop on every row.
+- Shorter error shake (280ms); smaller lift on the File Drop icon.
+
 ## 0.2.1 · 2026-11-28
 
 - Moments redesigned: the signature is now a soft aurora in the chart colours riding a curved front, with an organic 2px dither edge, a smooth start and landing and a fade-out (toasts, buttons, develop).

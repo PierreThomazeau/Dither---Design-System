@@ -82,8 +82,8 @@ function Progress({ value, variant = "bar", size = "default", tone = "--foregrou
         <>
           <DitherFill variant="organic" />
           <ProgressPrimitive.Indicator
-            className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-(--motion-open-duration) ease-(--motion-open-ease)"
-            style={{ width: `${v}%`, background: `var(${tone})` }}
+            className="absolute inset-0 rounded-full transition-[translate] duration-(--motion-open-duration) ease-(--motion-open-ease)"
+            style={{ translate: `${v - 100}% 0`, background: `var(${tone})` }}
           />
         </>
       )}

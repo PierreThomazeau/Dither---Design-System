@@ -82,10 +82,10 @@ function FileRow({ item, onRemove, onRetry, onGathered }: { item: Item; onRemove
     <div
       className={cn(
         "relative isolate flex items-center gap-3 overflow-hidden rounded-field border bg-surface p-2.5 pr-3 shadow-xs",
-        item.status === "error" && "border-destructive/30 motion-safe:animate-[moment-error_360ms_ease-in-out]",
+        item.status === "error" && "border-destructive/30 motion-safe:animate-[moment-error_280ms_ease-out]",
       )}
     >
-      {item.status === "done" ? <MomentSweep play={item.id} direction="right" duration={1000} /> : null}
+      {item.status === "done" ? <MomentSweep play={item.id} direction="right" /> : null}
       <DitherDevelop ref={thumbRef} ready={item.status === "done"} className="size-11 shrink-0 rounded-micro border bg-background-muted">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -259,7 +259,7 @@ function FileDrop({ accept, multiple = true, maxSize = 10 * 1024 * 1024, upload 
           tint={dragging ? { stops: ["--brand", "--chart-3", "--chart-1"], direction: "to-r" } : undefined}
           className={cn("-z-10 transition-opacity duration-300", dragging ? "opacity-100 motion-safe:animate-[drop-breathe_1.6s_ease-in-out_infinite]" : "opacity-50")}
         />
-        <span className="flex size-10 items-center justify-center rounded-full border bg-surface shadow-xs transition-transform duration-(--duration-liquid) ease-(--ease-liquid) group-data-[dragging=zone]/drop:-translate-y-1 group-data-[dragging=zone]/drop:scale-110">
+        <span className="flex size-10 items-center justify-center rounded-full border bg-surface shadow-xs transition-transform duration-(--duration-liquid) ease-(--ease-liquid) group-data-[dragging=zone]/drop:-translate-y-1 group-data-[dragging=zone]/drop:scale-105">
           <Icon icon={CloudUploadIcon} />
         </span>
         <span className="flex flex-col gap-0.5">

@@ -18,7 +18,7 @@ export interface DitherDevelopProps extends React.ComponentProps<"div"> {
   ready: boolean;
   /** Shown while loading, over the hidden content (default: the dither skeleton only). */
   placeholder?: React.ReactNode;
-  /** ms at normal motion. */
+  /** ms at normal motion. 900 for thumbnails and cards; ~1500 for milestones (receipt, imported table). */
   duration?: number;
   /** Emit a moment when the reveal starts (e.g. "success" or "upload"). */
   moment?: MomentName;
@@ -27,7 +27,7 @@ export interface DitherDevelopProps extends React.ComponentProps<"div"> {
 
 type Phase = "loading" | "revealing" | "done";
 
-function DitherDevelop({ ready, placeholder, duration = 1500, moment, onRevealed, className, children, ...props }: DitherDevelopProps) {
+function DitherDevelop({ ready, placeholder, duration = 900, moment, onRevealed, className, children, ...props }: DitherDevelopProps) {
   // Already ready on first render: no animation.
   const [phase, setPhase] = React.useState<Phase>(ready ? "done" : "loading");
   if (!ready && phase !== "loading") setPhase("loading");

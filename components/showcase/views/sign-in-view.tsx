@@ -71,7 +71,7 @@ export function SignInView() {
             </Button>
           </form>
         ) : step === "done" ? (
-          <DitherDevelop ready className="flex flex-col gap-5">
+          <DitherDevelop ready duration={1500} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
               <h1 className="text-2xl font-semibold tracking-tight">Welcome back, Léa</h1>
               <p className="text-sm text-muted-foreground">Choose a workspace to continue.</p>

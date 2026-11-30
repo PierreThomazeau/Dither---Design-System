@@ -11,7 +11,7 @@ import { cn } from "@/registry/dither/lib/utils";
 /* ------------------------------------------------------------------ *
  * Disintegrate: delete as a dither moment. When `gone` turns true the
  * element breaks into 2px dots (its own surface, border and text
- * colours) that drift down and fade, left to right, while its row
+ * colours) that blow off to the right and sink, left to right, while its row
  * collapses; then `onGone`. Mounted with `reassemble` (after an undo),
  * the dots rise back into place and the element reappears.
  * Reduced motion: a quick fade and collapse.
@@ -46,9 +46,9 @@ function makeParticles(el: HTMLElement, w: number, h: number): Particle[] {
       out.push({
         x,
         y,
-        // Dust in a light wind: up and to the right, each grain at its own pace.
-        vx: 24 + Math.random() * 70,
-        vy: -18 - Math.random() * 46,
+        // Dust in a light wind: off to the right, barely lifting, then sinking (gravity in the frame).
+        vx: 30 + Math.random() * 60,
+        vy: -6 + Math.random() * 12,
         delay: (x / w) * 0.45 + Math.random() * 0.12,
         color: `rgb(${c.join(",")})`,
       });
@@ -108,14 +108,21 @@ function Disintegrate({ gone = false, onGone, reassemble = false, duration = 900
     canvas.width = (w + pad * 2) * dpr;
     canvas.height = (h + pad * 2) * dpr;
     const ctx = canvas.getContext("2d")!;
-    ctx.setTransform(dpr, 0, 0, dpr, pad, pad);
+    // The pad offset is in CSS px: scale it too, or the dots land up-left of the element on Retina.
+    ctx.setTransform(dpr, 0, 0, dpr, pad * dpr, pad * dpr);
     const parts = makeParticles(el, w, h);
     const total = (duration * motionFactor()) / 1000;
     el.style.opacity = "0";
     const t0 = performance.now();
     let raf = 0;
+    let collapsing = false;
     const frame = (now: number) => {
       const elapsed = (now - t0) / 1000;
+      // The row closes while the dust is still flying (one gesture, no empty gap).
+      if (mode === "out" && !collapsing && elapsed > total * 0.55) {
+        collapsing = true;
+        setCollapsed(true);
+      }
       const T = mode === "out" ? elapsed : total - elapsed;
       ctx.clearRect(-pad, -pad, w + pad * 2, h + pad * 2);
       for (const p of parts) {
@@ -132,10 +139,8 @@ function Disintegrate({ gone = false, onGone, reassemble = false, duration = 900
       if (elapsed < total) raf = requestAnimationFrame(frame);
       else {
         setOverlay(null);
-        if (mode === "out") {
-          setCollapsed(true);
-          setTimeout(() => goneCb.current?.(), 200);
-        } else el.style.opacity = "";
+        if (mode === "out") goneCb.current?.();
+        else el.style.opacity = "";
       }
     };
     raf = requestAnimationFrame(frame);

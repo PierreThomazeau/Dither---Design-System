@@ -12,7 +12,7 @@ import { Button } from "@/registry/dither/ui/button";
  * Side Panel: a right-hand panel that PUSHES the content (it takes its
  * own column, never floats over the page). Styled as a full-height card
  * with the surface radius on a darker ground. Motion rule: opens in
- * 200ms ease-out, closes in 100ms ease-in (motion-transition).
+ * 200ms ease-out, closes in 150ms ease-out (motion-transition).
  * ------------------------------------------------------------------ */
 
 type SidePanelContextValue = {

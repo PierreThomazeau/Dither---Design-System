@@ -8,12 +8,12 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-liquid: 460ms;
 
-  /* Open / close rule (Pierre): an element opens in 200ms ease-out and closes in 100ms ease-in.
-     Opening decelerates into place; closing gets out of the way, twice as fast. */
+  /* Open / close rule: an element opens in 200ms and closes in 150ms, both ease-out.
+     Opening decelerates into place; closing reacts at once (no ease-in lag) and is a bit faster. */
   --motion-open-duration: 200ms;
   --motion-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-close-duration: 100ms;
-  --motion-close-ease: cubic-bezier(0.4, 0, 1, 1);
+  --motion-close-duration: 150ms;
+  --motion-close-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* Keyframe enter / exit (tw-animate-css animate-in / animate-out) on Radix overlays:

@@ -31,7 +31,7 @@ export type ToastOptions = {
   moment?: boolean;
 };
 
-type ToastItem = ToastOptions & { id: number; title: React.ReactNode; variant: ToastVariant; open: boolean };
+type ToastItem = ToastOptions & { id: number; title: React.ReactNode; variant: ToastVariant; leaving?: boolean };
 
 let items: ToastItem[] = [];
 let nextId = 1;
@@ -40,20 +40,25 @@ const emit = () => listeners.forEach((l) => l());
 
 function push(variant: ToastVariant, title: React.ReactNode, opts: ToastOptions = {}, moment?: MomentName) {
   const id = nextId++;
-  items = [...items, { id, title, variant, open: true, ...opts }];
+  items = [...items, { id, title, variant, ...opts }];
   emit();
   if (moment && opts.moment !== false) emitMoment(moment, typeof title === "string" ? title : undefined);
   return id;
 }
 
+/** Exit length: matches the close transition below (CSS transitions, so a toast can be interrupted mid-way). */
+const EXIT_MS = 200;
+
 function dismiss(id?: number) {
-  items = items.map((t) => (id === undefined || t.id === id ? { ...t, open: false } : t));
+  const ids = items.filter((t) => !t.leaving && (id === undefined || t.id === id)).map((t) => t.id);
+  if (!ids.length) return;
+  items = items.map((t) => (ids.includes(t.id) ? { ...t, leaving: true } : t));
   emit();
-  // Remove after the close animation.
+  // Radix stays open while the exit transition plays, then the toast is removed.
   setTimeout(() => {
-    items = items.filter((t) => t.open);
+    items = items.filter((t) => !ids.includes(t.id));
     emit();
-  }, 300);
+  }, EXIT_MS);
 }
 
 /** Show a toast. `toast.success / error / undo` add the matching look and moment. */
@@ -105,14 +110,17 @@ function ToastCard({ item }: { item: ToastItem }) {
     <ToastPrimitive.Root
       data-slot="toast"
       data-variant={item.variant}
-      open={item.open}
+      data-leaving={item.leaving || undefined}
+      open
       duration={duration}
       onOpenChange={(open) => !open && dismiss(item.id)}
       className={cn(
         "group/toast relative isolate flex w-full items-start gap-3 overflow-hidden rounded-field border bg-surface p-4 pr-10 shadow-popover outline-none focus-visible:shadow-focus",
-        "motion-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:blur-in-[6px] data-[state=open]:slide-in-from-bottom-3 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:blur-out-[4px] data-[state=closed]:slide-out-to-right-4",
-        "data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform data-[swipe=end]:animate-out data-[swipe=end]:slide-out-to-right-full",
-        item.variant === "error" && "border-destructive/30 motion-safe:animate-[moment-error_360ms_ease-in-out]",
+        // Enter / exit as transitions (not keyframes): toasts come in bursts, and a transition retargets mid-way.
+        "transition-[translate,scale,opacity,filter] duration-300 ease-(--motion-open-ease) starting:translate-y-3 starting:scale-95 starting:opacity-0 starting:blur-[6px]",
+        "data-leaving:duration-200 data-leaving:ease-(--motion-close-ease) data-leaving:opacity-0 data-leaving:blur-[4px] data-leaving:not-data-[swipe=end]:translate-x-4",
+        "data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=move]:transition-none data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)",
+        item.variant === "error" && "border-destructive/30 motion-safe:animate-[moment-error_280ms_ease-out]",
       )}
     >
       {item.variant === "success" ? <MomentSweep play={item.id} direction="right" /> : null}
