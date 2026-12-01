@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowDown01Icon, ArrowRight01Icon, DollarCircleIcon, Share08Icon, Copy01Icon, Archive02Icon } from "@hugeicons/core-free-icons";
 
+import { Dither3D } from "@/components/site/dither-3d";
 import { faqs } from "@/components/site/faq";
 import { LogoMark } from "@/components/site/logo";
 import { appDescription } from "@/lib/shared";
@@ -143,6 +144,31 @@ export default function HomePage() {
             <span className="text-sm text-muted-foreground">{label}</span>
           </div>
         ))}
+      </section>
+
+      {/* Dither in 3D */}
+      <section className="mx-auto mt-20 flex w-full max-w-6xl flex-col gap-8 px-4">
+        <div className="flex flex-col gap-2">
+          <Eyebrow>Dither in 3D</Eyebrow>
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">Any scene, through the same 2px grid.</h2>
+          <p className="max-w-2xl text-muted-foreground">A live three.js scene rendered at one pixel per cell, then dithered with the Bayer threshold, in the theme&apos;s chart colours.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {(
+            [
+              { scene: "logo", title: "The mark", text: "The Dither cross, extruded and lit by the chart colours. Move the pointer to tilt it.", label: "The Dither logo in 3D, rendered in dither dots" },
+              { scene: "globe", title: "A planet", text: "Natural Earth land, a day and night terminator with an aurora edge, and a thin atmosphere.", label: "A rotating Earth rendered in dither dots" },
+            ] as const
+          ).map((c) => (
+            <div key={c.scene} className="flex flex-col gap-1 rounded-surface bg-background-muted p-1">
+              <Dither3D scene={c.scene} label={c.label} className="aspect-[4/3] rounded-[calc(var(--radius-surface)-4px)] border bg-surface shadow-xs" />
+              <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
+                <h3 className="text-sm font-semibold">{c.title}</h3>
+                <p className="text-sm text-muted-foreground">{c.text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Grammar */}

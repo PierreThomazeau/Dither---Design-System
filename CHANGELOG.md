@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 · 2026-12-01
+
+- Landing: "Dither in 3D" section with two cards. A real three.js scene renders at one pixel per 4px cell and is dithered into 2px dots with the Bayer threshold, in the theme's chart colours: the Dither mark extruded and lit by the chart colours, and a rotating Earth (Natural Earth land mask, public domain) with a day / night terminator, an aurora edge and a thin atmosphere. The pointer tilts the scene; paused off-screen; one still frame under reduced motion.
+
 ## 0.2.4 · 2026-12-01
 
 - Abstract images (`DitherImage`): no more plain black or white ground. The ground is the theme's neutral tinted with the composition's colours, the cells between the dots carry a soft wash of the image, and light grounds keep the colours clean (no muddy overlaps). New default `ground="auto"` follows the theme; the gallery has a Theme option.
