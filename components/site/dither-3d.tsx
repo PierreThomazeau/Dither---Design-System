@@ -11,11 +11,11 @@ import { cn } from "@/registry/dither/lib/utils";
  * Dither3D: a real three.js scene seen through the Dither grid. The
  * scene renders at grid resolution (one pixel per 4px cell) into an
  * offscreen WebGL canvas; each cell becomes a 2px dot when its
- * brightness passes the Bayer 4×4 threshold, in the scene's own colour.
+ * brightness passes the Bayer 4×4 threshold, in grey only: the tone runs
+ * from border-strong (dim) to foreground (lit), so it follows the theme.
  * Scenes: "globe" (Natural Earth land mask, day / night terminator with
  * an aurora edge, rim light) and "logo" (the Dither mark extruded, lit
- * by the chart colours). Colours come from the tokens and follow the
- * theme. Shared dither loop, paused off-screen; one still frame under
+ * from three sides). Shared dither loop, paused off-screen; one still frame under
  * reduced motion. The pointer tilts the scene a little.
  * ------------------------------------------------------------------ */
 
@@ -43,7 +43,8 @@ function readTheme(el: Element) {
   };
   const bg = rgb("--background");
   const dark = bg[0] * 0.3 + bg[1] * 0.59 + bg[2] * 0.11 < 0.5;
-  return { dark, c1: rgb("--chart-1"), c2: rgb("--chart-2"), c3: rgb("--chart-3"), c4: rgb("--chart-4"), c5: rgb("--chart-5"), brand: rgb("--brand"), positive: rgb("--positive") };
+  const to255 = (c: RGB): RGB => [c[0] * 255, c[1] * 255, c[2] * 255];
+  return { dark, lo: to255(rgb("--border-strong")), hi: to255(rgb("--foreground")), c1: rgb("--chart-1"), c2: rgb("--chart-2"), c3: rgb("--chart-3"), c4: rgb("--chart-4"), c5: rgb("--chart-5"), brand: rgb("--brand"), positive: rgb("--positive") };
 }
 type Theme = ReturnType<typeof readTheme>;
 
@@ -228,22 +229,13 @@ export function Dither3D({ scene: kind, label, className }: { scene: Scene; labe
         for (let y = 0; y < gh; y++) {
           for (let x = 0; x < gw; x++) {
             const i = (y * gw + x) * 4;
-            let r = src[i], gg = src[i + 1], b = src[i + 2];
-            const v = Math.max(r, gg, b) / 255;
+            const v = Math.max(src[i], src[i + 1], src[i + 2]) / 255;
             if (v < 0.05 + ((BAYER_4[y & 3][x & 3] + 0.5) / 16) * 0.9) continue;
-            if (theme.dark) {
-              // Lift so the colour reads as light on a dark surface.
-              const k = (255 * (0.6 + 0.4 * v)) / Math.max(1, r, gg, b);
-              r = Math.min(255, r * k);
-              gg = Math.min(255, gg * k);
-              b = Math.min(255, b * k);
-            } else {
-              // On a light surface the dot is ink: same hue, deeper.
-              const k = (255 * (0.5 + 0.2 * v)) / Math.max(1, r, gg, b);
-              r *= k;
-              gg *= k;
-              b *= k;
-            }
+            // Grey only: the scene's light sets the tone, from border-strong (dim) to foreground (lit).
+            const k = Math.min(1, v * 1.15);
+            const r = theme.lo[0] + (theme.hi[0] - theme.lo[0]) * k;
+            const gg = theme.lo[1] + (theme.hi[1] - theme.lo[1]) * k;
+            const b = theme.lo[2] + (theme.hi[2] - theme.lo[2]) * k;
             const color = (255 << 24) | ((b | 0) << 16) | ((gg | 0) << 8) | (r | 0);
             const ox = x * DITHER_CELL + o, oy = y * DITHER_CELL + o;
             for (let yy = oy; yy < oy + DITHER_DOT && yy < H; yy++) for (let xx = ox; xx < ox + DITHER_DOT && xx < W; xx++) px[yy * W + xx] = color;

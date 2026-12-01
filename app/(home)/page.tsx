@@ -151,12 +151,12 @@ export default function HomePage() {
         <div className="flex flex-col gap-2">
           <Eyebrow>Dither in 3D</Eyebrow>
           <h2 className="max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">Any scene, through the same 2px grid.</h2>
-          <p className="max-w-2xl text-muted-foreground">A live three.js scene rendered at one pixel per cell, then dithered with the Bayer threshold, in the theme&apos;s chart colours.</p>
+          <p className="max-w-2xl text-muted-foreground">A live three.js scene rendered at one pixel per cell, then dithered with the Bayer threshold into the same grey 2px dots as everything else.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {(
             [
-              { scene: "logo", title: "The mark", text: "The Dither cross, extruded and lit by the chart colours. Move the pointer to tilt it.", label: "The Dither logo in 3D, rendered in dither dots" },
+              { scene: "logo", title: "The mark", text: "The Dither cross, extruded and lit from three sides. Move the pointer to tilt it.", label: "The Dither logo in 3D, rendered in dither dots" },
               { scene: "globe", title: "A planet", text: "Natural Earth land, a day and night terminator with an aurora edge, and a thin atmosphere.", label: "A rotating Earth rendered in dither dots" },
             ] as const
           ).map((c) => (
