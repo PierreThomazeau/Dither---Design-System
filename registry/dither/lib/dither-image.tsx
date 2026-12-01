@@ -52,84 +52,91 @@ export type AbstractPreset = {
   glows?: Glow[];
 };
 
+/* Only the five chart colours, combined differently in each preset (dominant colour, partners,
+   proportions and shape), so the library reads as one palette with eight moods. */
 export const abstractPresets = {
+  // chart-4 dominant, chart-3 and a thin chart-1 edge.
   ember: {
     label: "Ember",
     angle: -0.52,
     bands: [
-      { color: "--chart-4", at: 0.46, width: 0.16, blur: 0.09, amp: 0.025, freq: 1.2 },
-      { color: "--destructive", at: 0.5, width: 0.05, blur: 0.04, amp: 0.02, freq: 1.4, alpha: 0.8 },
-      { color: "--chart-1", at: 0.7, width: 0.24, blur: 0.1, amp: 0.035, freq: 1, phase: 1.3 },
-      { color: "--chart-3", at: 0.8, width: 0.12, blur: 0.09, amp: 0.03, freq: 1.6, phase: 2.1, alpha: 0.85 },
+      { color: "--chart-4", at: 0.46, width: 0.24, blur: 0.1, amp: 0.025, freq: 1.2 },
+      { color: "--chart-3", at: 0.66, width: 0.16, blur: 0.09, amp: 0.03, freq: 1.6, phase: 2.1, alpha: 0.85 },
+      { color: "--chart-1", at: 0.8, width: 0.06, blur: 0.05, amp: 0.02, freq: 1.4, phase: 1.3, alpha: 0.8 },
     ],
-    glows: [{ color: "--chart-3", x: 0.95, y: 0.7, r: 0.35, alpha: 0.7 }],
+    glows: [{ color: "--chart-4", x: 0.15, y: 0.25, r: 0.3, alpha: 0.5 }],
   },
+  // chart-5 deep, chart-1 light, chart-2 underneath.
   lagoon: {
     label: "Lagoon",
     angle: 0.32,
     bands: [
-      { color: "--chart-5", at: 0.42, width: 0.2, blur: 0.1, amp: 0.04, freq: 1.1 },
-      { color: "--chart-1", at: 0.58, width: 0.14, blur: 0.07, amp: 0.03, freq: 1.5, phase: 0.8 },
-      { color: "--chart-2", at: 0.76, width: 0.22, blur: 0.11, amp: 0.03, freq: 0.9, phase: 2 },
+      { color: "--chart-5", at: 0.4, width: 0.26, blur: 0.12, amp: 0.04, freq: 1.1 },
+      { color: "--chart-1", at: 0.58, width: 0.12, blur: 0.07, amp: 0.03, freq: 1.5, phase: 0.8 },
+      { color: "--chart-2", at: 0.78, width: 0.22, blur: 0.11, amp: 0.03, freq: 0.9, phase: 2 },
     ],
   },
+  // chart-2 night, chart-3 haze, a low chart-4 horizon.
   dusk: {
     label: "Dusk",
-    angle: -0.18,
+    angle: -0.08,
     bands: [
-      { color: "--chart-3", at: 0.5, width: 0.22, blur: 0.11, amp: 0.03, freq: 1 },
-      { color: "--destructive", at: 0.64, width: 0.1, blur: 0.07, amp: 0.025, freq: 1.4, phase: 1.1 },
-      { color: "--chart-4", at: 0.76, width: 0.16, blur: 0.09, amp: 0.03, freq: 1.1, phase: 2.4 },
+      { color: "--chart-2", at: 0.34, width: 0.3, blur: 0.14, amp: 0.025, freq: 0.9 },
+      { color: "--chart-3", at: 0.6, width: 0.16, blur: 0.1, amp: 0.03, freq: 1.2, phase: 1.1 },
+      { color: "--chart-4", at: 0.76, width: 0.07, blur: 0.06, amp: 0.02, freq: 1.4, phase: 2.4, alpha: 0.9 },
     ],
   },
+  // Tall curtains: chart-1 and chart-5 waving, a chart-3 crest.
   aurora: {
     label: "Aurora",
     angle: 0.05,
     bands: [
-      { color: "--positive", at: 0.34, width: 0.08, blur: 0.06, amp: 0.07, freq: 1.8, alpha: 0.9 },
-      { color: "--chart-5", at: 0.42, width: 0.14, blur: 0.08, amp: 0.06, freq: 1.5, phase: 0.6 },
-      { color: "--chart-3", at: 0.56, width: 0.12, blur: 0.09, amp: 0.07, freq: 1.3, phase: 1.9 },
+      { color: "--chart-1", at: 0.34, width: 0.1, blur: 0.07, amp: 0.08, freq: 1.8, alpha: 0.9 },
+      { color: "--chart-5", at: 0.44, width: 0.16, blur: 0.09, amp: 0.07, freq: 1.5, phase: 0.6 },
+      { color: "--chart-3", at: 0.58, width: 0.08, blur: 0.07, amp: 0.08, freq: 1.3, phase: 1.9, alpha: 0.85 },
     ],
   },
+  // All five as thin parallel stripes, in order.
   prism: {
     label: "Prism",
     angle: -0.82,
     bands: [
-      { color: "--chart-1", at: 0.36, width: 0.07, blur: 0.04, amp: 0.015, freq: 1.2 },
-      { color: "--chart-5", at: 0.44, width: 0.07, blur: 0.04, amp: 0.015, freq: 1.2, phase: 0.4 },
-      { color: "--positive", at: 0.52, width: 0.06, blur: 0.04, amp: 0.015, freq: 1.2, phase: 0.8 },
-      { color: "--chart-4", at: 0.6, width: 0.07, blur: 0.04, amp: 0.015, freq: 1.2, phase: 1.2 },
-      { color: "--destructive", at: 0.67, width: 0.06, blur: 0.04, amp: 0.015, freq: 1.2, phase: 1.6 },
-      { color: "--chart-3", at: 0.75, width: 0.08, blur: 0.05, amp: 0.015, freq: 1.2, phase: 2 },
+      { color: "--chart-1", at: 0.36, width: 0.08, blur: 0.04, amp: 0.015, freq: 1.2 },
+      { color: "--chart-2", at: 0.45, width: 0.08, blur: 0.04, amp: 0.015, freq: 1.2, phase: 0.4 },
+      { color: "--chart-3", at: 0.54, width: 0.08, blur: 0.04, amp: 0.015, freq: 1.2, phase: 0.8 },
+      { color: "--chart-4", at: 0.63, width: 0.08, blur: 0.04, amp: 0.015, freq: 1.2, phase: 1.2 },
+      { color: "--chart-5", at: 0.72, width: 0.08, blur: 0.04, amp: 0.015, freq: 1.2, phase: 1.6 },
     ],
   },
+  // Clouds, not bands: chart-3 and chart-2 glows, a small chart-1 star.
   nebula: {
     label: "Nebula",
     angle: 0,
-    bands: [{ color: "--chart-2", at: 0.62, width: 0.3, blur: 0.15, amp: 0.05, freq: 0.8, alpha: 0.7 }],
+    bands: [{ color: "--chart-2", at: 0.64, width: 0.3, blur: 0.15, amp: 0.05, freq: 0.8, alpha: 0.6 }],
     glows: [
       { color: "--chart-3", x: 0.32, y: 0.42, r: 0.32 },
-      { color: "--brand", x: 0.66, y: 0.58, r: 0.38 },
-      { color: "--chart-1", x: 0.78, y: 0.28, r: 0.18, alpha: 0.8 },
+      { color: "--chart-2", x: 0.66, y: 0.58, r: 0.38 },
+      { color: "--chart-1", x: 0.78, y: 0.28, r: 0.16, alpha: 0.85 },
     ],
   },
+  // Duotone, near vertical: chart-1 against chart-4.
   tide: {
     label: "Tide",
     angle: 1.32,
     bands: [
-      { color: "--chart-2", at: 0.38, width: 0.2, blur: 0.1, amp: 0.05, freq: 1.2 },
-      { color: "--chart-1", at: 0.56, width: 0.16, blur: 0.08, amp: 0.05, freq: 1.4, phase: 1 },
-      { color: "--chart-5", at: 0.72, width: 0.1, blur: 0.07, amp: 0.04, freq: 1.7, phase: 2.2, alpha: 0.85 },
+      { color: "--chart-1", at: 0.36, width: 0.24, blur: 0.11, amp: 0.05, freq: 1.2 },
+      { color: "--chart-4", at: 0.66, width: 0.18, blur: 0.09, amp: 0.05, freq: 1.4, phase: 1 },
     ],
   },
+  // A chart-4 sun with a chart-3 halo over a chart-5 ground.
   flare: {
     label: "Flare",
     angle: -0.3,
-    bands: [{ color: "--destructive", at: 0.72, width: 0.12, blur: 0.09, amp: 0.03, freq: 1.2, alpha: 0.75 }],
+    bands: [{ color: "--chart-5", at: 0.8, width: 0.14, blur: 0.08, amp: 0.03, freq: 1.2, alpha: 0.8 }],
     glows: [
-      { color: "--chart-4", x: 0.42, y: 0.62, r: 0.34 },
-      { color: "--destructive", x: 0.52, y: 0.7, r: 0.2, alpha: 0.8 },
-      { color: "--chart-3", x: 0.85, y: 0.25, r: 0.22, alpha: 0.6 },
+      { color: "--chart-3", x: 0.46, y: 0.56, r: 0.5, alpha: 0.45 },
+      { color: "--chart-4", x: 0.42, y: 0.58, r: 0.34 },
+      { color: "--chart-1", x: 0.86, y: 0.22, r: 0.14, alpha: 0.6 },
     ],
   },
 } satisfies Record<string, AbstractPreset>;

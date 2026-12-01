@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6 · 2026-12-01
+
+- Abstract images use only the five chart colours, combined differently in each preset: Ember (chart-4 with chart-3 and a chart-1 edge), Lagoon (chart-5, chart-1, chart-2), Dusk (chart-2, chart-3, a chart-4 horizon), Aurora (chart-1 and chart-5 curtains, a chart-3 crest), Prism (all five in order), Nebula (chart-3 and chart-2 clouds, a chart-1 star), Tide (chart-1 against chart-4), Flare (a chart-4 sun, chart-3 halo, chart-5 ground). No more brand, positive or destructive in the images.
+
 ## 0.2.5 · 2026-12-01
 
 - Landing: "Dither in 3D" section with two cards. A real three.js scene renders at one pixel per 4px cell and is dithered into grey 2px dots with the Bayer threshold (border-strong to foreground by brightness, following the theme): the Dither mark extruded and lit from three sides, and a rotating Earth (Natural Earth land mask, public domain) with a day / night terminator, an aurora edge and a thin atmosphere. The pointer tilts the scene; paused off-screen; one still frame under reduced motion.
