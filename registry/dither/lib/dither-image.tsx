@@ -24,7 +24,8 @@ import { cn } from "@/registry/dither/lib/utils";
  * ------------------------------------------------------------------ */
 
 export type DitherImageMode = "dots" | "pixel";
-export type DitherImageGround = "dark" | "light";
+/** "auto" follows the theme (dark ground in dark mode, light in light mode). */
+export type DitherImageGround = "dark" | "light" | "auto";
 
 type Band = {
   /** CSS custom property of the colour. */
@@ -138,7 +139,7 @@ export const abstractPresetNames = Object.keys(abstractPresets) as AbstractPrese
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-type Palette = { ground: string; colors: Map<string, string> };
+type Palette = { ground: string; mode: "dark" | "light"; colors: Map<string, string> };
 
 /** Reads the token colours from the element (so light / dark follow) and picks the ground. */
 function readPalette(el: Element, preset: AbstractPreset | null, ground: DitherImageGround): Palette {
@@ -157,11 +158,19 @@ function readPalette(el: Element, preset: AbstractPreset | null, ground: DitherI
     return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11) / 255;
   };
   const [dark, light] = lum(bg) < lum(fg) ? [bg, fg] : [fg, bg];
-  return { ground: (ground === "dark" ? dark : light) || (ground === "dark" ? "#0b0b0b" : "#fafafa"), colors };
+  const mode = ground === "auto" ? (lum(bg) < 0.5 ? "dark" : "light") : ground;
+  const neutral = parseColor((mode === "dark" ? dark : light) || (mode === "dark" ? "#0b0b0b" : "#fafafa"));
+  // The ground is never plain black or white: the neutral tinted with the composition's own colours
+  // (a deep ink in dark, a pale wash in light), so the empty cells belong to the image.
+  const tones = [...colors.values()].map(parseColor);
+  const avg = tones.length ? ([0, 1, 2].map((k) => tones.reduce((a, c) => a + c[k], 0) / tones.length) as [number, number, number]) : neutral;
+  const k = mode === "dark" ? 0.2 : 0.14;
+  const tint = neutral.map((n, i) => Math.round(n + (avg[i] - n) * k));
+  return { ground: `rgb(${tint.join(",")})`, mode, colors };
 }
 
 /** Paints the abstract composition at grid resolution (gw × gh), time `t` in seconds. */
-function paintPreset(ctx: CanvasRenderingContext2D, gw: number, gh: number, preset: AbstractPreset, pal: Palette, ground: DitherImageGround, t: number, seed: number) {
+function paintPreset(ctx: CanvasRenderingContext2D, gw: number, gh: number, preset: AbstractPreset, pal: Palette, t: number, seed: number) {
   const D = Math.hypot(gw, gh);
   ctx.save();
   ctx.globalCompositeOperation = "source-over";
@@ -169,7 +178,8 @@ function paintPreset(ctx: CanvasRenderingContext2D, gw: number, gh: number, pres
   ctx.globalAlpha = 1;
   ctx.fillStyle = pal.ground;
   ctx.fillRect(0, 0, gw, gh);
-  ctx.globalCompositeOperation = ground === "dark" ? "lighter" : "multiply";
+  // Dark: colours add up like light. Light: plain overlap (multiply muddied overlapping colours to grey-black).
+  ctx.globalCompositeOperation = pal.mode === "dark" ? "lighter" : "source-over";
   ctx.translate(gw / 2, gh / 2);
   ctx.rotate(preset.angle);
   ctx.lineCap = "round";
@@ -223,15 +233,22 @@ function parseColor(c: string): [number, number, number] {
  * Renders the grid samples (`src`, gw × gh RGBA) into `out` (w × h pixels, RGBA) as dots or pixels.
  * Writing pixels directly keeps tens of thousands of cells cheap.
  */
-function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageData, cell: number, mode: DitherImageMode, ground: DitherImageGround, groundRgb: [number, number, number], dot: [number, number]) {
+function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageData, cell: number, mode: DitherImageMode, ground: "dark" | "light", groundRgb: [number, number, number], dot: [number, number]) {
   const { width: w, height: h, data } = out;
   const px = new Uint32Array(data.buffer);
   const pack = (r: number, g: number, b: number) => (255 << 24) | (b << 16) | (g << 8) | r;
-  px.fill(pack(...groundRgb));
+  // Between the dots, a soft wash of the composition over the tinted ground (not a flat fill).
+  const wash = ground === "dark" ? 0.32 : 0.36;
+  const [gr, gg, gb] = groundRgb;
   for (let gy = 0; gy < gh; gy++) {
     for (let gx = 0; gx < gw; gx++) {
       const i = (gy * gw + gx) * 4;
       let r = src[i], g = src[i + 1], b = src[i + 2];
+      const bg = pack((gr + (r - gr) * wash) | 0, (gg + (g - gg) * wash) | 0, (gb + (b - gb) * wash) | 0);
+      for (let y = gy * cell; y < (gy + 1) * cell && y < h; y++) {
+        const row = y * w;
+        for (let x = gx * cell; x < (gx + 1) * cell && x < w; x++) px[row + x] = bg;
+      }
       const th = (BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
       const v = ground === "dark" ? Math.max(r, g, b) / 255 : 1 - Math.min(r, g, b) / 255;
       if (v < 0.04 + th * 0.9) continue;
@@ -243,6 +260,11 @@ function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageDat
         r = Math.min(255, r * k);
         g = Math.min(255, g * k);
         b = Math.min(255, b * k);
+      } else {
+        // Light ground: the ink is the colour itself, a little deeper so 2px dots read on the pale wash.
+        r = Math.max(0, gr + (r - gr) * 1.18);
+        g = Math.max(0, gg + (g - gg) * 1.18);
+        b = Math.max(0, gb + (b - gb) * 1.18);
       }
       if (mode === "pixel") {
         // Posterise to 6 levels per channel, ordered-dithered.
@@ -289,7 +311,7 @@ export interface DitherImageOptions {
  * Returns a promise because `src` images have to load first.
  */
 export async function renderDitherImage(el: Element, width: number, height: number, opts: DitherImageOptions & { time?: number } = {}) {
-  const { preset = "ember", src, mode = "dots", ground = "dark", cell = DITHER_CELL, dot = [DITHER_DOT, DITHER_DOT], seed = 0, time = 0 } = opts;
+  const { preset = "ember", src, mode = "dots", ground = "auto", cell = DITHER_CELL, dot = [DITHER_DOT, DITHER_DOT], seed = 0, time = 0 } = opts;
   const p = src ? null : abstractPresets[preset];
   const pal = readPalette(el, p, ground);
   // Pixel mode: contiguous 2px pixels (one system dot each); dots mode: one dot per grid cell.
@@ -300,13 +322,13 @@ export async function renderDitherImage(el: Element, width: number, height: numb
   grid.height = gh;
   const g = grid.getContext("2d", { willReadFrequently: true })!;
   if (src) paintImage(g, gw, gh, await loadImage(src), pal);
-  else paintPreset(g, gw, gh, p!, pal, ground, time, seed);
+  else paintPreset(g, gw, gh, p!, pal, time, seed);
   const out = document.createElement("canvas");
   out.width = width;
   out.height = height;
   const o = out.getContext("2d")!;
   const img = o.createImageData(width, height);
-  rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, img, pitch, mode, ground, parseColor(pal.ground), dot);
+  rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, img, pitch, mode, pal.mode, parseColor(pal.ground), dot);
   o.putImageData(img, 0, 0);
   return out;
 }
@@ -331,7 +353,7 @@ function DitherImage({
   preset = "ember",
   src,
   mode = "dots",
-  ground = "dark",
+  ground = "auto",
   cell = DITHER_CELL,
   dot = [DITHER_DOT, DITHER_DOT],
   seed = 0,
@@ -364,8 +386,8 @@ function DitherImage({
     const draw = (now: number) => {
       if (!out || (!p && !img)) return;
       if (img) paintImage(g, gw, gh, img, pal);
-      else paintPreset(g, gw, gh, p!, pal, ground, animated && !reduced ? (now - t0) / 1000 : 0, seed);
-      rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, out, pitch, mode, ground, parseColor(pal.ground), [dotMin, dotMax]);
+      else paintPreset(g, gw, gh, p!, pal, animated && !reduced ? (now - t0) / 1000 : 0, seed);
+      rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, out, pitch, mode, pal.mode, parseColor(pal.ground), [dotMin, dotMax]);
       ctx.putImageData(out, 0, 0);
     };
 

@@ -28,7 +28,7 @@ async function download(el: Element, name: string, opts: Parameters<typeof rende
 /** The abstract image library: every preset, with mode and ground pickers and a PNG download (1600 × 1200). */
 export function AbstractGallery() {
   const [mode, setMode] = React.useState<DitherImageMode>("dots");
-  const [ground, setGround] = React.useState<DitherImageGround>("dark");
+  const [ground, setGround] = React.useState<DitherImageGround>("auto");
   const ref = React.useRef<HTMLDivElement>(null);
   return (
     <div ref={ref} className="not-prose my-6 flex flex-col gap-4">
@@ -38,6 +38,7 @@ export function AbstractGallery() {
           <ToggleGroupItem value="pixel">Pixel</ToggleGroupItem>
         </ToggleGroup>
         <ToggleGroup type="single" variant="outline" size="sm" value={ground} onValueChange={(v) => v && setGround(v as DitherImageGround)} aria-label="Ground">
+          <ToggleGroupItem value="auto">Theme</ToggleGroupItem>
           <ToggleGroupItem value="dark">Dark</ToggleGroupItem>
           <ToggleGroupItem value="light">Light</ToggleGroupItem>
         </ToggleGroup>

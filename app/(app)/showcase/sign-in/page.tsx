@@ -12,7 +12,7 @@ export default function SignInPage() {
   return (
     <main className="grid min-h-dvh bg-background lg:grid-cols-2">
       <section className="relative hidden overflow-hidden lg:block">
-        <DitherImage preset="nebula" className="absolute inset-0" />
+        <DitherImage preset="nebula" ground="dark" className="absolute inset-0" />
         <div className="relative flex h-full flex-col justify-between p-10 text-white">
           <Link href="/showcase" className="flex items-center gap-2 text-sm font-semibold">
             <span className="flex size-7 items-center justify-center rounded-full bg-white text-black">
