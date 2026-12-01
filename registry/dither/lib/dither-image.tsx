@@ -240,7 +240,7 @@ function parseColor(c: string): [number, number, number] {
  * Renders the grid samples (`src`, gw × gh RGBA) into `out` (w × h pixels, RGBA) as dots or pixels.
  * Writing pixels directly keeps tens of thousands of cells cheap.
  */
-function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageData, cell: number, mode: DitherImageMode, ground: "dark" | "light", groundRgb: [number, number, number], dot: [number, number]) {
+function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageData, cell: number, mode: DitherImageMode, ground: "dark" | "light", groundRgb: [number, number, number], dot: [number, number], palette: [number, number, number][] = []) {
   const { width: w, height: h, data } = out;
   const px = new Uint32Array(data.buffer);
   const pack = (r: number, g: number, b: number) => (255 << 24) | (b << 16) | (g << 8) | r;
@@ -251,7 +251,47 @@ function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageDat
     for (let gx = 0; gx < gw; gx++) {
       const i = (gy * gw + gx) * 4;
       let r = src[i], g = src[i + 1], b = src[i + 2];
-      const bg = pack((gr + (r - gr) * wash) | 0, (gg + (g - gg) * wash) | 0, (gb + (b - gb) * wash) | 0);
+      let bg = pack((gr + (r - gr) * wash) | 0, (gg + (g - gg) * wash) | 0, (gb + (b - gb) * wash) | 0);
+      if (palette.length) {
+        // Presets: flat, saturated colour. Each cell takes the nearest token colour at full strength
+        // (no blended, greyed mixes); its strength sets how solid the field is and where dots go.
+        const t = Math.min(1, (ground === "dark" ? Math.max(r, g, b) - Math.max(gr, gg, gb) : Math.max(gr, gg, gb) - Math.min(r, g, b)) / 170);
+        let best = palette[0], bd = Infinity, second = palette[0], bd2 = Infinity;
+        for (const c of palette) {
+          const d = (gr + (c[0] - gr) * t - r) ** 2 + (gg + (c[1] - gg) * t - g) ** 2 + (gb + (c[2] - gb) * t - b) ** 2;
+          if (d < bd) (bd2 = bd), (second = best), (bd = d), (best = c);
+          else if (d < bd2) (bd2 = d), (second = c);
+        }
+        // Where two colours meet, the edge is dithered (Bayer) instead of a staircase.
+        const near = Math.sqrt(bd) / Math.max(1, Math.sqrt(bd) + Math.sqrt(bd2));
+        const e = Math.min(1, Math.max(0, (near - 0.3) / 0.2));
+        if ((BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16 < e * e * (3 - 2 * e) * 0.5) best = second;
+        const f = Math.min(1, Math.max(0, (t - 0.18) / 0.5));
+        const solid = f * f * (3 - 2 * f);
+        bg = pack((gr + (best[0] - gr) * solid) | 0, (gg + (best[1] - gg) * solid) | 0, (gb + (best[2] - gb) * solid) | 0);
+        // Dots: the same colour, lighter on dark grounds, deeper on light ones (a print, not a wash).
+        const th = (BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
+        for (let y = gy * cell; y < (gy + 1) * cell && y < h; y++) {
+          const row = y * w;
+          for (let x = gx * cell; x < (gx + 1) * cell && x < w; x++) px[row + x] = bg;
+        }
+        if (t < 0.06 + th * 0.85) continue;
+        const k = ground === "dark" ? 0.45 : -0.38;
+        const shade = (c: number) => (k > 0 ? c + (255 - c) * k : c * (1 + k));
+        let dr = shade(best[0]), dg = shade(best[1]), db = shade(best[2]);
+        if (mode === "pixel") {
+          const q = (c: number) => Math.min(255, Math.round(Math.floor((c / 255) * 5 + th) * 51));
+          (dr = q(dr)), (dg = q(dg)), (db = q(db));
+        }
+        const color = pack(dr | 0, dg | 0, db | 0);
+        const size = mode === "dots" ? dot[0] : cell;
+        const ox = gx * cell + ((cell - size) >> 1), oy = gy * cell + ((cell - size) >> 1);
+        for (let y = oy; y < oy + size && y < h; y++) {
+          const row = y * w;
+          for (let x = ox; x < ox + size && x < w; x++) px[row + x] = color;
+        }
+        continue;
+      }
       for (let y = gy * cell; y < (gy + 1) * cell && y < h; y++) {
         const row = y * w;
         for (let x = gx * cell; x < (gx + 1) * cell && x < w; x++) px[row + x] = bg;
@@ -335,7 +375,7 @@ export async function renderDitherImage(el: Element, width: number, height: numb
   out.height = height;
   const o = out.getContext("2d")!;
   const img = o.createImageData(width, height);
-  rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, img, pitch, mode, pal.mode, parseColor(pal.ground), dot);
+  rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, img, pitch, mode, pal.mode, parseColor(pal.ground), dot, src ? [] : [...pal.colors.values()].map(parseColor));
   o.putImageData(img, 0, 0);
   return out;
 }
@@ -394,7 +434,7 @@ function DitherImage({
       if (!out || (!p && !img)) return;
       if (img) paintImage(g, gw, gh, img, pal);
       else paintPreset(g, gw, gh, p!, pal, animated && !reduced ? (now - t0) / 1000 : 0, seed);
-      rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, out, pitch, mode, pal.mode, parseColor(pal.ground), [dotMin, dotMax]);
+      rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, out, pitch, mode, pal.mode, parseColor(pal.ground), [dotMin, dotMax], img ? [] : [...pal.colors.values()].map(parseColor));
       ctx.putImageData(out, 0, 0);
     };
 
