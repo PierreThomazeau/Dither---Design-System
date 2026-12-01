@@ -50,6 +50,8 @@ export type AbstractPreset = {
   angle: number;
   bands: Band[];
   glows?: Glow[];
+  /** Flat chart colour behind the composition (the empty cells), never a neutral. */
+  ground?: string;
 };
 
 /* Only the five chart colours, combined differently in each preset (dominant colour, partners,
@@ -58,6 +60,7 @@ export const abstractPresets = {
   // chart-4 dominant, chart-3 and a thin chart-1 edge.
   ember: {
     label: "Ember",
+    ground: "--chart-2",
     angle: -0.52,
     bands: [
       { color: "--chart-4", at: 0.46, width: 0.24, blur: 0.1, amp: 0.025, freq: 1.2 },
@@ -69,6 +72,7 @@ export const abstractPresets = {
   // chart-5 deep, chart-1 light, chart-2 underneath.
   lagoon: {
     label: "Lagoon",
+    ground: "--chart-3",
     angle: 0.32,
     bands: [
       { color: "--chart-5", at: 0.4, width: 0.26, blur: 0.12, amp: 0.04, freq: 1.1 },
@@ -79,6 +83,7 @@ export const abstractPresets = {
   // chart-2 night, chart-3 haze, a low chart-4 horizon.
   dusk: {
     label: "Dusk",
+    ground: "--chart-5",
     angle: -0.08,
     bands: [
       { color: "--chart-2", at: 0.34, width: 0.3, blur: 0.14, amp: 0.025, freq: 0.9 },
@@ -89,6 +94,7 @@ export const abstractPresets = {
   // Tall curtains: chart-1 and chart-5 waving, a chart-3 crest.
   aurora: {
     label: "Aurora",
+    ground: "--chart-2",
     angle: 0.05,
     bands: [
       { color: "--chart-1", at: 0.34, width: 0.1, blur: 0.07, amp: 0.08, freq: 1.8, alpha: 0.9 },
@@ -99,6 +105,7 @@ export const abstractPresets = {
   // All five as thin parallel stripes, in order.
   prism: {
     label: "Prism",
+    ground: "--chart-5",
     angle: -0.82,
     bands: [
       { color: "--chart-1", at: 0.36, width: 0.08, blur: 0.04, amp: 0.015, freq: 1.2 },
@@ -111,6 +118,7 @@ export const abstractPresets = {
   // Clouds, not bands: chart-3 and chart-2 glows, a small chart-1 star.
   nebula: {
     label: "Nebula",
+    ground: "--chart-5",
     angle: 0,
     bands: [{ color: "--chart-2", at: 0.64, width: 0.3, blur: 0.15, amp: 0.05, freq: 0.8, alpha: 0.6 }],
     glows: [
@@ -122,6 +130,7 @@ export const abstractPresets = {
   // Duotone, near vertical: chart-1 against chart-4.
   tide: {
     label: "Tide",
+    ground: "--chart-2",
     angle: 1.32,
     bands: [
       { color: "--chart-1", at: 0.36, width: 0.24, blur: 0.11, amp: 0.05, freq: 1.2 },
@@ -131,6 +140,7 @@ export const abstractPresets = {
   // A chart-4 sun with a chart-3 halo over a chart-5 ground.
   flare: {
     label: "Flare",
+    ground: "--chart-2",
     angle: -0.3,
     bands: [{ color: "--chart-5", at: 0.8, width: 0.14, blur: 0.08, amp: 0.03, freq: 1.2, alpha: 0.8 }],
     glows: [
@@ -146,7 +156,7 @@ export const abstractPresetNames = Object.keys(abstractPresets) as AbstractPrese
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-type Palette = { ground: string; mode: "dark" | "light"; colors: Map<string, string> };
+type Palette = { ground: string; mode: "dark" | "light"; colors: Map<string, string>; fill?: [number, number, number] };
 
 /** Reads the token colours from the element (so light / dark follow) and picks the ground. */
 function readPalette(el: Element, preset: AbstractPreset | null, ground: DitherImageGround): Palette {
@@ -173,7 +183,8 @@ function readPalette(el: Element, preset: AbstractPreset | null, ground: DitherI
   const avg = tones.length ? ([0, 1, 2].map((k) => tones.reduce((a, c) => a + c[k], 0) / tones.length) as [number, number, number]) : neutral;
   const k = mode === "dark" ? 0.2 : 0.14;
   const tint = neutral.map((n, i) => Math.round(n + (avg[i] - n) * k));
-  return { ground: `rgb(${tint.join(",")})`, mode, colors };
+  const fillRaw = preset?.ground ? cs.getPropertyValue(preset.ground).trim() : "";
+  return { ground: `rgb(${tint.join(",")})`, mode, colors, fill: fillRaw ? parseColor(fillRaw) : undefined };
 }
 
 /** Paints the abstract composition at grid resolution (gw × gh), time `t` in seconds. */
@@ -240,7 +251,7 @@ function parseColor(c: string): [number, number, number] {
  * Renders the grid samples (`src`, gw × gh RGBA) into `out` (w × h pixels, RGBA) as dots or pixels.
  * Writing pixels directly keeps tens of thousands of cells cheap.
  */
-function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageData, cell: number, mode: DitherImageMode, ground: "dark" | "light", groundRgb: [number, number, number], dot: [number, number], palette: [number, number, number][] = []) {
+function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageData, cell: number, mode: DitherImageMode, ground: "dark" | "light", groundRgb: [number, number, number], dot: [number, number], palette: [number, number, number][] = [], fill?: [number, number, number]) {
   const { width: w, height: h, data } = out;
   const px = new Uint32Array(data.buffer);
   const pack = (r: number, g: number, b: number) => (255 << 24) | (b << 16) | (g << 8) | r;
@@ -268,7 +279,12 @@ function rasterize(src: Uint8ClampedArray, gw: number, gh: number, out: ImageDat
         if ((BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16 < e * e * (3 - 2 * e) * 0.5) best = second;
         const f = Math.min(1, Math.max(0, (t - 0.18) / 0.5));
         const solid = f * f * (3 - 2 * f);
-        bg = pack((gr + (best[0] - gr) * solid) | 0, (gg + (best[1] - gg) * solid) | 0, (gb + (best[2] - gb) * solid) | 0);
+        if (fill) {
+          // A flat chart-colour ground: each cell is either the ground or the field colour,
+          // dithered at the boundary (never a blend of the two).
+          const c = (BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16 < solid ? best : fill;
+          bg = pack(c[0], c[1], c[2]);
+        } else bg = pack((gr + (best[0] - gr) * solid) | 0, (gg + (best[1] - gg) * solid) | 0, (gb + (best[2] - gb) * solid) | 0);
         // Dots: the same colour, lighter on dark grounds, deeper on light ones (a print, not a wash).
         const th = (BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
         for (let y = gy * cell; y < (gy + 1) * cell && y < h; y++) {
@@ -375,7 +391,7 @@ export async function renderDitherImage(el: Element, width: number, height: numb
   out.height = height;
   const o = out.getContext("2d")!;
   const img = o.createImageData(width, height);
-  rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, img, pitch, mode, pal.mode, parseColor(pal.ground), dot, src ? [] : [...pal.colors.values()].map(parseColor));
+  rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, img, pitch, mode, pal.mode, parseColor(pal.ground), dot, src ? [] : [...pal.colors.values()].map(parseColor), src ? undefined : pal.fill);
   o.putImageData(img, 0, 0);
   return out;
 }
@@ -434,7 +450,7 @@ function DitherImage({
       if (!out || (!p && !img)) return;
       if (img) paintImage(g, gw, gh, img, pal);
       else paintPreset(g, gw, gh, p!, pal, animated && !reduced ? (now - t0) / 1000 : 0, seed);
-      rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, out, pitch, mode, pal.mode, parseColor(pal.ground), [dotMin, dotMax], img ? [] : [...pal.colors.values()].map(parseColor));
+      rasterize(g.getImageData(0, 0, gw, gh).data, gw, gh, out, pitch, mode, pal.mode, parseColor(pal.ground), [dotMin, dotMax], img ? [] : [...pal.colors.values()].map(parseColor), img ? undefined : pal.fill);
       ctx.putImageData(out, 0, 0);
     };
 
