@@ -8,7 +8,7 @@ You need a React project with Tailwind CSS v4 and a `components.json` (run `npx 
 
 ## 1. Add the registry
 
-The registry needs your access code. Put it in an environment variable (never in the repository):
+The core primitives (Button, Input, Select, Tabs, Checkbox, Switch, Badge…) and the theme install without a code. Everything else (blocks, charts, AI blocks, moments, the dither) needs your access code. Put it in an environment variable (never in the repository):
 
 ```bash title=".env.local"
 DITHER_ACCESS_CODE=your-code
@@ -27,7 +27,7 @@ Then in `components.json`, send it as a bearer token:
 }
 ```
 
-Without the code, the registry answers `401`.
+Without the code, locked items answer `401`.
 
 ## 2. Install the theme
 

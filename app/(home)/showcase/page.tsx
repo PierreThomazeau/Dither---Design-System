@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowUpRight01Icon, SquareLock02Icon } from "@hugeicons/core-free-icons";
 
+import { PUBLIC_SCREENS } from "@/lib/access";
+import { hasAccess } from "@/lib/access-server";
 import { categories, screens } from "@/components/showcase/screens";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Badge } from "@/registry/dither/ui/badge";
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
   description: "Sixteen product screens built only with Dither components, sorted by type.",
 };
 
-export default function ShowcaseIndex() {
+export default async function ShowcaseIndex() {
+  const unlocked = await hasAccess();
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-12 md:py-16">
       <header className="flex flex-col gap-3">
@@ -21,6 +24,7 @@ export default function ShowcaseIndex() {
         <p className="max-w-2xl text-muted-foreground">
           Sixteen product screens assembled only from Dither components, blocks and charts, sorted by type. Every screen works in light and dark;
           the ones marked Moments play the success, gather and delete moments.
+          {unlocked ? null : " The first screen is open to everyone; the others open with your access code."}
         </p>
         <nav aria-label="Categories" className="flex flex-wrap gap-2 pt-2">
           {categories.map((c) => (
@@ -38,10 +42,14 @@ export default function ShowcaseIndex() {
           <p className="text-sm text-muted-foreground">{c.description}</p>
         </div>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {screens.filter((s) => s.category === c.id).map((s) => (
+        {screens.filter((s) => s.category === c.id).map((s) => {
+          // Without the code, locked screens stay frozen: their preview, a lock, and a link to unlock.
+          const locked = !unlocked && !PUBLIC_SCREENS.has(s.slug);
+          return (
           <li key={s.slug}>
             <Link
-              href={`/showcase/${s.slug}`}
+              href={locked ? `/access?next=/showcase/${s.slug}` : `/showcase/${s.slug}`}
+              aria-label={locked ? `${s.title} (needs the access code)` : undefined}
               className="group flex h-full flex-col gap-1 rounded-surface bg-background-muted p-1 outline-none focus-visible:shadow-focus"
             >
               <div className="relative isolate aspect-[16/10] overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface">
@@ -51,19 +59,26 @@ export default function ShowcaseIndex() {
                   alt={`${s.title} screen, light mode`}
                   fill
                   sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover object-top-left transition-transform duration-(--duration-liquid) ease-(--ease-out-soft) group-hover:scale-[1.03] dark:hidden"
+                  className="object-cover object-top-left transition-transform duration-(--duration-liquid) ease-(--ease-out-soft) group-hover:scale-[1.03] dark:hidden" style={locked ? { scale: "1" } : undefined}
                 />
                 <Image
                   src={`/showcase/${s.slug}-dark.webp`}
                   alt={`${s.title} screen, dark mode`}
                   fill
                   sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
-                  className="hidden object-cover object-top-left transition-transform duration-(--duration-liquid) ease-(--ease-out-soft) group-hover:scale-[1.03] dark:block"
+                  className="hidden object-cover object-top-left transition-transform duration-(--duration-liquid) ease-(--ease-out-soft) group-hover:scale-[1.03] dark:block" style={locked ? { scale: "1" } : undefined}
                 />
                 {s.moments ? <Badge variant="tag" className="absolute top-3 left-3">Moments</Badge> : null}
-                <span className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-full border bg-surface">
-                  <Icon icon={ArrowUpRight01Icon} className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </span>
+                {locked ? (
+                  <span className="absolute top-2.5 right-2.5 flex h-7 items-center gap-1.5 rounded-full border bg-surface px-2.5 text-xs font-medium text-muted-foreground">
+                    <Icon icon={SquareLock02Icon} className="size-3.5" />
+                    Access code
+                  </span>
+                ) : (
+                  <span className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-full border bg-surface">
+                    <Icon icon={ArrowUpRight01Icon} className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                )}
               </div>
               <div className="flex flex-col gap-0.5 px-3 pt-2 pb-3">
                 <span className="text-sm font-semibold">{s.title}</span>
@@ -72,7 +87,8 @@ export default function ShowcaseIndex() {
               </div>
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ul>
       </section>
       ))}

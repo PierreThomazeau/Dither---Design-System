@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3 · 2026-12-01
+
+- Public preview: without the access code, the docs show the core primitives (Button, Input, Textarea, Select, Tabs, Checkbox, Radio Group, Switch, Toggle, Badge, Kbd, Avatar, Separator, Tooltip, Alert), the principles, tokens, installation and changelog; locked pages are hidden from the sidebar and from search, and a sidebar card says what the code opens.
+- The registry serves those primitives, their dependencies and the theme without a code; blocks, charts, AI, moments and the dither stay behind it (`401`).
+- Showcase: Team overview is open; the other screens are shown frozen (preview and lock) and open with the code.
+
 ## 0.2.2 · 2026-11-30
 
 Animation review.

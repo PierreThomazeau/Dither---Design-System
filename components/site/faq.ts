@@ -2,7 +2,7 @@
 export const faqs: { q: string; a: string }[] = [
   {
     q: "Is Dither free?",
-    a: "Yes, free of charge. It is not open source though: the docs, components and registry open with an access code, and Dither itself can't be redistributed.",
+    a: "Yes, free of charge. It is not open source though: a preview is open (core primitives, principles, tokens, one showcase screen) and the rest opens with an access code. Dither itself can't be redistributed.",
   },
   {
     q: "Is Dither a package I install from npm?",
@@ -18,7 +18,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I get access?",
-    a: "Enter your access code on the site to open the docs, showcase and registry. For the shadcn CLI and the MCP server, send the same code as `Authorization: Bearer <code>`.",
+    a: "Enter your access code on the site to open the full docs, every showcase screen and the whole registry. For the shadcn CLI and the MCP server, send the same code as `Authorization: Bearer <code>`.",
   },
   {
     q: "Does it work in dark mode?",

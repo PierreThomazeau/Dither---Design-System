@@ -26,7 +26,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           <div className="flex flex-col gap-1.5">
             <h1 className="text-2xl font-semibold tracking-tight">Enter your access code</h1>
             <p className="text-sm text-muted-foreground">
-              Dither is free to use, but not open source: the docs, components and registry open with a code.
+              Dither is free to use, but not open source: the core primitives are open; blocks, charts, AI, moments and the full showcase open with a code.
             </p>
           </div>
           <AccessForm next={safeNext(next)} configured={accessCode() !== null} />

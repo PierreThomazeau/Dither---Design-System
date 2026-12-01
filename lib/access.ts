@@ -1,19 +1,66 @@
 /* ------------------------------------------------------------------ *
- * Access code (Pierre): Dither is free but not open source; the docs,
- * showcase, tokens, registry (/r), MCP server and llms files open with
- * a code. The code lives in DITHER_ACCESS_CODE (Vercel env), never in
- * the repository. The browser keeps a cookie holding a hash of the code,
- * so changing the code signs everyone out. Tools (shadcn CLI, MCP
- * clients) send the code as `Authorization: Bearer <code>`.
+ * Access code (Pierre): Dither is free but not open source. A preview is
+ * public (a few core primitives, the principles, tokens and the first
+ * showcase screen); everything with real added value (blocks, charts,
+ * AI, moments, the dither itself, the other screens, the MCP server and
+ * llms files) opens with a code. The code lives in DITHER_ACCESS_CODE
+ * (Vercel env), never in the repository. The browser keeps a cookie
+ * holding a hash of the code, so changing the code signs everyone out.
+ * Tools (shadcn CLI, MCP clients) send it as `Authorization: Bearer <code>`.
  * ------------------------------------------------------------------ */
+
+import registry from "@/registry.json";
 
 export const ACCESS_COOKIE = "dither-access";
 
-/** Paths that need the code. Everything else (landing, license, access page, assets) is public. */
-const GATED = ["/docs", "/showcase", "/tokens", "/r/", "/mcp", "/llms", "/api/search"];
+/** Core primitives open without the code (close to stock shadcn: little added value). */
+export const PUBLIC_COMPONENTS = [
+  "button", "input", "textarea", "select", "tabs", "checkbox", "radio-group", "switch",
+  "toggle", "badge", "kbd", "avatar", "separator", "tooltip", "alert",
+] as const;
 
+/** Public docs pages, by slug ("" = the docs home). */
+const PUBLIC_DOCS = new Set<string>([
+  "", "installation", "changelog", "foundations/principles", "foundations/tokens",
+  ...PUBLIC_COMPONENTS.map((c) => `components/${c}`),
+]);
+
+/** Public showcase screens; the others are shown frozen (preview image) on the index. */
+export const PUBLIC_SCREENS = new Set(["team-overview"]);
+
+type RegistryItem = { name: string; registryDependencies?: string[] };
+
+/** Public registry items: the public components, everything they install, and the theme. */
+const PUBLIC_REGISTRY = (() => {
+  const items = new Map((registry.items as RegistryItem[]).map((i) => [i.name, i]));
+  const out = new Set<string>();
+  const add = (name: string) => {
+    const item = items.get(name);
+    if (!item || out.has(name)) return;
+    out.add(name);
+    for (const d of item.registryDependencies ?? []) add(d.replace(/^@dither\//, ""));
+  };
+  for (const c of PUBLIC_COMPONENTS) add(c);
+  add("theme");
+  return out;
+})();
+
+const docSlug = (rest: string) => rest.replace(/^\//, "").replace(/\.(md|mdx|txt)$/, "").replace(/\/$/, "");
+
+export function isPublicDoc(url: string) {
+  const path = url.split("#")[0];
+  if (path === "/docs") return true;
+  return path.startsWith("/docs/") && PUBLIC_DOCS.has(docSlug(path.slice(5)));
+}
+
+/** Does this path need the code? Landing, license, access page, tokens, assets and the public preview don't. */
 export function isGated(pathname: string) {
-  return GATED.some((p) => pathname === p.replace(/\/$/, "") || pathname.startsWith(p.endsWith("/") ? p : `${p}/`) || pathname.startsWith(`${p}.`) || pathname.startsWith(`${p}-`));
+  if (pathname.startsWith("/docs.")) return false; // the docs home as markdown
+  if (pathname === "/docs" || pathname.startsWith("/docs/")) return !isPublicDoc(pathname);
+  if (pathname.startsWith("/llms.mdx/docs")) return !PUBLIC_DOCS.has(docSlug(pathname.slice("/llms.mdx/docs".length)).replace(/^index$/, ""));
+  if (pathname.startsWith("/showcase/")) return !PUBLIC_SCREENS.has(pathname.split("/")[2] ?? "");
+  if (pathname.startsWith("/r/")) return !PUBLIC_REGISTRY.has(pathname.slice(3).replace(/\.json$/, ""));
+  return ["/mcp", "/llms"].some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(`${p}.`) || pathname.startsWith(`${p}-`));
 }
 
 /** The configured code. In development, "dither" when nothing is set; in production, none (the gate stays closed). */
