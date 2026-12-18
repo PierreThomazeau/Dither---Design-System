@@ -1,6 +1,6 @@
 "use client";
 
-import { BAYER_4 } from "@/registry/dither/lib/dither-tile";
+import { BAYER_4, DITHER_CELL, DITHER_DOT } from "@/registry/dither/lib/dither-tile";
 import { sweepFrom, sweepPage, type SweepOptions } from "@/registry/dither/lib/liquid-glass/glass-sweep";
 
 /* ------------------------------------------------------------------ *
@@ -16,8 +16,8 @@ import { sweepFrom, sweepPage, type SweepOptions } from "@/registry/dither/lib/l
  * Reduced motion: nothing extra plays.
  * ------------------------------------------------------------------ */
 
-/** Fine dots (Pierre): 1px on a 2px grid for the moments, finer than the system tile. */
-export const FINE_CELL = 2, FINE_DOT = 1;
+/** The system dots (1px on a 2px grid), kept as named exports for the moments. */
+export const FINE_CELL = DITHER_CELL, FINE_DOT = DITHER_DOT;
 
 const reduced = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 

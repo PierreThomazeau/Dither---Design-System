@@ -6,6 +6,7 @@
 - Action Button (new): a label and its icon as two pills. Pressed, the icon's pill breaks into fine dots that fly into the label's pill and the two become one; spinner, then the success lands (positive, check). Optional `sweep` turns the page behind the liquid wave. `resetKey` splits it back.
 - Liquid moments: the dots are finer (1px on a 2px grid) and take the wave's own colours at full strength, so they read on a light page; the toast's ring is a thin single ink, quieter.
 - `gatherDots` takes `colors`, `cell` and `dot`.
+- Fine dots everywhere (Pierre): every dither dot is now 1px on a 2px grid (was 2px on 4px): organic canvases and the GPU path, CSS dither utilities and masks, SVG patterns in charts, abstract images, moments, the 3D scenes. Tiles keep their geometry and are drawn at half size, so nothing gets heavier to render in the DOM.
 
 ## 0.2.7 · 2026-12-18
 

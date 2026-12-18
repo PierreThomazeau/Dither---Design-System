@@ -30,4 +30,4 @@ Eleven key pages in light and dark. A screen counts as changed above 0.2 % of pi
 | Long tasks during 2 s | ≤ 400 ms (`QA_MAX_LONG_MS`) |
 | Canvases on a page | ≤ 80 (`QA_MAX_CANVAS`) |
 
-The organic dither renders on the GPU: one WebGL2 context for the whole page computes one value per 4px cell, and each canvas keeps the 2px dots. The CPU path draws the same dots when WebGL2 is missing. Compare both with `pnpm qa:perf --cpu`.
+The organic dither renders on the GPU: one WebGL2 context for the whole page computes one value per 2px cell, and each canvas keeps the 1px dots. The CPU path draws the same dots when WebGL2 is missing. Compare both with `pnpm qa:perf --cpu`.

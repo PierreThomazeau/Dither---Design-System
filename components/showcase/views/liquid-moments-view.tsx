@@ -92,7 +92,7 @@ export function LiquidMomentsView() {
           <h1 className="text-3xl font-semibold tracking-tight">Liquid moments</h1>
           <p className="max-w-2xl text-muted-foreground">
             Pay: the page is drawn towards the button, then a wave of colour opens from under it and the next page is behind it. Notify: the page leans in where the toast
-            lands and a ripple runs out. Both with fine dither dots on top (1px on a 2px grid). Pay is an Action Button: its two pills join through the dots.
+            lands and a ripple runs out. Both with the Dither dots on top. Pay is an Action Button: its two pills join through the dots.
           </p>
         </header>
         <div className="grid gap-4 md:grid-cols-2">

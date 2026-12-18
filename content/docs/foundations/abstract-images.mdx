@@ -28,8 +28,8 @@ It fills its box: give it a size or an aspect ratio.
 
 ## Two renderings
 
-- **Dots** (default): one 2px dot per 4px cell, coloured by the image; a Bayer 4 × 4 threshold on its brightness thins dark areas to nothing, so colour packs where the image is bright. Same dot and grid as the organic tile.
-- **Pixel**: contiguous 2px pixels (each one system dot), the same threshold, colours posterised (six levels per channel, ordered dither): a crisp print.
+- **Dots** (default): one 1px dot per 2px cell, coloured by the image; a Bayer 4 × 4 threshold on its brightness thins dark areas to nothing, so colour packs where the image is bright. Same dot and grid as the organic tile.
+- **Pixel**: contiguous 1px pixels (each one system dot), the same threshold, colours posterised (six levels per channel, ordered dither): a crisp print.
 
 `ground="auto"` (default) follows the theme: a deep ground in dark mode, a pale one in light mode. `ground="dark"` or `"light"` forces one (use `dark` under white text). The ground is never plain black or white: it is the theme's darkest (or lightest) neutral tinted with the composition's own colours, and the cells between the dots carry a soft wash of the image, so the empty space belongs to the picture.
 

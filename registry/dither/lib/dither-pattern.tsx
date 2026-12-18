@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { ditherTile, periodicNoise, type DitherVariant } from "@/registry/dither/lib/dither-tile";
+import { ditherTile, periodicNoise, type DitherVariant, TILE_SCALE } from "@/registry/dither/lib/dither-tile";
 import { runDitherStep, stopDitherStep } from "@/registry/dither/lib/organic-dither";
 
 const DOT_FILL = "var(--dither-color, var(--border-strong))";
@@ -31,11 +31,11 @@ export interface DitherPatternProps {
  */
 export function DitherPattern({ id, variant = "regular", gradientHeight }: DitherPatternProps) {
   const ref = React.useRef<SVGPatternElement>(null);
-  const [scale, setScale] = React.useState(1);
+  const [scale, setScale] = React.useState(TILE_SCALE);
 
   // One SIZE x SIZE block of the tile (gradient: one tile tall, SIZE wide).
   const { width, height, dots } = React.useMemo(() => {
-    const t = ditherTile(variant, gradientHeight);
+    const t = ditherTile(variant, gradientHeight !== undefined ? gradientHeight / TILE_SCALE : undefined);
     const w = SIZE;
     const h = variant === "gradient" ? t.height : SIZE;
     const out: { x: number; y: number; s: number }[] = [];
@@ -60,7 +60,7 @@ export function DitherPattern({ id, variant = "regular", gradientHeight }: Dithe
     const measure = () => {
       const vb = svg.viewBox.baseVal;
       const w = svg.getBoundingClientRect().width;
-      s = vb && vb.width > 0 && w > 0 ? Math.round((vb.width / w) * 1000) / 1000 : 1;
+      s = (vb && vb.width > 0 && w > 0 ? Math.round((vb.width / w) * 1000) / 1000 : 1) * TILE_SCALE; // fine dots: the tile drawn at half size
       setScale(s);
     };
 
@@ -133,7 +133,7 @@ export function DitherPattern({ id, variant = "regular", gradientHeight }: Dithe
   }, [id, dots, height, variant]);
 
   return (
-    <pattern ref={ref} id={id} width={width} height={height} patternUnits="userSpaceOnUse" patternTransform={scale !== 1 ? `scale(${scale})` : undefined}>
+    <pattern ref={ref} id={id} width={width} height={height} patternUnits="userSpaceOnUse" patternTransform={`scale(${scale})`}>
       {dots.map((d) => (
         <rect key={`${d.x}-${d.y}`} x={d.x} y={d.y} width={d.s} height={d.s} style={{ fill: DOT_FILL }} />
       ))}

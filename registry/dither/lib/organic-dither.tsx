@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { cn } from "@/registry/dither/lib/utils";
-import { DITHER_CELL, DITHER_DOT, ditherTile, type DitherVariant } from "@/registry/dither/lib/dither-tile";
+import { DITHER_CELL, DITHER_DOT, TILE_SCALE, ditherTile, type DitherVariant } from "@/registry/dither/lib/dither-tile";
 import { renderShapeGpu } from "@/registry/dither/lib/dither-gl";
 import { bayer, density, fbm, valueNoise, type OrganicShape } from "@/registry/dither/lib/organic-field";
 
@@ -122,16 +122,18 @@ export function OrganicDither({
     let tileDots: { x: number; y: number; s: number }[] = [];
     const buildTile = () => {
       if (!tile) return;
-      const t = ditherTile(tile, tile === "gradient" ? (gradientHeight ?? h) : undefined);
-      const rows = tile === "gradient" ? 1 : Math.ceil(h / t.height);
-      const cols = Math.ceil(w / t.width);
+      // Tiles are authored at 2x (dot 2, cell 4) and drawn at TILE_SCALE.
+      const t = ditherTile(tile, tile === "gradient" ? (gradientHeight ?? h) / TILE_SCALE : undefined);
+      const tw = t.width * TILE_SCALE, th = t.height * TILE_SCALE;
+      const rows = tile === "gradient" ? 1 : Math.ceil(h / th);
+      const cols = Math.ceil(w / tw);
       const out: { x: number; y: number; s: number }[] = [];
       for (let r = 0; r < rows; r++)
         for (let c = 0; c < cols; c++)
           for (const d of t.dots) {
-            const x = c * t.width + d.x;
-            const y = r * t.height + d.y;
-            if (x < w && y < h) out.push({ x, y, s: d.size ?? t.dot });
+            const x = c * tw + d.x * TILE_SCALE;
+            const y = r * th + d.y * TILE_SCALE;
+            if (x < w && y < h) out.push({ x, y, s: (d.size ?? t.dot) * TILE_SCALE });
           }
       tileDots = out;
     };

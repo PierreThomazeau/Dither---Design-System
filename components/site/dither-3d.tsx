@@ -10,7 +10,7 @@ import { cn } from "@/registry/dither/lib/utils";
 /* ------------------------------------------------------------------ *
  * Dither3D: a real three.js scene seen through the Dither grid. The
  * scene renders at grid resolution (one pixel per 4px cell) into an
- * offscreen WebGL canvas; each cell becomes a 2px dot when its
+ * offscreen WebGL canvas; each cell becomes a 1px dot when its
  * brightness passes the Bayer 4×4 threshold, in grey only: the tone runs
  * from border-strong (dim) to foreground (lit), so it follows the theme.
  * Scenes: "globe" (Natural Earth land mask, day / night terminator with

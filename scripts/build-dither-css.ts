@@ -10,7 +10,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { DITHER_VARIANTS, ditherTile, ditherTileSvg, organicTile } from "../registry/dither/lib/dither-tile.ts";
+import { DITHER_VARIANTS, TILE_SCALE, ditherTile, ditherTileSvg, organicTile } from "../registry/dither/lib/dither-tile.ts";
 
 const uri = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
 
@@ -27,8 +27,8 @@ for (const variant of DITHER_VARIANTS) {
   background-color: var(--dither-color, var(--border-strong));
   -webkit-mask-image: ${uri(ditherTileSvg(variant))};
   mask-image: ${uri(ditherTileSvg(variant))};
-  -webkit-mask-size: ${tile.width}px ${tile.height}px;
-  mask-size: ${tile.width}px ${tile.height}px;
+  -webkit-mask-size: ${tile.width * TILE_SCALE}px ${tile.height * TILE_SCALE}px;
+  mask-size: ${tile.width * TILE_SCALE}px ${tile.height * TILE_SCALE}px;
   -webkit-mask-repeat: ${repeat};
   mask-repeat: ${repeat};
 }

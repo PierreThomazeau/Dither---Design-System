@@ -17,9 +17,16 @@
 
 export type DitherVariant = "regular" | "fine" | "bayer" | "gradient" | "organic";
 
-/** The one dot size of the whole system, and the organic grid step (Pierre: the organic tile is the base). */
-export const DITHER_DOT = 2;
-export const DITHER_CELL = 4;
+/** The one dot size of the whole system, and the organic grid step, in CSS px (Pierre: fine dots, 1px on a 2px grid). */
+export const DITHER_DOT = 1;
+export const DITHER_CELL = 2;
+/**
+ * Tiles (CSS masks, SVG patterns, the canvas `tile` mode) are authored at twice that (dot 2, cell 4)
+ * and drawn at TILE_SCALE: the same geometry and element count, at the fine size on screen.
+ */
+export const TILE_SCALE = DITHER_DOT / 2;
+const TILE_DOT = 2;
+const TILE_CELL = 4;
 
 export const DITHER_VARIANTS: readonly DitherVariant[] = ["regular", "fine", "bayer", "gradient", "organic"];
 
@@ -129,7 +136,7 @@ export interface OrganicTile {
  * `cell` is the grid step, `dot` the [sparse, dense] dot sides, `period` the number of noise
  * cells across the tile (more = smaller clumps).
  */
-export function organicTile({ size = 96, cell = DITHER_CELL, dot = [DITHER_DOT, DITHER_DOT], period = 3, seed = 7 }: { size?: number; cell?: number; dot?: [number, number]; period?: number; seed?: number } = {}): OrganicTile {
+export function organicTile({ size = 96, cell = TILE_CELL, dot = [TILE_DOT, TILE_DOT], period = 3, seed = 7 }: { size?: number; cell?: number; dot?: [number, number]; period?: number; seed?: number } = {}): OrganicTile {
   const dots: OrganicTileDot[] = [];
   const n = Math.round(size / cell);
   for (let row = 0; row < n; row++) {
@@ -146,8 +153,8 @@ export function organicTile({ size = 96, cell = DITHER_CELL, dot = [DITHER_DOT, 
   return { size, dots };
 }
 
-const BAYER_CELL = 4;
-const BAYER_DOT = DITHER_DOT;
+const BAYER_CELL = TILE_CELL;
+const BAYER_DOT = TILE_DOT;
 const BAYER_THRESHOLD = 0.32;
 const GRADIENT_FROM = 0.68;
 const GRADIENT_TO = 0.06;
@@ -166,7 +173,7 @@ export function ditherTile(variant: DitherVariant = "regular", gradientHeight = 
     case "regular":
     case "fine": {
       const cell = variant === "fine" ? 4 : 6;
-      const dot = DITHER_DOT;
+      const dot = TILE_DOT;
       const offset = cell / 2;
       return {
         width: cell,

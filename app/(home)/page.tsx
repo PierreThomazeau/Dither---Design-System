@@ -150,8 +150,8 @@ export default function HomePage() {
       <section className="mx-auto mt-20 flex w-full max-w-6xl flex-col gap-8 px-4">
         <div className="flex flex-col gap-2">
           <Eyebrow>Dither in 3D</Eyebrow>
-          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">Any scene, through the same 2px grid.</h2>
-          <p className="max-w-2xl text-muted-foreground">A live three.js scene rendered at one pixel per cell, then dithered with the Bayer threshold into the same grey 2px dots as everything else.</p>
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">Any scene, through the same fine grid.</h2>
+          <p className="max-w-2xl text-muted-foreground">A live three.js scene rendered at one pixel per cell, then dithered with the Bayer threshold into the same grey 1px dots as everything else.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {(
