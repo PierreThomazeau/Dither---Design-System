@@ -38,10 +38,10 @@ function AccordionContent({ className, children, ...props }: React.ComponentProp
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
-      className="motion-overlay overflow-hidden text-sm text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
+      className="group/acc motion-overlay overflow-hidden text-sm text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
       {...props}
     >
-      <div className={cn("pb-4", className)}>{children}</div>
+      <div className={cn("pb-4 group-data-[state=open]/acc:animate-[pixel-in_320ms_var(--ease-out-soft)_both] motion-reduce:animate-none", className)}>{children}</div>
     </AccordionPrimitive.Content>
   );
 }

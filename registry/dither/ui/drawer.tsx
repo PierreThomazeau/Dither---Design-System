@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
+import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
 function Drawer(props: React.ComponentProps<typeof DrawerPrimitive.Root>) {
@@ -31,11 +32,14 @@ function DrawerOverlay({ className, ...props }: React.ComponentProps<typeof Draw
 }
 
 /** Bottom sheet with a drag handle; rounded-sheet top corners. Other directions are supported by vaul. */
-function DrawerContent({ className, children, ...props }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
+function DrawerContent({ className, children, ref, ...props }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
+  // vaul keeps its drag and slide; the pixels fly from the trigger into the sheet and back.
+  const burst = usePixelBurst(ref);
   return (
     <DrawerPrimitive.Portal>
       <DrawerOverlay />
       <DrawerPrimitive.Content
+        ref={burst}
         data-slot="drawer-content"
         className={cn(
           "group/drawer-content fixed z-50 flex h-auto flex-col border bg-surface text-foreground shadow-xl outline-none",

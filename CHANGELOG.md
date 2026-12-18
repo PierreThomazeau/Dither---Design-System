@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.10 · 2026-12-18
+
+- Voice glow (after Jakub Antalik's voice input): `lib/voice-glow.tsx` (`VoiceGlow state="off" | "listening" | "working"`), a band of fine dots in the five chart colours along the bottom of a surface. It grows out of the mic, rises and shimmers with the voice (`level`, simulated otherwise), lifts and sprays a fountain of dots under the pointer, and settles into a travelling wave while working. Chat Composer: the mic toggles `listening` (controlled with `onListeningChange`, Escape stops, placeholder "Listening…"), `voiceLevel`, and the wave while `busy`. Docs example "Voice".
+- Everything in pixels: Drawer bursts out of its trigger like the other overlays, Accordion content and toasts resolve through the dither masks (`pixel-in` / `pixel-out`).
+
 ## 0.2.9 · 2026-12-18
 
 - Pixel burst: Select, Dropdown Menu, Popover, Dialog and Sheet are born from their trigger as a fan of fine pixels and resolve through the dither masks (`pixel-in`); on close they dissolve (`pixel-out`) and the pixels fly back into the trigger. New lib `pixel-burst` (`pixelBurst`, `usePixelBurst`). Tooltip resolves without a burst.

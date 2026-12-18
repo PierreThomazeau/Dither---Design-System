@@ -54,6 +54,7 @@ import DatePickerDemo from "./date-picker-demo";
 import DataTableDemo from "./data-table-demo";
 import ChatComposerDemo from "./chat-composer-demo";
 import ChatComposerMinimal from "./chat-composer-minimal";
+import ChatComposerVoice from "./chat-composer-voice";
 import CompanionChat from "./companion-chat";
 import CompanionDemo from "./companion-demo";
 import CheckboxBox from "./checkbox-box";
@@ -176,6 +177,7 @@ export const examples: Record<string, ComponentType> = {
   "data-table-demo": DataTableDemo,
   "chat-composer-demo": ChatComposerDemo,
   "chat-composer-minimal": ChatComposerMinimal,
+  "chat-composer-voice": ChatComposerVoice,
   "companion-chat": CompanionChat,
   "companion-demo": CompanionDemo,
   "checkbox-box": CheckboxBox,

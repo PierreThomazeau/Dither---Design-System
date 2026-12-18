@@ -97,6 +97,21 @@
       ]
     },
     {
+      "name": "voice-glow",
+      "type": "registry:lib",
+      "title": "Voice glow",
+      "description": "A band of coloured fine dither dots along the bottom of a surface: grows out of the mic, rises and shimmers while listening (pointer fountain), settles into a wave while working.",
+      "registryDependencies": [
+        "@dither/dither"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/lib/voice-glow.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "pixel-burst",
       "type": "registry:lib",
       "title": "Pixel burst",
@@ -938,7 +953,8 @@
       "title": "Drawer",
       "description": "Bottom sheet with handle.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -1282,7 +1298,8 @@
         "utils",
         "@dither/ai-glow",
         "@dither/icon",
-        "@dither/dropdown-menu"
+        "@dither/dropdown-menu",
+        "@dither/voice-glow"
       ],
       "files": [
         {

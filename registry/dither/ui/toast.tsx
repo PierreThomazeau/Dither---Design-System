@@ -118,6 +118,7 @@ function ToastCard({ item }: { item: ToastItem }) {
         "group/toast relative isolate flex w-full items-start gap-3 overflow-hidden rounded-field border bg-surface p-4 pr-10 shadow-popover outline-none focus-visible:shadow-focus",
         // Enter / exit as transitions (not keyframes): toasts come in bursts, and a transition retargets mid-way.
         "transition-[translate,scale,opacity,filter] duration-300 ease-(--motion-open-ease) starting:translate-y-3 starting:scale-95 starting:opacity-0 starting:blur-[6px]",
+        "motion-safe:animate-[pixel-in_360ms_var(--ease-out-soft)_both] data-leaving:motion-safe:animate-[pixel-out_200ms_var(--motion-close-ease)_both]",
         "data-leaving:duration-200 data-leaving:ease-(--motion-close-ease) data-leaving:opacity-0 data-leaving:blur-[4px] data-leaving:not-data-[swipe=end]:translate-x-4",
         "data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=move]:transition-none data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)",
         item.variant === "error" && "border-destructive/30 motion-safe:animate-[moment-error_280ms_ease-out]",

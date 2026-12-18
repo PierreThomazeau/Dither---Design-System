@@ -26,10 +26,11 @@ import { ChatComposer } from "@/components/blocks/chat-composer";
 - Enter sends, Shift + Enter adds a line; show Stop while answering.
 - Put the [Companion](/docs/ai/companion) in the conversation (`CompanionLayer`), not on the composer.
 - Use `onValueChange` to set the companion to listening while people type.
+- Voice: the mic toggles `listening` (Escape stops it). A band of fine dots grows out of the mic, rises and shimmers with the voice (pass `voiceLevel` from an AnalyserNode, simulated otherwise) and pulls a fountain of dots under the pointer; while `busy` it settles into a wave. Still under reduced motion.
 
 ## Props
 
-<TypeTable type={{"placeholder": {"type": "string"}, "mode": {"type": "string", "default": "\"Direct chat\""}, "modes": {"type": "string[]"}, "onModeChange": {"type": "(mode: string) => void"}, "model": {"type": "string", "default": "\"Atlas 2\""}, "models": {"type": "string[]"}, "onModelChange": {"type": "(model: string) => void"}, "showTools": {"type": "boolean", "default": "true"}, "showFooter": {"type": "boolean", "default": "true"}, "tools": {"type": "{ id: string; label: string; icon?: ReactNode }[]"}, "onSubmit": {"type": "(message: string, activeTools: string[]) => void", "description": "Enter sends, Shift + Enter adds a line."}, "busy": {"type": "boolean", "default": "false", "description": "Shows a stop button."}, "onStop": {"type": "() => void"}}} />
+<TypeTable type={{"placeholder": {"type": "string"}, "mode": {"type": "string", "default": "\"Direct chat\""}, "modes": {"type": "string[]"}, "onModeChange": {"type": "(mode: string) => void"}, "model": {"type": "string", "default": "\"Atlas 2\""}, "models": {"type": "string[]"}, "onModelChange": {"type": "(model: string) => void"}, "showTools": {"type": "boolean", "default": "true"}, "showFooter": {"type": "boolean", "default": "true"}, "tools": {"type": "{ id: string; label: string; icon?: ReactNode }[]"}, "onSubmit": {"type": "(message: string, activeTools: string[]) => void", "description": "Enter sends, Shift + Enter adds a line."}, "busy": {"type": "boolean", "default": "false", "description": "Shows a stop button."}, "onStop": {"type": "() => void"}, "listening": {"type": "boolean", "description": "Voice input on (controlled)."}, "onListeningChange": {"type": "(listening: boolean) => void"}, "voiceLevel": {"type": "number", "description": "0…1, drives the voice glow."}}} />
 
 ## Examples
 
@@ -38,3 +39,7 @@ import { ChatComposer } from "@/components/blocks/chat-composer";
 Without tools and footer, for replies in a thread.
 
 <ComponentPreview name="chat-composer-minimal" stacked />
+
+### Voice
+
+<ComponentPreview name="chat-composer-voice" stacked />

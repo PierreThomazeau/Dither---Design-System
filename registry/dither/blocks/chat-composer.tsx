@@ -17,6 +17,7 @@ import {
 import { AiGlow } from "@/registry/dither/lib/ai-glow";
 import { Icon } from "@/registry/dither/lib/icon";
 import { cn } from "@/registry/dither/lib/utils";
+import { VoiceGlow } from "@/registry/dither/lib/voice-glow";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -58,6 +59,11 @@ export interface ChatComposerProps extends Omit<React.ComponentProps<"form">, "o
   onStop?: () => void;
   /** Called on every keystroke (e.g. to put a Companion in "listening"). */
   onValueChange?: (value: string) => void;
+  /** Voice input on (controlled). The mic button toggles it; Escape stops it. */
+  listening?: boolean;
+  onListeningChange?: (listening: boolean) => void;
+  /** Live voice level 0…1 for the glow (simulated when left out). */
+  voiceLevel?: number;
 }
 
 const pill =
@@ -89,9 +95,19 @@ function ChatComposer({
   busy = false,
   onStop,
   onValueChange,
+  listening: listeningProp,
+  onListeningChange,
+  voiceLevel,
   className,
   ...props
 }: ChatComposerProps) {
+  const [listeningState, setListeningState] = React.useState(false);
+  const listening = listeningProp ?? listeningState;
+  const setListening = (on: boolean) => {
+    setListeningState(on);
+    onListeningChange?.(on);
+  };
+  const micRef = React.useRef<HTMLButtonElement>(null);
   const [value, setValue] = React.useState("");
   const [active, setActive] = React.useState<string[]>([]);
   const [currentMode, setCurrentMode] = React.useState(mode);
@@ -101,6 +117,7 @@ function ChatComposer({
   const submit = () => {
     if (!canSend) return;
     onSubmit?.(value.trim(), active);
+    if (listening) setListening(false);
     setValue("");
     onValueChange?.("");
   };
@@ -115,12 +132,19 @@ function ChatComposer({
       }}
       {...props}
     >
-      <div className="flex flex-col gap-2 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-3 shadow-xs focus-within:border-ring">
+      <div
+        className="relative isolate flex flex-col gap-2 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-3 shadow-xs focus-within:border-ring"
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && listening) setListening(false);
+        }}
+      >
+        {/* Voice glow: grows out of the mic, rises with the voice, settles into a wave while busy. */}
+        <VoiceGlow state={listening ? "listening" : busy ? "working" : "off"} origin={micRef} level={voiceLevel} className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 w-full" />
         <textarea
           aria-label="Message"
           rows={2}
           value={value}
-          placeholder={placeholder}
+          placeholder={listening ? "Listening…" : placeholder}
           onChange={(e) => {
             setValue(e.target.value);
             onValueChange?.(e.target.value);
@@ -157,7 +181,14 @@ function ChatComposer({
             </div>
           ) : null}
           <div className="ml-auto flex items-center gap-1">
-            <button type="button" aria-label="Voice input" className={iconBtn}>
+            <button
+              ref={micRef}
+              type="button"
+              aria-label={listening ? "Stop voice input" : "Voice input"}
+              aria-pressed={listening}
+              onClick={() => setListening(!listening)}
+              className={cn(iconBtn, "aria-pressed:bg-hover aria-pressed:text-foreground")}
+            >
               <Icon icon={Mic01Icon} />
             </button>
             {busy ? (
