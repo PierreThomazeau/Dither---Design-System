@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.7 · 2026-12-18
+
+- Liquid moments (new showcase screen): the liquid-glass Sweep and Toast, vendored as they are (MIT) in `lib/liquid-glass`, with the Dither pixel on top. Pay: the page is drawn towards the button, a wave of colour opens from under it and the next page is behind it, while a layer of 2px dots on the 4px grid rides the wave in its colours (`pixelSweep`). Notify: a glass toast lands at the top right, the page leans in and ripples, and a ring of dither dots runs out of the toast (`pixelRipple`).
+
 ## 0.2.6 · 2026-12-01
 
 - Abstract images use only the five chart colours, combined differently in each preset: Ember (chart-4 with chart-3 and a chart-1 edge), Lagoon (chart-5, chart-1, chart-2), Dusk (chart-2, chart-3, a chart-4 horizon), Aurora (chart-1 and chart-5 curtains, a chart-3 crest), Prism (all five in order), Nebula (chart-3 and chart-2 clouds, a chart-1 star), Tide (chart-1 against chart-4), Flare (a chart-4 sun, chart-3 halo, chart-5 ground). No more brand, positive or destructive in the images. Colours are now flat and saturated: each cell takes the nearest token colour at full strength (no greyed blends), dots are a lighter (dark ground) or deeper (light ground) shade of it, and where two colours meet the edge is dithered with the Bayer matrix. The ground is a flat chart colour too (Ember, Aurora, Tide, Flare on chart-2; Dusk, Prism, Nebula on chart-5; Lagoon on chart-3), dithered against the fields, never a neutral.

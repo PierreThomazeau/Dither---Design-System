@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     '.source/**',
+    // Vendored from liquid-glass (MIT), kept verbatim.
+    'registry/dither/lib/liquid-glass/**',
   ]),
 ]);
 

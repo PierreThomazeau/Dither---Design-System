@@ -11,7 +11,7 @@ import { Badge } from "@/registry/dither/ui/badge";
 
 export const metadata: Metadata = {
   title: "Showcase",
-  description: "Sixteen product screens built only with Dither components, sorted by type.",
+  description: "Seventeen product screens built only with Dither components, sorted by type.",
 };
 
 export default async function ShowcaseIndex() {
@@ -22,7 +22,7 @@ export default async function ShowcaseIndex() {
         <p className="text-sm font-medium text-muted-foreground">Dither / Showcase</p>
         <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Showcase</h1>
         <p className="max-w-2xl text-muted-foreground">
-          Sixteen product screens assembled only from Dither components, blocks and charts, sorted by type. Every screen works in light and dark;
+          Seventeen product screens assembled only from Dither components, blocks and charts, sorted by type. Every screen works in light and dark;
           the ones marked Moments play the success, gather and delete moments.
           {unlocked ? null : " The first screen is open to everyone; the others open with your access code."}
         </p>

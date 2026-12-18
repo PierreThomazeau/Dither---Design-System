@@ -16,6 +16,7 @@ export const screens: { slug: string; title: string; description: string; worksp
   { slug: "live-analytics", title: "Live analytics", description: "Live visitors, health gauges, quotas, heatmap and event stream.", workspace: "Lumen Finance", category: "dashboards" },
   { slug: "files", title: "Files", description: "Uploads that gather into their preview at 100 %, undoable delete.", workspace: "Northwind Studio", category: "workflows", moments: true },
   { slug: "data-import", title: "Data import", description: "CSV mapping, density progress, rows gathering into the table.", workspace: "Lumen Finance", category: "workflows", moments: true },
+  { slug: "liquid-moments", title: "Liquid moments", description: "Pay turns the page behind a wave of colour; Notify lands a glass toast. Both with dither dots on top.", workspace: "Northwind Studio", category: "workflows", moments: true },
   { slug: "kanban-board", title: "Kanban board", description: "Sprint board with task cards, priorities and subtasks.", workspace: "Northwind Studio", category: "workflows" },
   { slug: "invoices", title: "Invoices", description: "Table with filters, selection, pagination and bulk actions.", workspace: "Lumen Finance", category: "workflows" },
   { slug: "inbox", title: "Inbox", description: "Three panes: conversations, thread and contact details.", workspace: "Northwind Studio", category: "workflows" },

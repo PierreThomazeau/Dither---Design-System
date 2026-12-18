@@ -1,6 +1,6 @@
 {
   "name": "dither",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
@@ -21,6 +21,8 @@
     "@hugeicons/core-free-icons": "4.4.0",
     "@hugeicons/react": "1.1.10",
     "@tanstack/react-table": "8.21.3",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
