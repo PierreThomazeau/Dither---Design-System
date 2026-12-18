@@ -1,0 +1,151 @@
+"use client";
+
+import * as React from "react";
+
+
+/* ------------------------------------------------------------------ *
+ * Pixel burst (after "Pixel-burst select" by George / vanjek): an
+ * overlay is born from its trigger and goes back into it as a spray of
+ * pixels. Opening, pixels jet out of the trigger and land on the panel
+ * while it resolves through the dither masks (top first); closing, the
+ * panel dissolves (bottom first) and its pixels fly back up into the
+ * trigger. The pixels take the tone of the chosen item (`--tone` on
+ * the checked item, or on the panel), in shades from deep to pale.
+ * Fine pixels (1–2px). Reduced motion: nothing but the panel's fade.
+ * ------------------------------------------------------------------ */
+
+type RGB = [number, number, number];
+const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
+function rgb(css: string): RGB {
+  if (!probe) return [128, 128, 128];
+  probe.fillStyle = "#808080";
+  probe.fillStyle = css;
+  const v = String(probe.fillStyle);
+  const m = /^#([0-9a-f]{6})$/i.exec(v);
+  if (m) { const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  const r = /rgba?\(([^)]+)\)/.exec(v);
+  return r ? (r[1].split(",").slice(0, 3).map(Number) as RGB) : [128, 128, 128];
+}
+const mixc = (a: RGB, b: RGB, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`;
+
+/** Four shades of the panel's tone, deep → pale (over the page's surface). */
+function shadesOf(panel: HTMLElement): string[] {
+  const host = panel.querySelector<HTMLElement>("[data-state=checked][style*='--tone']") ?? panel;
+  const cs = getComputedStyle(host);
+  const tone = rgb(cs.getPropertyValue("--tone").trim() || getComputedStyle(document.documentElement).getPropertyValue("--foreground").trim());
+  const surface = rgb(getComputedStyle(document.documentElement).getPropertyValue("--surface").trim() || "#fff");
+  const ink: RGB = [tone[0] * 0.55, tone[1] * 0.55, tone[2] * 0.55];
+  return [mixc(ink, tone, 0.5), mixc(tone, tone, 0), mixc(tone, surface, 0.45), mixc(tone, surface, 0.75)];
+}
+
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+type Particle = { sx: number; sy: number; tx: number; ty: number; cx: number; cy: number; delay: number; size: number; color: string };
+
+/** Plays one burst between two rects (viewport px). `open`: trigger → panel; `close`: panel → trigger. */
+/** Same scale as moments' motionFactor (reduced 0, calm 0.7, normal 1, expressive 1.35), kept local so
+ *  overlays don't pull the whole moments lib. */
+function motionFactor(): number {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  const m = document.documentElement.dataset.motion;
+  return m === "calm" ? 0.7 : m === "expressive" ? 1.35 : 1;
+}
+
+export function pixelBurst({ trigger, panel, colors, mode, duration = mode === "open" ? 420 : 380 }: { trigger: DOMRect; panel: DOMRect; colors: string[]; mode: "open" | "close"; duration?: number }) {
+  const factor = motionFactor();
+  if (factor === 0 || typeof document === "undefined") return;
+  const pad = 40;
+  const left = Math.min(trigger.left, panel.left) - pad, top = Math.min(trigger.top, panel.top) - pad;
+  const W = Math.max(trigger.right, panel.right) + pad - left, H = Math.max(trigger.bottom, panel.bottom) + pad - top;
+  const canvas = document.createElement("canvas");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, { position: "fixed", left: `${left}px`, top: `${top}px`, width: `${W}px`, height: `${H}px`, pointerEvents: "none", zIndex: "60" });
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d")!;
+  ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
+
+  // The mouth of the trigger: its bottom edge (top edge if the panel opens above).
+  const below = panel.top >= trigger.top;
+  const mouthY = below ? trigger.bottom - 2 : trigger.top + 2;
+  const n = Math.min(900, Math.round((panel.width * panel.height) / 40));
+  const parts: Particle[] = [];
+  for (let i = 0; i < n; i++) {
+    const mx = trigger.left + trigger.width * (0.2 + Math.random() * 0.6), my = mouthY;
+    // Land on a 2px grid inside the panel.
+    const px = Math.round((panel.left + Math.random() * panel.width) / 2) * 2, py = Math.round((panel.top + Math.random() * panel.height) / 2) * 2;
+    const depth = below ? (py - panel.top) / panel.height : (panel.bottom - py) / panel.height; // 0 near the trigger
+    // A fan: control point pushed outward and away from the trigger, so pixels arc like a spray.
+    const spread = (px - (trigger.left + trigger.width / 2)) * 0.9;
+    const cx = (mx + px) / 2 + spread * 0.6, cy = (my + py) / 2 + (below ? -1 : 1) * 18 * Math.random();
+    const size = Math.random() < 0.7 ? 1 : 2;
+    const shade = Math.min(colors.length - 1, Math.floor(Math.pow(Math.random(), 0.8) * colors.length));
+    if (mode === "open") parts.push({ sx: mx, sy: my, tx: px, ty: py, cx, cy, delay: depth * 0.35 + Math.random() * 0.08, size, color: colors[shade] });
+    else parts.push({ sx: px, sy: py, tx: mx, ty: my, cx, cy: cy + (below ? 1 : -1) * 24, delay: (1 - depth) * 0.3 + Math.random() * 0.08, size, color: colors[shade] });
+  }
+  const total = duration * factor;
+  const t0 = performance.now();
+  const frame = (now: number) => {
+    const k = (now - t0) / total;
+    ctx.clearRect(left, top, W, H);
+    for (const p of parts) {
+      const local = Math.min(1, Math.max(0, (k - p.delay) / (1 - 0.43)));
+      if (local <= 0 && mode === "open") continue;
+      const e = mode === "open" ? easeOut(local) : easeInOut(local);
+      const u = 1 - e;
+      const x = u * u * p.sx + 2 * u * e * p.cx + e * e * p.tx;
+      const y = u * u * p.sy + 2 * u * e * p.cy + e * e * p.ty;
+      // Opening: pixels fade as they land (the panel resolves under them). Closing: they fade into the trigger.
+      ctx.globalAlpha = mode === "open" ? (local < 0.75 ? 1 : 1 - (local - 0.75) / 0.25) : local < 0.7 ? 1 : 1 - (local - 0.7) / 0.3;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(x), Math.round(y), p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    if (k < 1) requestAnimationFrame(frame);
+    else canvas.remove();
+  };
+  requestAnimationFrame(frame);
+}
+
+function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) (ref as React.RefObject<T | null>).current = value;
+}
+
+/** Watches one panel: burst in on mount, back out when Radix sets data-state="closed". */
+function attachBurst(el: HTMLElement): MutationObserver {
+  const triggerOf = () => (el.id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(el.id)}"]`) : null);
+  let last: DOMRect | null = null;
+  requestAnimationFrame(() => {
+    const t = triggerOf();
+    last = el.getBoundingClientRect();
+    if (t && el.getAttribute("data-state") !== "closed") pixelBurst({ trigger: t.getBoundingClientRect(), panel: last, colors: shadesOf(el), mode: "open" });
+  });
+  const mo = new MutationObserver(() => {
+    if (el.getAttribute("data-state") !== "closed") return;
+    const t = triggerOf();
+    if (t) pixelBurst({ trigger: t.getBoundingClientRect(), panel: last ?? el.getBoundingClientRect(), colors: shadesOf(el), mode: "close" });
+  });
+  mo.observe(el, { attributes: true, attributeFilter: ["data-state"] });
+  return mo;
+}
+
+/**
+ * Ref for a Radix overlay panel (Select, Dropdown Menu, Popover content): bursts out of its trigger
+ * when it opens, back into it when it closes. The panel's own enter / exit are the `pixel-in` /
+ * `pixel-out` keyframes (dither masks), so Radix waits for them before unmounting.
+ */
+export function usePixelBurst<T extends HTMLElement>(forwarded?: React.Ref<T>) {
+  const observer = React.useRef<MutationObserver | null>(null);
+  return React.useCallback(
+    (el: T | null) => {
+      setRef(forwarded, el);
+      observer.current?.disconnect();
+      observer.current = null;
+      if (el) observer.current = attachBurst(el);
+    },
+    [forwarded],
+  );
+}

@@ -97,6 +97,21 @@
       ]
     },
     {
+      "name": "pixel-burst",
+      "type": "registry:lib",
+      "title": "Pixel burst",
+      "description": "Overlay panels born from their trigger as a fan of fine pixels and sucked back into it on close (Select, Dropdown Menu, Popover, Dialog, Sheet).",
+      "registryDependencies": [
+        "@dither/dither"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/lib/pixel-burst.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "moments",
       "type": "registry:lib",
       "title": "Moments",
@@ -320,7 +335,8 @@
       "registryDependencies": [
         "utils",
         "@dither/control",
-        "@dither/icon"
+        "@dither/icon",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -861,7 +877,8 @@
       "description": "Modal with a muted footer strip.",
       "registryDependencies": [
         "utils",
-        "@dither/icon"
+        "@dither/icon",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -882,7 +899,8 @@
       "description": "Floating edge panel.",
       "registryDependencies": [
         "utils",
-        "@dither/dialog"
+        "@dither/dialog",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -940,7 +958,8 @@
       "title": "Popover",
       "description": "Anchored panel, default or inset.",
       "registryDependencies": [
-        "utils"
+        "utils",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -960,7 +979,8 @@
       "registryDependencies": [
         "utils",
         "@dither/icon",
-        "@dither/menu"
+        "@dither/menu",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -1216,7 +1236,7 @@
       "name": "ai-glow",
       "type": "registry:lib",
       "title": "AI glow",
-      "description": "Indigo → pink dithered wash for AI surfaces.",
+      "description": "Indigo \u2192 pink dithered wash for AI surfaces.",
       "registryDependencies": [
         "utils",
         "@dither/theme",

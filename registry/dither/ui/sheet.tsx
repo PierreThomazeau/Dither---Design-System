@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 
+import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 import { DialogOverlay, OverlayCloseButton } from "@/registry/dither/ui/dialog";
 
@@ -24,15 +25,19 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  ref,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
   showCloseButton?: boolean;
 }) {
+  // Born from its trigger as a spray of pixels, back into it when it closes.
+  const burst = usePixelBurst(ref);
   return (
     <SheetPrimitive.Portal>
       <DialogOverlay />
       <SheetPrimitive.Content
+        ref={burst}
         data-slot="sheet-content"
         data-side={side}
         className={cn(

@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/registry/dither/lib/icon";
+import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -58,17 +59,21 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  ref,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+  // Born from its trigger as a spray of pixels, back into it when it closes.
+  const burst = usePixelBurst(ref);
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={burst}
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto",
           "rounded-body border bg-surface p-6 text-foreground shadow-xl outline-none",
-          "motion-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
+          "pixel-overlay",
           className,
         )}
         {...props}

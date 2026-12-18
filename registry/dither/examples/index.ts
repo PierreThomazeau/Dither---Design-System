@@ -92,6 +92,7 @@ import ResponseActionsAnswer from "./response-actions-answer";
 import ResponseActionsDemo from "./response-actions-demo";
 import SelectDemo from "./select-demo";
 import SelectSizes from "./select-sizes";
+import SelectTone from "./select-tone";
 import SeparatorDemo from "./separator-demo";
 import SheetDemo from "./sheet-demo";
 import SheetSides from "./sheet-sides";
@@ -213,6 +214,7 @@ export const examples: Record<string, ComponentType> = {
   "response-actions-demo": ResponseActionsDemo,
   "select-demo": SelectDemo,
   "select-sizes": SelectSizes,
+  "select-tone": SelectTone,
   "separator-demo": SeparatorDemo,
   "sheet-demo": SheetDemo,
   "sheet-sides": SheetSides,

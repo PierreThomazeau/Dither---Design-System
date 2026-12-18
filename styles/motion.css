@@ -170,3 +170,22 @@
 .button-eat:hover::after { opacity: 1; animation: button-eat 620ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
 .button-eat[data-eat="rtl"]:hover::after { animation-name: button-eat-rtl; }
 @media (hover: none) { .button-eat::after { display: none; } }
+
+/* Pixel burst panels (Select, Dropdown Menu, Popover): the panel resolves through the fine dither
+   masks as its pixels land, and dissolves the same way as they fly back into the trigger. */
+@keyframes pixel-in {
+  0% { mask-image: var(--dither-resolve-1); -webkit-mask-image: var(--dither-resolve-1); }
+  30% { mask-image: var(--dither-resolve-2); -webkit-mask-image: var(--dither-resolve-2); }
+  60% { mask-image: var(--dither-resolve-3); -webkit-mask-image: var(--dither-resolve-3); }
+  100% { mask-image: none; -webkit-mask-image: none; }
+}
+@keyframes pixel-out {
+  0% { mask-image: var(--dither-resolve-3); -webkit-mask-image: var(--dither-resolve-3); }
+  40% { mask-image: var(--dither-resolve-2); -webkit-mask-image: var(--dither-resolve-2); }
+  75% { mask-image: var(--dither-resolve-1); -webkit-mask-image: var(--dither-resolve-1); opacity: 1; }
+  100% { mask-image: var(--dither-resolve-1); -webkit-mask-image: var(--dither-resolve-1); opacity: 0; }
+}
+@utility pixel-overlay {
+  &[data-state="open"], &[data-state="delayed-open"], &[data-state="instant-open"] { animation: pixel-in 320ms var(--ease-out-soft) both; }
+  &[data-state="closed"] { animation: pixel-out 260ms var(--motion-close-ease) both; }
+}

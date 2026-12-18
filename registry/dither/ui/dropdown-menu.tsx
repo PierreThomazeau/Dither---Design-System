@@ -6,10 +6,9 @@ import { ArrowRight01Icon, CircleIcon, Tick02Icon } from "@hugeicons/core-free-i
 
 import { Icon } from "@/registry/dither/lib/icon";
 import { menuItemClass, menuLabelClass, menuPanelClass, menuSeparatorClass, menuShortcutClass } from "@/registry/dither/lib/menu";
+import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
-const motion =
-  "motion-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2";
 
 function DropdownMenu(props: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
   return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
@@ -31,16 +30,19 @@ function DropdownMenuRadioGroup(props: React.ComponentProps<typeof DropdownMenuP
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
 }
 
-function DropdownMenuContent({ className, sideOffset = 6, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+function DropdownMenuContent({ className, sideOffset = 6, ref, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  // Born from the trigger as a spray of pixels, back into it when it closes.
+  const burst = usePixelBurst(ref);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
+        ref={burst}
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(
           menuPanelClass,
           "max-h-(--radix-dropdown-menu-content-available-height) origin-(--radix-dropdown-menu-content-transform-origin)",
-          motion,
+          "pixel-overlay",
           className,
         )}
         {...props}
@@ -131,7 +133,7 @@ function DropdownMenuSubContent({ className, ...props }: React.ComponentProps<ty
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.SubContent
         data-slot="dropdown-menu-sub-content"
-        className={cn(menuPanelClass, "origin-(--radix-dropdown-menu-content-transform-origin)", motion, className)}
+        className={cn(menuPanelClass, "origin-(--radix-dropdown-menu-content-transform-origin)", "pixel-overlay", className)}
         {...props}
       />
     </DropdownMenuPrimitive.Portal>

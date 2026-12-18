@@ -6,6 +6,7 @@ import { ArrowDown01Icon, ArrowUp01Icon, Tick02Icon } from "@hugeicons/core-free
 
 import { fieldVariants, type ControlSize } from "@/registry/dither/lib/control";
 import { Icon } from "@/registry/dither/lib/icon";
+import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
@@ -52,18 +53,21 @@ function SelectContent({
   children,
   position = "popper",
   align = "start",
+  ref,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
+  // Born from the trigger as a spray of pixels, back into it when it closes.
+  const burst = usePixelBurst(ref);
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
+        ref={burst}
         data-slot="select-content"
         position={position}
         align={align}
         className={cn(
           "relative z-50 max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-field border bg-surface text-foreground shadow-popover",
-          "motion-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-          "data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+          "pixel-overlay",
           position === "popper" && "w-full min-w-(--radix-select-trigger-width) data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className,
         )}
@@ -91,10 +95,11 @@ function SelectLabel({ className, ...props }: React.ComponentProps<typeof Select
   );
 }
 
-function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+function SelectItem({ className, children, tone, style, ...props }: React.ComponentProps<typeof SelectPrimitive.Item> & { /** Colour of the pixel burst when this item is chosen (CSS colour or var). */ tone?: string }) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
+      style={tone ? ({ ...style, "--tone": tone } as React.CSSProperties) : style}
       className={cn(
         "relative flex h-control-sm w-full cursor-default items-center gap-2 rounded-control-min pr-9 pl-3 text-sm outline-none select-none",
         "focus:bg-hover data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:shrink-0",

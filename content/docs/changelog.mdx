@@ -3,6 +3,11 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.2.9 · 2026-12-18
+
+- Pixel burst: Select, Dropdown Menu, Popover, Dialog and Sheet are born from their trigger as a fan of fine pixels and resolve through the dither masks (`pixel-in`); on close they dissolve (`pixel-out`) and the pixels fly back into the trigger. New lib `pixel-burst` (`pixelBurst`, `usePixelBurst`). Tooltip resolves without a burst.
+- `SelectItem` takes `tone`: colour of the burst when that item is chosen (greys by default). Docs example "Pixel burst and tone".
+
 ## 0.2.8 · 2026-12-18
 
 - Button hover: a small liquid morph, and a band of fine dots (1px on a 2px grid) that eats the surface and rebuilds it behind, from the side the pointer came in. Replaces the coloured light under the cursor. Every variant but link, asChild included.

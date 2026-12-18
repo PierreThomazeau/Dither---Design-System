@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 
+import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
 function Popover(props: React.ComponentProps<typeof PopoverPrimitive.Root>) {
@@ -26,19 +27,22 @@ function PopoverContent({
   align = "center",
   sideOffset = 6,
   variant = "default",
+  ref,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & { variant?: "default" | "inset" }) {
+  // Born from the trigger as a spray of pixels, back into it when it closes.
+  const burst = usePixelBurst(ref);
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        ref={burst}
         data-slot="popover-content"
         data-variant={variant}
         align={align}
         sideOffset={sideOffset}
         className={cn(
           "group/popover z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col text-sm text-foreground outline-none",
-          "motion-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-90 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-          "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+          "pixel-overlay",
           variant === "default" ? "gap-3 rounded-field border bg-surface p-4 shadow-popover" : "gap-1 rounded-surface bg-background-muted p-1 shadow-popover",
           className,
         )}
