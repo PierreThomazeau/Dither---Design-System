@@ -4,6 +4,7 @@
     "height-rule",
     "---Actions---",
     "button",
+    "action-button",
     "button-group",
     "toggle",
     "---Inputs---",

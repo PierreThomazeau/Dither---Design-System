@@ -10,6 +10,7 @@ import AnnouncementBarDemo from "./announcement-bar-demo";
 import AvatarDemo from "./avatar-demo";
 import AvatarGroup from "./avatar-group";
 import BadgeDemo from "./badge-demo";
+import ActionButtonDemo from "./action-button-demo";
 import ButtonDemo from "./button-demo";
 import ButtonGroupDemo from "./button-group-demo";
 import ButtonGroupSizes from "./button-group-sizes";
@@ -130,6 +131,7 @@ export const examples: Record<string, ComponentType> = {
   "avatar-demo": AvatarDemo,
   "avatar-group": AvatarGroup,
   "badge-demo": BadgeDemo,
+  "action-button-demo": ActionButtonDemo,
   "button-demo": ButtonDemo,
   "button-group-demo": ButtonGroupDemo,
   "button-group-sizes": ButtonGroupSizes,

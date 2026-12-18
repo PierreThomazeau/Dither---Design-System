@@ -1,0 +1,48 @@
+---
+title: Action Button
+description: "A label and its icon as two pills. Pressed, they join through fine dither dots, run the action and land its success."
+status: beta
+variants: 2
+props: 8
+registry: action-button
+---
+
+<ComponentPreview name="action-button-demo" />
+
+## Installation
+
+<InstallCommand name="action-button" />
+
+## Usage
+
+```tsx
+import { ActionButton } from "@/components/ui/action-button";
+
+<ActionButton icon={<Icon icon={ArrowUp02Icon} />} pendingLabel="Paying" successLabel="Paid" onAction={pay}>
+  Pay now
+</ActionButton>
+
+// Turn the page behind the wave once the work is done (liquid moments)
+<ActionButton icon={…} onAction={pay} sweep={{ from: "center", colors: GREEN, change: () => flushSync(() => setPaid(true)) }}>
+  Pay now
+</ActionButton>
+```
+
+## How it moves
+
+1. **Press**: the icon's pill breaks into fine dots (1px on a 2px grid) that fly into the label's pill, which grows by exactly what the icon pill gives up, so nothing around it moves (460 ms, in-out).
+2. **Work**: a spinner and `pendingLabel` while `onAction` runs.
+3. **Success**: the button turns `positive` with a check and `successLabel`. With `sweep`, the page then turns behind the wave from under it, with dither dots riding the wave.
+4. **Reset**: change `resetKey` and the dots leave the button and rebuild the icon's pill.
+
+Hover morphs both pills and a band of dots eats their surface and rebuilds it, as on every Button. Reduced motion: the states change without the flight.
+
+## Guidelines
+
+- For the one action of a view that commits something (pay, send, publish), not for every button.
+- `onAction` must return a promise: a rejection shows "Try again" in the destructive colour, then hands the button back.
+- Keep labels short; the pill grows to its merged width, not to a longer pending label.
+
+## Props
+
+<TypeTable type={{"children": {"type": "ReactNode", "description": "The label."}, "icon": {"type": "ReactNode", "description": "The icon in the second pill."}, "onAction": {"type": "() => Promise<unknown>"}, "pendingLabel": {"type": "ReactNode", "default": "\"Working\""}, "successLabel": {"type": "ReactNode", "default": "\"Done\""}, "sweep": {"type": "{ change, from?, colors? }", "description": "Turn the page behind the wave (pixelSweep)."}, "resetKey": {"type": "unknown", "description": "Change it to split the button back."}, "size": {"type": "\"default\" | \"lg\"", "default": "\"default\""}}} />

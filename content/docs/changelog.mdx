@@ -3,6 +3,13 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.2.8 · 2026-12-18
+
+- Button hover: a small liquid morph, and a band of fine dots (1px on a 2px grid) that eats the surface and rebuilds it behind, from the side the pointer came in. Replaces the coloured light under the cursor. Every variant but link, asChild included.
+- Action Button (new): a label and its icon as two pills. Pressed, the icon's pill breaks into fine dots that fly into the label's pill and the two become one; spinner, then the success lands (positive, check). Optional `sweep` turns the page behind the liquid wave. `resetKey` splits it back.
+- Liquid moments: the dots are finer (1px on a 2px grid) and take the wave's own colours at full strength, so they read on a light page; the toast's ring is a thin single ink, quieter.
+- `gatherDots` takes `colors`, `cell` and `dot`.
+
 ## 0.2.7 · 2026-12-18
 
 - Liquid moments (new showcase screen): the liquid-glass Sweep and Toast, vendored as they are (MIT) in `lib/liquid-glass`, with the Dither pixel on top. Pay: the page is drawn towards the button, a wave of colour opens from under it and the next page is behind it, while a layer of 2px dots on the 4px grid rides the wave in its colours (`pixelSweep`). Notify: a glass toast lands at the top right, the page leans in and ripples, and a ring of dither dots runs out of the toast (`pixelRipple`).

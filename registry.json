@@ -233,6 +233,28 @@
       ]
     },
     {
+      "name": "action-button",
+      "type": "registry:ui",
+      "title": "Action Button",
+      "description": "A label and its icon as two pills that join through fine dither dots, run the action, land the success and can turn the page behind the wave.",
+      "dependencies": [
+        "@hugeicons/core-free-icons"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@dither/icon",
+        "@dither/spinner",
+        "@dither/moments",
+        "@dither/liquid-moments"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/ui/action-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",
@@ -1797,6 +1819,61 @@
       "files": [
         {
           "path": "registry/dither/lib/motion.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "liquid-moments",
+      "type": "registry:lib",
+      "title": "Liquid moments",
+      "description": "The liquid-glass Sweep and Toast (vendored, MIT) with fine dither dots on top: pixelSweep, pixelRipple.",
+      "dependencies": [
+        "@ui-sdk/core@0.1.0-beta.13",
+        "@ui-sdk/react@0.1.0-beta.13"
+      ],
+      "registryDependencies": [
+        "@dither/moments"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/lib/pixel-moments.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/dom-snapshot.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/engine.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/glass-button.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/glass-gather.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/glass-layer.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/glass-sweep.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/glass-toast.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/glass-wave-model.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/liquid-glass/glass-wave-renderer.ts",
           "type": "registry:lib"
         }
       ]

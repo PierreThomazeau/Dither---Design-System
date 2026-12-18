@@ -127,3 +127,46 @@
 }
 
 
+
+/* Button hover (Pierre): a liquid morph, and a band of 2px dots that eats the surface and rebuilds it behind.
+   The band is a gradient mask crossing a Bayer dot tile (mask-composite: intersect). */
+@keyframes button-morph {
+  0% { scale: 1 1; }
+  35% { scale: 1.035 0.955; }
+  65% { scale: 0.992 1.018; }
+  100% { scale: 1 1; }
+}
+/* With the band layer at 260 % width, 115 % puts the band just off the left edge and -15 % just off the right. */
+@keyframes button-eat {
+  from { mask-position: 0 0, 115% 0; -webkit-mask-position: 0 0, 115% 0; }
+  to { mask-position: 0 0, -15% 0; -webkit-mask-position: 0 0, -15% 0; }
+}
+@keyframes button-eat-rtl {
+  from { mask-position: 0 0, -15% 0; -webkit-mask-position: 0 0, -15% 0; }
+  to { mask-position: 0 0, 115% 0; -webkit-mask-position: 0 0, 115% 0; }
+}
+/* On the button itself (works with asChild too): the band is its ::after, under the label. */
+.button-eat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--eat, var(--background));
+  opacity: 0;
+  /* Fine dots (Pierre): 1px on a 2px grid, Bayer 75 %. */
+  --dither-eat-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='6' y='0' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='2' y='4' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3Crect x='6' y='4' width='1' height='1'/%3E%3Crect x='2' y='6' width='1' height='1'/%3E%3Crect x='6' y='6' width='1' height='1'/%3E%3C/svg%3E");
+  mask-image: var(--dither-eat-tile), linear-gradient(90deg, transparent 30%, #000 42%, #000 58%, transparent 70%);
+  -webkit-mask-image: var(--dither-eat-tile), linear-gradient(90deg, transparent 30%, #000 42%, #000 58%, transparent 70%);
+  mask-size: 8px 8px, 260% 100%;
+  -webkit-mask-size: 8px 8px, 260% 100%;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+  mask-position: 0 0, 115% 0;
+  -webkit-mask-position: 0 0, 115% 0;
+}
+.button-eat:hover::after { opacity: 1; animation: button-eat 620ms cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.button-eat[data-eat="rtl"]:hover::after { animation-name: button-eat-rtl; }
+@media (hover: none) { .button-eat::after { display: none; } }

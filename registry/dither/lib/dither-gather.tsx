@@ -17,6 +17,11 @@ import { motionFactor, SIGNATURE_STOPS } from "@/registry/dither/lib/moments";
 type P = { sx: number; sy: number; tx: number; ty: number; cx: number; cy: number; delay: number; color: string };
 
 export interface GatherOptions {
+  /** Colours of the dots: CSS custom properties or colours (default: the signature stops). */
+  colors?: readonly string[];
+  /** Grid cell and dot size in px (default: the system 4 / 2; 2 / 1 for the fine dots). */
+  cell?: number;
+  dot?: number;
   /** Where the dots start (a progress bar…). */
   from: DOMRect;
   /** Where they settle. */
@@ -34,7 +39,7 @@ const easeOutBack = (t: number) => {
   return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
 };
 
-export function gatherDots({ from, to, themeFrom, duration = 900, max = 1400 }: GatherOptions): Promise<void> {
+export function gatherDots({ from, to, themeFrom, duration = 900, max = 1400, colors: tones, cell: cellSize = DITHER_CELL, dot: dotSize = DITHER_DOT }: GatherOptions): Promise<void> {
   const factor = motionFactor();
   if (factor === 0 || typeof document === "undefined" || !to.width || !to.height) return Promise.resolve();
   return new Promise((resolve) => {
@@ -54,8 +59,8 @@ export function gatherDots({ from, to, themeFrom, duration = 900, max = 1400 }: 
     const ctx = canvas.getContext("2d")!;
     ctx.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
 
-    const colors = readColors(themeFrom ?? document.body, SIGNATURE_STOPS);
-    const cell = DITHER_CELL, o = (cell - DITHER_DOT) / 2;
+    const colors = readColors(themeFrom ?? document.body, tones ?? SIGNATURE_STOPS);
+    const cell = cellSize, o = (cell - dotSize) / 2;
     const targets: [number, number][] = [];
     for (let y = to.top; y < to.bottom - 1; y += cell) for (let x = to.left; x < to.right - 1; x += cell) targets.push([x + o, y + o]);
     // Sample down to `max`, keeping the grid even.
@@ -97,7 +102,7 @@ export function gatherDots({ from, to, themeFrom, duration = 900, max = 1400 }: 
         const y = a * a * pt.sy + 2 * a * e * pt.cy + e * e * pt.ty;
         ctx.globalAlpha = (local === 0 ? 0.35 : 1) * (1 - settle);
         ctx.fillStyle = pt.color;
-        ctx.fillRect(x, y, DITHER_DOT, DITHER_DOT);
+        ctx.fillRect(x, y, dotSize, dotSize);
       }
       ctx.globalAlpha = 1;
       if (el < total + hold) requestAnimationFrame(frame);
