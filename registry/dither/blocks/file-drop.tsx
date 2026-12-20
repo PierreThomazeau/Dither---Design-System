@@ -73,7 +73,7 @@ function FileRow({ item, onRemove, onRetry, onGathered }: { item: Item; onRemove
     const from = barRef.current?.getBoundingClientRect(), to = thumbRef.current?.getBoundingClientRect();
     if (!from || !to) return void gathered.current();
     let alive = true;
-    gatherDots({ from, to, themeFrom: thumbRef.current ?? undefined }).then(() => alive && gathered.current());
+    gatherDots({ from, to, toElement: thumbRef.current ?? undefined, themeFrom: thumbRef.current ?? undefined }).then(() => alive && gathered.current());
     return () => {
       alive = false;
     };

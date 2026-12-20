@@ -185,7 +185,16 @@
   75% { mask-image: var(--dither-resolve-1); -webkit-mask-image: var(--dither-resolve-1); opacity: 1; }
   100% { mask-image: var(--dither-resolve-1); -webkit-mask-image: var(--dither-resolve-1); opacity: 0; }
 }
-@utility pixel-overlay {
-  &[data-state="open"], &[data-state="delayed-open"], &[data-state="instant-open"] { animation: pixel-in 320ms var(--ease-out-soft) both; }
-  &[data-state="closed"] { animation: pixel-out 260ms var(--motion-close-ease) both; }
+/* Overlays grow / erode through their real shape in JS (lib/shape-erode via usePixelBurst). This only
+   holds a closing panel on screen for the erosion (Radix unmounts on animationend), slow motion included. */
+@keyframes pixel-hold {
+  0%, 99% { opacity: 1; }
+  100% { opacity: 0; }
 }
+@utility pixel-overlay {
+  &[data-state="closed"] { animation: pixel-hold calc(360ms * var(--pixel-slow, 1)) linear both; }
+}
+
+/* Showcase slow motion ×4 (html[data-slowmo]): CSS durations that pixel animations read. */
+:root { --pixel-slow: 1; }
+:root[data-slowmo] { --pixel-slow: 4; }

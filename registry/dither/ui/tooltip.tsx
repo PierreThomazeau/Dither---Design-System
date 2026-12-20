@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 
+import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
 function TooltipProvider({ delayDuration = 200, ...props }: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
@@ -22,10 +23,13 @@ function TooltipTrigger(props: React.ComponentProps<typeof TooltipPrimitive.Trig
 }
 
 /** Dark tag: foreground fill, primary-foreground text, Kbd allowed inside. */
-function TooltipContent({ className, sideOffset = 6, children, ...props }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+function TooltipContent({ className, sideOffset = 6, children, ref, ...props }: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  // Grows from its contour through its real shape (no trigger link to burst from).
+  const reveal = usePixelBurst(ref);
   return (
     <TooltipPrimitive.Portal>
       <TooltipPrimitive.Content
+        ref={reveal}
         data-slot="tooltip-content"
         sideOffset={sideOffset}
         className={cn(

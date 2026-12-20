@@ -2,6 +2,9 @@
 
 import * as React from "react";
 
+import { reducedMotion, sdRoundRect, shapeOf, type RoundRect } from "@/registry/dither/lib/pixel-shape";
+import { erodeElement } from "@/registry/dither/lib/shape-erode";
+
 
 /* ------------------------------------------------------------------ *
  * Pixel burst (after "Pixel-burst select" by George / vanjek): an
@@ -52,7 +55,7 @@ function motionFactor(): number {
   return m === "calm" ? 0.7 : m === "expressive" ? 1.35 : 1;
 }
 
-export function pixelBurst({ trigger, panel, colors, mode, duration = mode === "open" ? 420 : 380 }: { trigger: DOMRect; panel: DOMRect; colors: string[]; mode: "open" | "close"; duration?: number }) {
+export function pixelBurst({ trigger, panel, shape, colors, mode, duration = mode === "open" ? 420 : 380 }: { trigger: DOMRect; panel: DOMRect; shape?: RoundRect; colors: string[]; mode: "open" | "close"; duration?: number }) {
   const factor = motionFactor();
   if (factor === 0 || typeof document === "undefined") return;
   const pad = 40;
@@ -75,12 +78,18 @@ export function pixelBurst({ trigger, panel, colors, mode, duration = mode === "
   for (let i = 0; i < n; i++) {
     const mx = trigger.left + trigger.width * (0.2 + Math.random() * 0.6), my = mouthY;
     // Land on a 2px grid inside the panel.
-    const px = Math.round((panel.left + Math.random() * panel.width) / 2) * 2, py = Math.round((panel.top + Math.random() * panel.height) / 2) * 2;
+    // Land on the 1px grid INSIDE the panel's real shape (its rounded corners), never its box.
+    let px = 0, py = 0;
+    for (let tries = 0; tries < 6; tries++) {
+      px = Math.round(panel.left + Math.random() * panel.width);
+      py = Math.round(panel.top + Math.random() * panel.height);
+      if (!shape || sdRoundRect(px + 0.5, py + 0.5, shape) < -0.5) break;
+    }
     const depth = below ? (py - panel.top) / panel.height : (panel.bottom - py) / panel.height; // 0 near the trigger
     // A fan: control point pushed outward and away from the trigger, so pixels arc like a spray.
     const spread = (px - (trigger.left + trigger.width / 2)) * 0.9;
     const cx = (mx + px) / 2 + spread * 0.6, cy = (my + py) / 2 + (below ? -1 : 1) * 18 * Math.random();
-    const size = Math.random() < 0.7 ? 1 : 2;
+    const size = 1; // Pierre: 1px
     const shade = Math.min(colors.length - 1, Math.floor(Math.pow(Math.random(), 0.8) * colors.length));
     if (mode === "open") parts.push({ sx: mx, sy: my, tx: px, ty: py, cx, cy, delay: depth * 0.35 + Math.random() * 0.08, size, color: colors[shade] });
     else parts.push({ sx: px, sy: py, tx: mx, ty: my, cx, cy: cy + (below ? 1 : -1) * 24, delay: (1 - depth) * 0.3 + Math.random() * 0.08, size, color: colors[shade] });
@@ -114,19 +123,39 @@ function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
   else if (ref) (ref as React.RefObject<T | null>).current = value;
 }
 
-/** Watches one panel: burst in on mount, back out when Radix sets data-state="closed". */
+const HIDDEN = "linear-gradient(transparent, transparent)";
+
+/**
+ * Watches one panel. Opening: hidden at once, then it grows out of the trigger's mouth through its
+ * real shape (erodeElement "in", from that point) while the pixels jet out of the trigger onto it.
+ * Closing (Radix sets data-state="closed" and waits for the `pixel-overlay` hold): it erodes back
+ * toward the mouth and the pixels fly home. No trigger (a tooltip with no link): from its contour.
+ */
 function attachBurst(el: HTMLElement): MutationObserver {
-  const triggerOf = () => (el.id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(el.id)}"]`) : null);
+  const triggerOf = () =>
+    el.id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(el.id)}"], [aria-describedby~="${CSS.escape(el.id)}"]`) : null;
+  const mouth = (t: DOMRect, r: DOMRect) => ({
+    x: Math.min(r.right - 1, Math.max(r.left + 1, t.left + t.width / 2)),
+    y: r.top >= t.top + t.height / 2 ? r.top : r.bottom,
+  });
   let last: DOMRect | null = null;
+  if (!reducedMotion()) {
+    el.style.maskImage = HIDDEN;
+    el.style.webkitMaskImage = HIDDEN;
+  }
   requestAnimationFrame(() => {
-    const t = triggerOf();
+    if (el.getAttribute("data-state") === "closed") return;
+    const t = triggerOf()?.getBoundingClientRect();
     last = el.getBoundingClientRect();
-    if (t && el.getAttribute("data-state") !== "closed") pixelBurst({ trigger: t.getBoundingClientRect(), panel: last, colors: shadesOf(el), mode: "open" });
+    void erodeElement(el, { mode: "in", duration: 380, from: t ? mouth(t, last) : "contour", anchor: "grow", strays: 0, shape: el });
+    if (t) pixelBurst({ trigger: t, panel: last, shape: shapeOf(el), colors: shadesOf(el), mode: "open" });
   });
   const mo = new MutationObserver(() => {
     if (el.getAttribute("data-state") !== "closed") return;
-    const t = triggerOf();
-    if (t) pixelBurst({ trigger: t.getBoundingClientRect(), panel: last ?? el.getBoundingClientRect(), colors: shadesOf(el), mode: "close" });
+    const t = triggerOf()?.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    void erodeElement(el, { mode: "out", duration: 340, from: t ? mouth(t, r) : "contour", anchor: "grow", strays: 0, shape: el });
+    if (t) pixelBurst({ trigger: t, panel: last ?? r, shape: shapeOf(el), colors: shadesOf(el), mode: "close" });
   });
   mo.observe(el, { attributes: true, attributeFilter: ["data-state"] });
   return mo;
@@ -134,8 +163,8 @@ function attachBurst(el: HTMLElement): MutationObserver {
 
 /**
  * Ref for a Radix overlay panel (Select, Dropdown Menu, Popover content): bursts out of its trigger
- * when it opens, back into it when it closes. The panel's own enter / exit are the `pixel-in` /
- * `pixel-out` keyframes (dither masks), so Radix waits for them before unmounting.
+ * when it opens, back into it when it closes. The panel grows / erodes through its real shape (lib
+ * shape-erode); the `pixel-overlay` class only holds it on screen while it erodes, so Radix waits.
  */
 export function usePixelBurst<T extends HTMLElement>(forwarded?: React.Ref<T>) {
   const observer = React.useRef<MutationObserver | null>(null);

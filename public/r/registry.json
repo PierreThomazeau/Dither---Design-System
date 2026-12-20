@@ -115,11 +115,19 @@
       "name": "pixel-burst",
       "type": "registry:lib",
       "title": "Pixel burst",
-      "description": "Overlay panels born from their trigger as a fan of fine pixels and sucked back into it on close (Select, Dropdown Menu, Popover, Dialog, Sheet).",
+      "description": "Pixel shape engine (SDF + Bayer, 1px cells, slow motion) and overlays born from their trigger: panels grow / erode through their real rounded shape while fine pixels fly between trigger and panel.",
       "registryDependencies": [],
       "files": [
         {
           "path": "registry/dither/lib/pixel-burst.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/pixel-shape.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/shape-erode.ts",
           "type": "registry:lib"
         }
       ]
@@ -136,7 +144,8 @@
         "utils",
         "@dither/dither",
         "@dither/switch",
-        "@dither/toggle-group"
+        "@dither/toggle-group",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -272,8 +281,8 @@
         "utils",
         "@dither/icon",
         "@dither/spinner",
-        "@dither/moments",
-        "@dither/liquid-moments"
+        "@dither/liquid-moments",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -505,7 +514,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@dither/icon"
+        "@dither/icon",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -661,7 +671,8 @@
         "utils",
         "@dither/icon",
         "@dither/dither",
-        "@dither/moments"
+        "@dither/moments",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -789,7 +800,8 @@
         "radix-ui"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "@dither/pixel-burst"
       ],
       "files": [
         {

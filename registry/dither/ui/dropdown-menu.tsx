@@ -128,10 +128,12 @@ function DropdownMenuSubTrigger({
   );
 }
 
-function DropdownMenuSubContent({ className, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+function DropdownMenuSubContent({ className, ref, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
+  const burst = usePixelBurst(ref);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.SubContent
+        ref={burst}
         data-slot="dropdown-menu-sub-content"
         className={cn(menuPanelClass, "origin-(--radix-dropdown-menu-content-transform-origin)", "pixel-overlay", className)}
         {...props}

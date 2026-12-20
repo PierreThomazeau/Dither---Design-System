@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 · 2026-12-20
+
+One shape engine for every pixel animation (`lib/pixel-shape.ts`): a shape is a signed distance field (rounded rect from the real border-radius, circle, smooth min), pixels only exist inside it, 1px cells, one Bayer 4×4, one timing vocabulary (spring, easeInOut, easeIn), net and antialiased at rest.
+
+- Action Button, pixel merge: the label pill and the round button share one liquid field. The round leans in, a liquid bridge grows (smooth min k up to 34px), the pill reaches out on a spring, the round drains into it, ~70 stray pixels cross; grain only at the junction; success colour swept in through the Bayer front, right to left; `resetKey` plays it backwards.
+- `lib/shape-erode.ts` (`erodeElement`): an element appears or disappears through its real shape, never its box. An offset grows on its SDF from the contour inward, or from the press point; only the front is dithered; a few stray pixels leave from the real edge in the element's colours; mask removed at the end (no residue).
+- Disintegrate (Files, Settings API keys, File Drop) erodes from the trash button through the card's rounded shape; undo grows it back from the inside.
+- Overlays (Select, Dropdown Menu and sub-menus, Popover, Dialog, Sheet, Drawer, Tooltip) grow out of their trigger's mouth through their rounded shape and shrink back into it; the burst pixels land only inside the shape. Toasts and Accordion content use the same engine. The uniform CSS dither masks (`pixel-in` / `pixel-out`) are gone from components.
+- `gatherDots` lands only inside the target's real shape (`toElement`), on the 1px grid, with the system spring.
+- Showcase top bar: "Slow ×4" plays every pixel animation four times slower (`<html data-slowmo>`, CSS `--pixel-slow`).
+
 ## 0.2.10 · 2026-12-18
 
 - Voice glow (after Jakub Antalik's voice input): `lib/voice-glow.tsx` (`VoiceGlow state="off" | "listening" | "working"`), a band of fine dots in the five chart colours along the bottom of a surface. It grows out of the mic, rises and shimmers with the voice (`level`, simulated otherwise), lifts and sprays a fountain of dots under the pointer, and settles into a travelling wave while working. Chat Composer: the mic toggles `listening` (controlled with `onListeningChange`, Escape stops, placeholder "Listening…"), `voiceLevel`, and the wave while `busy`. Docs example "Voice".

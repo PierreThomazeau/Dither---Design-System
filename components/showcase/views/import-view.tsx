@@ -64,7 +64,7 @@ export function ImportView() {
           setPhase("done");
           toast.success(`${TOTAL.toLocaleString("en-GB")} transactions imported`, { description: "transactions-q4.csv · 3 duplicates skipped" });
         };
-        if (from && to) gatherDots({ from, to, themeFrom: target.current ?? undefined, duration: 1000 }).then(done);
+        if (from && to) gatherDots({ from, to, toElement: target.current ?? undefined, themeFrom: target.current ?? undefined, duration: 1000 }).then(done);
         else done();
       }
     }, 120);

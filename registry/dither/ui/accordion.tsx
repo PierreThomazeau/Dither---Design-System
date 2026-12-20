@@ -5,6 +5,7 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 
 import { Icon } from "@/registry/dither/lib/icon";
+import { erodeElement } from "@/registry/dither/lib/shape-erode";
 import { cn } from "@/registry/dither/lib/utils";
 
 /** Accordion: opens in 200ms ease-out, closes in 150ms ease-out (motion rule). */
@@ -35,13 +36,31 @@ function AccordionTrigger({ className, children, ...props }: React.ComponentProp
 }
 
 function AccordionContent({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  const inner = React.useRef<HTMLDivElement>(null);
+  // Opening: the content grows through its shape from the top (where the trigger is) while the height opens.
+  React.useEffect(() => {
+    const el = inner.current?.parentElement;
+    if (!el) return;
+    const play = () => {
+      if (el.getAttribute("data-state") === "open" && inner.current) {
+        const r = inner.current.getBoundingClientRect();
+        void erodeElement(inner.current, { mode: "in", from: { x: r.left + 24, y: r.top }, duration: 420, anchor: "grow", strays: 0, shape: inner.current });
+      }
+    };
+    play(); // mounted open (Radix mounts the content when it opens)
+    const mo = new MutationObserver(play);
+    mo.observe(el, { attributes: true, attributeFilter: ["data-state"] });
+    return () => mo.disconnect();
+  }, []);
   return (
     <AccordionPrimitive.Content
       data-slot="accordion-content"
       className="group/acc motion-overlay overflow-hidden text-sm text-muted-foreground data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
       {...props}
     >
-      <div className={cn("pb-4 group-data-[state=open]/acc:animate-[pixel-in_320ms_var(--ease-out-soft)_both] motion-reduce:animate-none", className)}>{children}</div>
+      <div ref={inner} className={cn("pb-4", className)}>
+        {children}
+      </div>
     </AccordionPrimitive.Content>
   );
 }

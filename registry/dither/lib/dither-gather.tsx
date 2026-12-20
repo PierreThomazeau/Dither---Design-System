@@ -1,8 +1,8 @@
 "use client";
 
-import { DITHER_CELL, DITHER_DOT } from "@/registry/dither/lib/dither-tile";
 import { readColors } from "@/registry/dither/lib/moment-sweep";
 import { motionFactor, SIGNATURE_STOPS } from "@/registry/dither/lib/moments";
+import { animClock, sdRoundRect, SHAPE_CELL, shapeOf, spring } from "@/registry/dither/lib/pixel-shape";
 
 /* ------------------------------------------------------------------ *
  * gatherDots: the "100 %" moment. The dots of a finished progress
@@ -19,13 +19,15 @@ type P = { sx: number; sy: number; tx: number; ty: number; cx: number; cy: numbe
 export interface GatherOptions {
   /** Colours of the dots: CSS custom properties or colours (default: the signature stops). */
   colors?: readonly string[];
-  /** Grid cell and dot size in px (default: the system 4 / 2; 2 / 1 for the fine dots). */
+  /** Grid cell and dot size in px (default: the shape cell, 1px / 1px). */
   cell?: number;
   dot?: number;
   /** Where the dots start (a progress bar…). */
   from: DOMRect;
   /** Where they settle. */
   to: DOMRect;
+  /** The target element: the dots only land inside its real shape (border-radius), not its box. */
+  toElement?: Element;
   /** Element to read the theme from (default: document.body). */
   themeFrom?: Element;
   /** ms at normal motion. */
@@ -34,12 +36,8 @@ export interface GatherOptions {
   max?: number;
 }
 
-const easeOutBack = (t: number) => {
-  const c1 = 1.25, c3 = c1 + 1;
-  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-};
 
-export function gatherDots({ from, to, themeFrom, duration = 900, max = 1400, colors: tones, cell: cellSize = DITHER_CELL, dot: dotSize = DITHER_DOT }: GatherOptions): Promise<void> {
+export function gatherDots({ from, to, toElement, themeFrom, duration = 900, max = 1400, colors: tones, cell: cellSize = SHAPE_CELL, dot: dotSize = SHAPE_CELL }: GatherOptions): Promise<void> {
   const factor = motionFactor();
   if (factor === 0 || typeof document === "undefined" || !to.width || !to.height) return Promise.resolve();
   return new Promise((resolve) => {
@@ -62,9 +60,12 @@ export function gatherDots({ from, to, themeFrom, duration = 900, max = 1400, co
     const colors = readColors(themeFrom ?? document.body, tones ?? SIGNATURE_STOPS);
     const cell = cellSize, o = (cell - dotSize) / 2;
     const targets: [number, number][] = [];
-    for (let y = to.top; y < to.bottom - 1; y += cell) for (let x = to.left; x < to.right - 1; x += cell) targets.push([x + o, y + o]);
-    // Sample down to `max`, keeping the grid even.
+    const shape = toElement ? shapeOf(toElement) : null;
+    for (let y = to.top; y < to.bottom - 1; y += cell)
+      for (let x = to.left; x < to.right - 1; x += cell) if (!shape || sdRoundRect(x + cell / 2, y + cell / 2, shape) < -0.5) targets.push([x + o, y + o]);
+    // Sample down to `max` (shuffled picks, so a dense 1px grid still fills evenly).
     const step = Math.max(1, targets.length / max);
+    if (step > 1) for (let i = targets.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [targets[i], targets[j]] = [targets[j], targets[i]]; }
     const parts: P[] = [];
     for (let i = 0; i < targets.length; i += step) {
       const [tx, ty] = targets[Math.floor(i)];
@@ -87,15 +88,15 @@ export function gatherDots({ from, to, themeFrom, duration = 900, max = 1400, co
 
     const total = duration * factor;
     const hold = 180 * factor;
-    const t0 = performance.now();
+    const clock = animClock(); // honours slow motion
     const frame = (now: number) => {
-      const el = now - t0;
+      const el = clock(now);
       ctx.clearRect(left, top, W, H);
       const flight = Math.min(1, el / total);
       const settle = Math.max(0, (el - total) / hold);
       for (const pt of parts) {
         const local = Math.min(1, Math.max(0, (flight - pt.delay) / (1 - pt.delay)));
-        const e = easeOutBack(local);
+        const e = spring(local * 1.15); // the system's spring: a small overshoot, then it settles
         const a = 1 - e;
         // Quadratic bezier from source to target through the lifted control point.
         const x = a * a * pt.sx + 2 * a * e * pt.cx + e * e * pt.tx;

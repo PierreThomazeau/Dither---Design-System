@@ -8,6 +8,8 @@ import { DitherFill } from "@/registry/dither/lib/dither";
 import { Icon } from "@/registry/dither/lib/icon";
 import { MomentSweep } from "@/registry/dither/lib/moment-sweep";
 import { emitMoment, type MomentName } from "@/registry/dither/lib/moments";
+import { slowFactor } from "@/registry/dither/lib/pixel-shape";
+import { erodeElement } from "@/registry/dither/lib/shape-erode";
 import { cn } from "@/registry/dither/lib/utils";
 
 /* ------------------------------------------------------------------ *
@@ -47,7 +49,7 @@ function push(variant: ToastVariant, title: React.ReactNode, opts: ToastOptions 
 }
 
 /** Exit length: matches the close transition below (CSS transitions, so a toast can be interrupted mid-way). */
-const EXIT_MS = 200;
+const EXIT_MS = 300;
 
 function dismiss(id?: number) {
   const ids = items.filter((t) => !t.leaving && (id === undefined || t.id === id)).map((t) => t.id);
@@ -58,7 +60,7 @@ function dismiss(id?: number) {
   setTimeout(() => {
     items = items.filter((t) => !ids.includes(t.id));
     emit();
-  }, EXIT_MS);
+  }, EXIT_MS * slowFactor());
 }
 
 /** Show a toast. `toast.success / error / undo` add the matching look and moment. */
@@ -106,8 +108,17 @@ const ICONS = {
 
 function ToastCard({ item }: { item: ToastItem }) {
   const duration = item.duration ?? 5000;
+  const ref = React.useRef<HTMLLIElement>(null);
+  React.useEffect(() => {
+    if (ref.current) void erodeElement(ref.current, { mode: "in", from: "contour", duration: 320, strays: 0 });
+  }, []);
+  React.useEffect(() => {
+    // Closed by its X or swiped: from the press if any, else from the contour.
+    if (item.leaving && ref.current) void erodeElement(ref.current, { mode: "out", from: "auto", duration: EXIT_MS - 20 });
+  }, [item.leaving]);
   return (
     <ToastPrimitive.Root
+      ref={ref}
       data-slot="toast"
       data-variant={item.variant}
       data-leaving={item.leaving || undefined}
@@ -117,9 +128,9 @@ function ToastCard({ item }: { item: ToastItem }) {
       className={cn(
         "group/toast relative isolate flex w-full items-start gap-3 overflow-hidden rounded-field border bg-surface p-4 pr-10 shadow-popover outline-none focus-visible:shadow-focus",
         // Enter / exit as transitions (not keyframes): toasts come in bursts, and a transition retargets mid-way.
-        "transition-[translate,scale,opacity,filter] duration-300 ease-(--motion-open-ease) starting:translate-y-3 starting:scale-95 starting:opacity-0 starting:blur-[6px]",
-        "motion-safe:animate-[pixel-in_360ms_var(--ease-out-soft)_both] data-leaving:motion-safe:animate-[pixel-out_200ms_var(--motion-close-ease)_both]",
-        "data-leaving:duration-200 data-leaving:ease-(--motion-close-ease) data-leaving:opacity-0 data-leaving:blur-[4px] data-leaving:not-data-[swipe=end]:translate-x-4",
+        // It appears / goes through its real shape (shape-erode); the slide stays a transition.
+        "transition-[translate,scale] duration-300 ease-(--motion-open-ease) starting:translate-y-3 starting:scale-95",
+        "data-leaving:duration-200 data-leaving:ease-(--motion-close-ease) data-leaving:not-data-[swipe=end]:translate-x-4",
         "data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=move]:transition-none data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x)",
         item.variant === "error" && "border-destructive/30 motion-safe:animate-[moment-error_280ms_ease-out]",
       )}

@@ -79,6 +79,42 @@ function ThemeToggle() {
   );
 }
 
+const slowMoListeners = new Set<() => void>();
+function subscribeSlowMo(l: () => void) {
+  if (slowMoListeners.size === 0) {
+    try {
+      if (localStorage.getItem("dither-slowmo") === "1") document.documentElement.setAttribute("data-slowmo", "");
+    } catch {}
+  }
+  slowMoListeners.add(l);
+  queueMicrotask(l);
+  return () => void slowMoListeners.delete(l);
+}
+
+/** Slow motion ×4 for the pixel animations (pixel-shape clocks + the panels' CSS holds), to read a contour frame by frame. */
+function SlowMoToggle() {
+  // The attribute on <html> is the store (restored from localStorage on first read).
+  const on = React.useSyncExternalStore(
+    subscribeSlowMo,
+    () => document.documentElement.hasAttribute("data-slowmo"),
+    () => false,
+  );
+  const toggle = () => {
+    const next = !on;
+    document.documentElement.toggleAttribute("data-slowmo", next);
+    try {
+      localStorage.setItem("dither-slowmo", next ? "1" : "0");
+    } catch {}
+    slowMoListeners.forEach((l) => l());
+  };
+  return (
+    <Button variant="outline" size="sm" aria-pressed={on} onClick={toggle} className="hidden aria-pressed:bg-hover md:inline-flex">
+      <span className="font-mono tabular">{on ? "×4" : "×1"}</span>
+      Slow
+    </Button>
+  );
+}
+
 /**
  * One Side Panel, two views: the screen's own panel ("default") and the AI assistant. The assistant is
  * mounted on first open and kept, so the conversation survives closing the panel.
@@ -172,6 +208,7 @@ export function AppShell({ workspace, actions = [], sections, user, breadcrumb, 
             </nav>
             <div className="ml-auto flex items-center gap-1.5">
               {topbarRight}
+              <SlowMoToggle />
               <ThemeToggle />
               {panel ? (
                 <SidePanelTrigger asChild view="default">

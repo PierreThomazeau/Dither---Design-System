@@ -3,30 +3,53 @@
 import * as React from "react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 
-import { gatherDots } from "@/registry/dither/lib/dither-gather";
 import { Icon } from "@/registry/dither/lib/icon";
-import { motionFactor } from "@/registry/dither/lib/moments";
-import { FINE_CELL, FINE_DOT, pixelSweep } from "@/registry/dither/lib/pixel-moments";
+import { pixelSweep } from "@/registry/dither/lib/pixel-moments";
+import {
+  animClock,
+  bayer4,
+  clamp,
+  drawField,
+  easeIn,
+  easeInOut,
+  flush,
+  lerp,
+  makeRaster,
+  mixRgb,
+  pack,
+  plotCell,
+  reducedMotion,
+  type RGB,
+  sdCircle,
+  sdRoundRect,
+  seg,
+  smin,
+  spring,
+  toRgb,
+  type FieldRaster,
+} from "@/registry/dither/lib/pixel-shape";
 import type { SweepFrom } from "@/registry/dither/lib/liquid-glass/glass-sweep";
 import { cn } from "@/registry/dither/lib/utils";
 import { Spinner } from "@/registry/dither/ui/spinner";
 
 /* ------------------------------------------------------------------ *
- * ActionButton: a label and its icon as two shapes side by side. Press
- * it: the icon's pill breaks into fine dots that fly into the label's
- * pill, the two become one button (the label pill grows by what the
- * icon pill gives up, so nothing around moves), it runs the action
- * (spinner), then lands its success (positive, a check). With `sweep`
- * the page then turns behind the wave from under it (pixelSweep).
- * Change `resetKey` to split it back: the dots fly out and rebuild the
- * icon's pill. Reduced motion: the states change without the flight.
+ * ActionButton (pixel merge): a label pill and a round icon button
+ * share ONE liquid field. Press it: the round leans in, a liquid bridge
+ * grows between them (smooth min, k up to 34px and back), the pill
+ * reaches out with a spring and the round drains into it while ~70
+ * stray cells fly across. The edge is dithered only at the junction;
+ * everywhere else it stays net. It spins while the work runs, then the
+ * success colour sweeps in through the same Bayer front, right to left
+ * (where the pixels landed). `resetKey` plays it backwards: the round
+ * buds out of the pill again. Canvas only while it moves; at rest the
+ * two pills are plain DOM. Reduced motion: states swap with a fade.
  * ------------------------------------------------------------------ */
 
 type State = "idle" | "merging" | "pending" | "success" | "error";
 
 export interface ActionButtonProps extends Omit<React.ComponentProps<"button">, "onClick" | "children"> {
   children: React.ReactNode;
-  /** The icon in the second pill (16px Hugeicons). */
+  /** The icon in the round button (16px Hugeicons). */
   icon: React.ReactNode;
   /** The work: the button merges and spins until it settles. */
   onAction: () => Promise<unknown>;
@@ -39,64 +62,274 @@ export interface ActionButtonProps extends Omit<React.ComponentProps<"button">, 
   size?: "default" | "lg";
 }
 
-const H = { default: 40, lg: 44 } as const;
-const GAP = 6;
-const EASE = "cubic-bezier(0.77, 0, 0.175, 1)"; // an on-screen move: in-out
+const HEIGHT = { default: 40, lg: 44 } as const;
+const GAP = 8;
+const PAD_X = 36, PAD_Y = 28; // room for the overshoot and the strays
+const MERGE = 950, WIPE = 650, UNWIPE = 420;
+
+type Stray = { x: number; y: number; tx: number; ty: number; delay: number; dur: number; arc: number };
+type Phase = "idle" | "merge" | "hold" | "wipe" | "done" | "split";
+
+interface Geo {
+  h: number;
+  R: number;
+  L: number;
+  CY: number;
+  R0: number;
+  R1: number;
+  C0: number;
+}
+
+/** Everything about the merge at p ∈ [0, 1] (the prototype's shapeAt). */
+function shapeAt(p: number, g: Geo) {
+  const pull = easeInOut(seg(p, 0, 0.35)); // the round leans toward the pill
+  const grow = spring(seg(p, 0.18, 1) * 1.15); // the pill reaches out, overshoots, settles
+  const absorb = easeIn(seg(p, 0.3, 0.75)); // the round drains into the pill
+  return {
+    right: lerp(g.R0, g.R1, grow),
+    cx: g.C0 - 9 * pull * (1 - absorb) - 6 * absorb,
+    r: g.R * (1 - absorb) * (1 - 0.08 * pull),
+    k: 34 * Math.sin(Math.PI * seg(p, 0, 0.9)),
+    grain: Math.sin(Math.PI * seg(p, 0, 1)) ** 0.7,
+  };
+}
+
+function strays(g: Geo, inward: boolean): Stray[] {
+  const out: Stray[] = [];
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI * 2, rr = g.R * Math.sqrt(Math.random()) * 1.1;
+    const inRound = { x: g.C0 + Math.cos(a) * rr, y: g.CY + Math.sin(a) * rr };
+    const inPill = { x: lerp(g.R0 - 10, g.R1 - 14, Math.random()), y: g.CY + (Math.random() - 0.5) * g.h * 0.7 };
+    const [s, t] = inward ? [inPill, inRound] : [inRound, inPill];
+    out.push({ x: s.x, y: s.y, tx: t.x, ty: t.y, delay: Math.random() * 0.35, dur: 0.35 + Math.random() * 0.3, arc: (Math.random() - 0.5) * 26 });
+  }
+  return out;
+}
 
 function ActionButton({ children, icon, onAction, pendingLabel = "Working", successLabel = "Done", sweep, resetKey, size = "default", className, ...props }: ActionButtonProps) {
   const [state, setState] = React.useState<State>("idle");
-  const [merged, setMerged] = React.useState(false);
-  const pill = React.useRef<HTMLSpanElement>(null);
-  const drop = React.useRef<HTMLSpanElement>(null);
-  const [pillWidth, setPillWidth] = React.useState<number | undefined>(undefined);
-  const h = H[size];
+  const [live, setLive] = React.useState(false); // canvas owns the shapes
+  const [frozenW, setFrozenW] = React.useState<number | undefined>(undefined);
+  const [label, setLabel] = React.useState<"idle" | "pending" | "success" | "error">("idle");
+  const rootRef = React.useRef<HTMLButtonElement>(null);
+  const pillRef = React.useRef<HTMLSpanElement>(null);
+  const roundRef = React.useRef<HTMLSpanElement>(null);
+  const iconRef = React.useRef<HTMLSpanElement>(null);
+  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const h = HEIGHT[size];
 
-  // Split back when resetKey changes.
-  const first = React.useRef(true);
-  React.useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    const p = pill.current;
-    setState("idle");
-    setMerged(false);
-    setPillWidth(undefined);
-    if (!p || motionFactor() === 0) return;
-    const r = p.getBoundingClientRect();
-    const to = new DOMRect(r.right - h, r.top, h, h);
-    // The dots leave the pill's end and rebuild the icon's pill beside it.
-    requestAnimationFrame(() => { const d = drop.current?.getBoundingClientRect(); if (d) void gatherDots({ from: to, to: d, colors: ["--primary"], cell: FINE_CELL, dot: FINE_DOT, duration: 520, max: 900 }); });
-  }, [resetKey, h]);
+  // The engine lives outside React's render: one rAF loop, refs only.
+  const engine = React.useRef<{
+    phase: Phase;
+    t0: number;
+    clock: (now: number) => number;
+    now: number;
+    geo: Geo;
+    raster: FieldRaster | null;
+    dark: [RGB, RGB];
+    target: [RGB, RGB];
+    strays: Stray[];
+    raf: number;
+    wipe: number;
+    settled: "success" | "error" | null;
+  } | null>(null);
+
+  const stop = () => {
+    const e = engine.current;
+    if (e?.raf) cancelAnimationFrame(e.raf);
+    if (e) e.raf = 0;
+  };
+  React.useEffect(() => stop, []);
+
+  const tones = (name: string): [RGB, RGB] => {
+    const host = rootRef.current ?? document.documentElement;
+    const base = toRgb(`--${name}`, host);
+    return [mixRgb(base, [255, 255, 255], 0.08), base]; // the primary's 8 % light, top → bottom
+  };
+
+  const frame = (now: number) => {
+    const e = engine.current, pill = pillRef.current, ic = iconRef.current;
+    if (!e || !e.raster || !pill) return;
+    const t = e.clock(now) - e.t0;
+    const g = e.geo, still = reducedMotion();
+    let p = 1, wipe = e.phase === "wipe" || e.phase === "done" ? 1 : 0, extra = 0;
+    let keep = true;
+
+    if (e.phase === "merge") {
+      p = still ? 1 : clamp(t / MERGE);
+      if (p >= 1) { e.phase = e.settled ? "wipe" : "hold"; e.t0 = e.clock(now); }
+    } else if (e.phase === "wipe") {
+      wipe = still ? 1 : clamp(t / WIPE);
+      extra = Math.sin(Math.PI * wipe) * 0.55;
+      if (wipe >= 1) { e.phase = "done"; }
+    } else if (e.phase === "split") {
+      // Colour back first (left → right), then the round buds out of the pill.
+      wipe = still ? 0 : 1 - clamp(t / UNWIPE);
+      extra = Math.sin(Math.PI * wipe) * 0.55;
+      p = still ? 0 : 1 - clamp((t - UNWIPE * 0.5) / MERGE);
+      if (p <= 0) {
+        stop();
+        e.phase = "idle";
+        setLive(false);
+        setFrozenW(undefined);
+        pill.style.width = "";
+        if (ic) { ic.style.opacity = ""; ic.style.transform = ""; ic.style.left = ""; }
+        return;
+      }
+    }
+    if (e.phase === "hold" || e.phase === "done") keep = false;
+
+    const s = shapeAt(p, g);
+    if (e.phase === "merge" && p > 0.22) setLabel((l) => (l === "idle" ? "pending" : l));
+    if (e.phase === "wipe" && wipe > 0.45 && e.settled) setLabel(e.settled);
+    if (e.phase === "split" && wipe < 0.5) setLabel("idle");
+
+    // Labels ride the shapes.
+    pill.style.width = `${s.right - g.L}px`;
+    if (ic) {
+      ic.style.left = `${s.cx - g.C0}px`;
+      const q = clamp(p / 0.2);
+      ic.style.opacity = String(clamp(1 - p / 0.12));
+      ic.style.transform = `translateX(${-14 * q}px) scale(${1 - 0.4 * q})`;
+    }
+
+    // The field.
+    const wipeX = lerp(g.R1 + 30, g.L - 30, easeInOut(wipe));
+    const merging = e.phase === "merge" || e.phase === "split";
+    const grainK = Math.max(merging ? s.grain : 0, extra);
+    const jx = extra > s.grain || !merging ? wipeX : (g.R0 + Math.max(g.R0, s.cx - s.r)) / 2 + 6;
+    const jw = extra > s.grain || !merging ? 30 : 30 + 26 * p;
+    const net = grainK < 0.02;
+    const colorOf = (x: number, y: number, cx: number, cy: number) => {
+      const ty = clamp((y - (g.CY - g.R)) / g.h);
+      let on = wipe >= 1 ? 1 : 0;
+      if (wipe > 0 && wipe < 1) on = 0.5 + (x - wipeX) / 22 > bayer4(cx, cy) ? 1 : 0;
+      const C = on ? e.target : e.dark;
+      return pack(mixRgb(C[0], C[1], ty));
+    };
+    drawField(e.raster, {
+      sdf: (x, y) => {
+        let d = sdRoundRect(x, y, { x: g.L, y: g.CY - g.R, w: s.right - g.L, h: g.h, r: g.R });
+        if (s.r > 0.3) d = smin(d, sdCircle(x, y, s.cx, g.CY, s.r), s.k);
+        return d;
+      },
+      grain: (x) => {
+        const fx = (x - jx) / jw;
+        return grainK * (0.05 + 0.95 * Math.exp(-fx * fx)); // the junction only; the rest stays net
+      },
+      color: colorOf,
+      net,
+      clock: e.clock(now),
+      y0: g.CY - g.R - 30,
+      y1: g.CY + g.R + 30,
+    });
+    // Stray cells crossing over (only into empty space).
+    if (merging && !still) {
+      const ink = pack(e.dark[1]);
+      for (const q of e.strays) {
+        const u = clamp((p - q.delay) / q.dur);
+        if (u <= 0 || u >= 1) continue;
+        const k = easeInOut(u);
+        plotCell(e.raster, lerp(q.x, q.tx, k), lerp(q.y, q.ty, k) + Math.sin(Math.PI * k) * q.arc, ink);
+      }
+    }
+    flush(e.raster);
+    e.raf = keep ? requestAnimationFrame(frame) : 0;
+  };
+
+  const run = (phase: Phase) => {
+    const e = engine.current;
+    if (!e) return;
+    e.phase = phase;
+    e.t0 = e.clock(performance.now());
+    if (!e.raf) e.raf = requestAnimationFrame(frame);
+  };
 
   const press = () => {
     if (state !== "idle") return;
-    const p = pill.current, d = drop.current;
-    const w0 = p ? p.offsetWidth : 0;
+    const pill = pillRef.current, canvas = canvasRef.current;
+    if (!pill || !canvas) return;
+    const w0 = pill.offsetWidth;
+    const R = h / 2, L = PAD_X, CY = PAD_Y + R;
+    const geo: Geo = { h, R, L, CY, R0: L + w0, R1: L + w0 + GAP + h, C0: L + w0 + GAP + R };
+    engine.current = {
+      phase: "merge",
+      t0: 0,
+      clock: animClock(),
+      now: 0,
+      geo,
+      raster: makeRaster(canvas, w0 + GAP + h + PAD_X * 2, h + PAD_Y * 2),
+      dark: tones("primary"),
+      target: tones("positive"),
+      strays: strays(geo, false),
+      raf: 0,
+      wipe: 0,
+      settled: null,
+    };
     const work = onAction();
-    // Dots fly from the icon's pill into the label's pill while the two become one.
-    if (p && d && motionFactor() > 0) {
-      const from = d.getBoundingClientRect(), r = p.getBoundingClientRect();
-      void gatherDots({ from, to: new DOMRect(r.right - 8, r.top, from.width + GAP + 8, r.height), colors: ["--primary"], cell: FINE_CELL, dot: FINE_DOT, duration: 560, max: 900 });
-    }
+    setFrozenW(w0 + GAP + h);
     setState("merging");
-    // Pin the pill to its width, then let it grow by what the icon pill gives up.
-    setPillWidth(w0 || undefined);
-    requestAnimationFrame(() => { setMerged(true); if (w0) setPillWidth(w0 + GAP + h); });
+    setLabel("idle");
+    setLive(true);
+    run("merge");
+    window.setTimeout(() => setState((s) => (s === "merging" ? "pending" : s)), MERGE);
     const settled = work.then(
-      () => new Promise<void>((done) => { setState("success"); setTimeout(done, 380); }),
-      (e) => { setState("error"); throw e; },
+      () => {
+        const e = engine.current;
+        if (e) {
+          e.settled = "success";
+          e.target = tones("positive");
+          if (e.phase === "hold") run("wipe");
+        }
+        setState("success");
+        return new Promise<void>((done) => setTimeout(done, 380));
+      },
+      (err) => {
+        const e = engine.current;
+        if (e) {
+          e.settled = "error";
+          e.target = tones("destructive");
+          if (e.phase === "hold") run("wipe");
+        }
+        setState("error");
+        throw err;
+      },
     );
-    setTimeout(() => setState((s) => (s === "merging" ? "pending" : s)), 460);
-    if (sweep && p) {
-      const played = pixelSweep({ control: p, from: sweep.from ?? "center", colors: sweep.colors, work: settled, change: sweep.change });
+    if (sweep) {
+      const played = pixelSweep({ control: pill, from: sweep.from ?? "center", colors: sweep.colors, work: settled, change: sweep.change });
       if (!played) void settled.then(() => sweep.change());
     }
-    settled.catch(() => setTimeout(() => { setState("idle"); setMerged(false); setPillWidth(undefined); }, 1200));
+    settled.catch(() => setTimeout(() => split(), 1200));
   };
 
+  const split = () => {
+    const e = engine.current;
+    if (!e || e.phase === "idle") {
+      setState("idle");
+      return;
+    }
+    e.strays = strays(e.geo, true);
+    setState("idle");
+    run("split");
+  };
+
+  // Hand the button back when resetKey changes.
+  const first = React.useRef(true);
+  React.useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    split();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetKey]);
+
   const busy = state === "merging" || state === "pending";
-  const label = state === "success" ? successLabel : busy ? pendingLabel : state === "error" ? "Try again" : children;
+  const text = label === "success" ? successLabel : label === "pending" ? pendingLabel : label === "error" ? "Try again" : children;
+  const lead = label === "pending" ? <Spinner /> : label === "success" ? <Icon icon={Tick02Icon} /> : null;
+  const fg = label === "success" ? "text-positive-foreground" : label === "error" ? "text-destructive-foreground" : "text-primary-foreground";
+  const solid = "bg-primary bg-linear-to-b from-white/8 to-white/0 shadow-button-primary";
 
   return (
     <button
+      ref={rootRef}
       type="button"
       data-slot="action-button"
       data-state={state}
@@ -104,42 +337,43 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
       aria-busy={busy || undefined}
       aria-live="polite"
       onClick={press}
-      className={cn("group/action inline-flex items-center rounded-control outline-none focus-visible:shadow-focus disabled:opacity-50", className)}
-      style={{ gap: merged ? 0 : GAP, transition: `gap 460ms ${EASE}` }}
+      className={cn("group/action relative isolate inline-flex items-center rounded-control outline-none focus-visible:shadow-focus disabled:opacity-50", className)}
+      style={{ gap: GAP, width: frozenW }}
       {...props}
     >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={cn("pointer-events-none absolute -z-10", !live && "invisible")}
+        style={{ left: -PAD_X, top: -PAD_Y }}
+      />
       <span
-        ref={pill}
+        ref={pillRef}
         className={cn(
-          "button-eat relative isolate inline-flex items-center justify-center gap-2 overflow-hidden rounded-control px-5 text-sm font-medium whitespace-nowrap",
-          "bg-primary bg-linear-to-b from-white/8 to-white/0 text-primary-foreground shadow-button-primary",
-          "group-hover/action:animate-[button-morph_460ms_var(--ease-out-soft)] group-active/action:scale-x-[1.03] group-active/action:scale-y-[0.94]",
-          "transition-[background-color,color,scale] duration-300",
-          state === "success" && "bg-positive text-positive-foreground",
-          state === "error" && "bg-destructive text-destructive-foreground",
+          "relative isolate inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-control px-5 text-sm font-medium whitespace-nowrap",
+          fg,
+          live ? "bg-transparent" : cn(solid, "button-eat group-hover/action:animate-[button-morph_460ms_var(--ease-out-soft)] group-active/action:scale-x-[1.03] group-active/action:scale-y-[0.94] transition-[scale] duration-300"),
         )}
-        style={{ height: h, width: pillWidth, transition: `width 460ms ${EASE}, background-color 300ms, color 300ms, scale 460ms var(--ease-liquid)` }}
+        style={{ height: h }}
       >
-        {busy ? <Spinner /> : state === "success" ? <Icon icon={Tick02Icon} /> : null}
-        {label}
+        <span key={label} className="inline-flex items-center gap-2 animate-in fade-in-0 duration-200">
+          {lead}
+          {text}
+        </span>
       </span>
       <span
-        ref={drop}
+        ref={roundRef}
         aria-hidden="true"
         className={cn(
-          "button-eat relative isolate inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full",
-          "bg-primary bg-linear-to-b from-white/8 to-white/0 text-primary-foreground shadow-button-primary",
-          "group-hover/action:animate-[button-morph_460ms_var(--ease-out-soft)]",
+          "inline-flex shrink-0 items-center justify-center rounded-full text-primary-foreground",
+          live ? "absolute top-0 right-0" : "relative",
+          live ? "bg-transparent" : cn(solid, "button-eat group-hover/action:animate-[button-morph_460ms_var(--ease-out-soft)]"),
         )}
-        style={{
-          height: h,
-          width: merged ? 0 : h,
-          opacity: merged ? 0 : 1,
-          scale: merged ? "0.6" : "1",
-          transition: `width 460ms ${EASE}, opacity 240ms ${merged ? "0ms" : "220ms"}, scale 460ms ${EASE}`,
-        }}
+        style={{ width: h, height: h }}
       >
-        {icon}
+        <span ref={iconRef} className={cn("inline-flex", live && "absolute top-1/2 -translate-y-1/2")} style={live ? { width: h, justifyContent: "center" } : undefined}>
+          {icon}
+        </span>
       </span>
     </button>
   );

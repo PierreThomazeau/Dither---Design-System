@@ -1,6 +1,6 @@
 ---
 title: Action Button
-description: "A label and its icon as two pills. Pressed, they join through fine dither dots, run the action and land its success."
+description: "A label pill and a round icon button sharing one liquid field. Pressed, they merge in pixels (pixel merge), run the action and land its success."
 status: beta
 variants: 2
 props: 8
@@ -8,6 +8,8 @@ registry: action-button
 ---
 
 <ComponentPreview name="action-button-demo" />
+
+The two shapes are one signed distance field. On press the round leans in, a liquid bridge grows between them (smooth min, up to 34px), the pill reaches out on a spring and the round drains into it while about 70 stray pixels cross over. The edge is dithered (1px cells, Bayer 4×4) only at the junction; the rest of the contour stays net. The success colour sweeps in through the same Bayer front, right to left. `resetKey` plays it backwards. At rest the pills are plain DOM, net and antialiased. Reduced motion: the states swap with a fade. In the showcase, "Slow ×4" in the top bar plays it four times slower.
 
 ## Installation
 
