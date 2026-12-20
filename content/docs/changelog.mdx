@@ -3,6 +3,13 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.3.1 · 2026-12-20
+
+- Proximity hover (`lib/pixel-hover.ts`): as the pointer approaches a button, the edge nearest to it breaks into dithered pixels and swells toward it, before contact. The rest stays crisp. Same engine as the pixel merge: the element's real shape as an SDF (border-radius included), Bayer 4×4, 1px cells, noise reseeded every 70 ms; a 1px mask on the element and a few cells outside it, nothing in a square box.
+- One `pointermove` listener for the page (touch ignored), running only while an element is near. Any element opts in with `data-pixel-hover`. Off while disabled or busy, and under reduced motion.
+- Tokens in motion.css: `--pixel-hover-reach` 56px, `--pixel-hover-radius` 24px, `--pixel-hover-bulge` 5px.
+- Button (every variant but link and ghost) and both Action Button pills at rest. Replaces the band of dots that ate the surface on hover.
+
 ## 0.3.0 · 2026-12-20
 
 One shape engine for every pixel animation (`lib/pixel-shape.ts`): a shape is a signed distance field (rounded rect from the real border-radius, circle, smooth min), pixels only exist inside it, 1px cells, one Bayer 4×4, one timing vocabulary (spring, easeInOut, easeIn), net and antialiased at rest.

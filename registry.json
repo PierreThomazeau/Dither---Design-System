@@ -129,6 +129,10 @@
         {
           "path": "registry/dither/lib/shape-erode.ts",
           "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/pixel-hover.ts",
+          "type": "registry:lib"
         }
       ]
     },
@@ -260,7 +264,8 @@
       ],
       "registryDependencies": [
         "utils",
-        "@dither/spinner"
+        "@dither/spinner",
+        "@dither/pixel-burst"
       ],
       "files": [
         {
@@ -1262,7 +1267,7 @@
       "name": "ai-glow",
       "type": "registry:lib",
       "title": "AI glow",
-      "description": "Indigo \u2192 pink dithered wash for AI surfaces.",
+      "description": "Indigo → pink dithered wash for AI surfaces.",
       "registryDependencies": [
         "utils",
         "@dither/theme",

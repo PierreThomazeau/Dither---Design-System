@@ -5,6 +5,7 @@ import { Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/registry/dither/lib/icon";
 import { pixelSweep } from "@/registry/dither/lib/pixel-moments";
+import { startPixelHover } from "@/registry/dither/lib/pixel-hover";
 import {
   animClock,
   bayer4,
@@ -140,6 +141,7 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
     if (e) e.raf = 0;
   };
   React.useEffect(() => stop, []);
+  React.useEffect(() => startPixelHover(), []);
 
   const tones = (name: string): [RGB, RGB] => {
     const host = rootRef.current ?? document.documentElement;
@@ -349,10 +351,11 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
       />
       <span
         ref={pillRef}
+        data-pixel-hover={live ? undefined : ""}
         className={cn(
           "relative isolate inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-control px-5 text-sm font-medium whitespace-nowrap",
           fg,
-          live ? "bg-transparent" : cn(solid, "button-eat group-hover/action:animate-[button-morph_460ms_var(--ease-out-soft)] group-active/action:scale-x-[1.03] group-active/action:scale-y-[0.94] transition-[scale] duration-300"),
+          live ? "bg-transparent" : cn(solid, "group-active/action:scale-x-[1.03] group-active/action:scale-y-[0.94] transition-[scale] duration-300"),
         )}
         style={{ height: h }}
       >
@@ -363,11 +366,12 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
       </span>
       <span
         ref={roundRef}
+        data-pixel-hover={live ? undefined : ""}
         aria-hidden="true"
         className={cn(
           "inline-flex shrink-0 items-center justify-center rounded-full text-primary-foreground",
           live ? "absolute top-0 right-0" : "relative",
-          live ? "bg-transparent" : cn(solid, "button-eat group-hover/action:animate-[button-morph_460ms_var(--ease-out-soft)]"),
+          live ? "bg-transparent" : solid,
         )}
         style={{ width: h, height: h }}
       >

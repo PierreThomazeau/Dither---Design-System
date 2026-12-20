@@ -198,3 +198,10 @@
 /* Showcase slow motion ×4 (html[data-slowmo]): CSS durations that pixel animations read. */
 :root { --pixel-slow: 1; }
 :root[data-slowmo] { --pixel-slow: 4; }
+
+/* Proximity hover (lib/pixel-hover.ts): how far before contact the edge reacts, patch width, swell. */
+:root {
+  --pixel-hover-reach: 56px;
+  --pixel-hover-radius: 24px;
+  --pixel-hover-bulge: 5px;
+}

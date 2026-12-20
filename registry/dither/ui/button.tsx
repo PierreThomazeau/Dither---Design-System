@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
 import { cn } from "@/registry/dither/lib/utils";
+import { startPixelHover } from "@/registry/dither/lib/pixel-hover";
 import { Spinner } from "@/registry/dither/ui/spinner";
 
 const buttonVariants = cva(
@@ -60,32 +61,31 @@ type ButtonProps = React.ComponentProps<"button"> &
   };
 
 function Button({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }: ButtonProps) {
+  const v = variant ?? "default";
+  // Proximity hover: the nearest edge breaks into pixels before contact (not on link / ghost: no shape).
+  const pixel = v !== "link" && v !== "ghost";
+  React.useEffect(() => {
+    if (pixel) startPixelHover();
+  }, [pixel]);
   const shared = {
     "data-slot": "button",
-    "data-variant": variant ?? "default",
+    "data-variant": v,
     "data-size": size ?? "default",
-    className: cn(buttonVariants({ variant, size }), (variant ?? "default") !== "link" && "button-eat", className),
+    "data-pixel-hover": pixel ? "" : undefined,
+    className: cn(buttonVariants({ variant, size }), className),
     "aria-busy": loading || undefined,
-  };
-  // Hover: the dot band crosses from the side the pointer came in (data-eat="rtl" from the right).
-  const eat = (variant ?? "default") !== "link";
-  const onPointerEnter = (e: React.PointerEvent<HTMLElement>) => {
-    props.onPointerEnter?.(e as React.PointerEvent<HTMLButtonElement>);
-    if (!eat) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.dataset.eat = e.clientX > rect.left + rect.width / 2 ? "rtl" : "ltr";
   };
 
   if (asChild) {
     // Slot needs exactly one child element.
     return (
-      <Slot.Root {...shared} {...props} onPointerEnter={onPointerEnter}>
+      <Slot.Root {...shared} {...props}>
         {children}
       </Slot.Root>
     );
   }
   return (
-    <button {...shared} disabled={disabled || loading} {...props} onPointerEnter={onPointerEnter}>
+    <button {...shared} disabled={disabled || loading} {...props}>
       {loading ? <Spinner /> : null}
       {children}
     </button>

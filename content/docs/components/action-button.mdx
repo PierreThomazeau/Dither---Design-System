@@ -37,7 +37,7 @@ import { ActionButton } from "@/components/ui/action-button";
 3. **Success**: the button turns `positive` with a check and `successLabel`. With `sweep`, the page then turns behind the wave from under it, with dither dots riding the wave.
 4. **Reset**: change `resetKey` and the dots leave the button and rebuild the icon's pill.
 
-Hover morphs both pills and a band of dots eats their surface and rebuilds it, as on every Button. Reduced motion: the states change without the flight.
+Hover works by proximity, as on every Button: before the pointer touches a pill, its nearest edge breaks into dithered pixels and swells toward it; the rest stays crisp. Reduced motion: the states change without the flight.
 
 ## Guidelines
 
