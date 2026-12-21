@@ -2,13 +2,18 @@
 
 import * as React from "react";
 
+import { startPixelHover } from "@/registry/dither/lib/pixel-hover";
+
 import { applyMotionAttribute, getMomentPrefs, setMomentPrefs, type MomentPrefs } from "@/registry/dither/lib/moments";
 import { Switch } from "@/registry/dither/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/dither/ui/toggle-group";
 
 /** Mount once (root layout): applies the viewer's motion intensity to <html data-motion>. */
 export function MomentPrefsInit() {
-  React.useEffect(() => applyMotionAttribute(), []);
+  React.useEffect(() => {
+    applyMotionAttribute();
+    startPixelHover(); // proximity hover for every [data-pixel-hover] on the page
+  }, []);
   return null;
 }
 

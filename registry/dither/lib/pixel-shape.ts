@@ -16,6 +16,21 @@
 /** Cell size in CSS px (Pierre: 1px). */
 export const SHAPE_CELL = 1;
 
+let cellCache = { v: SHAPE_CELL, at: -1e9 };
+/**
+ * The live pixel size, from the `--pixel-cell` token (1 or 2 px; `<html data-pixel="2">` sets 2).
+ * Read at most every 250 ms, so a toggle applies on the next frames.
+ */
+export function pixelCell() {
+  if (typeof document === "undefined") return SHAPE_CELL;
+  const now = performance.now();
+  if (now - cellCache.at > 250) {
+    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--pixel-cell"));
+    cellCache = { v: v === 2 ? 2 : 1, at: now };
+  }
+  return cellCache.v;
+}
+
 export const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 export const bayer4 = (cx: number, cy: number) => BAYER4[(cy & 3) * 4 + (cx & 3)];
 
@@ -155,7 +170,7 @@ export function makeRaster(canvas: HTMLCanvasElement, w: number, h: number, dpr 
 
 /**
  * Draws one field. `sdf(x, y)` in the raster's CSS px. `grain(x, y)` 0…1 (0 = net). When `net`
- * the field is drawn per device pixel with antialiasing; otherwise per SHAPE_CELL with the Bayer
+ * the field is drawn per device pixel with antialiasing; otherwise per pixelCell() with the Bayer
  * edge (band 1 + 7·grain px, noise 4.5·grain px, reseeded every 70 ms of `clock`).
  * `color(x, y, cx, cy)` returns a packed colour (alpha ignored, coverage wins).
  */
@@ -193,7 +208,7 @@ export function drawField(
     }
     return;
   }
-  const cell = SHAPE_CELL, cd = cell * dpr;
+  const cell = pixelCell(), cd = cell * dpr;
   const cy0 = Math.floor(py0 / cd), cy1 = Math.ceil(py1 / cd), cols = Math.ceil(PW / cd);
   for (let cy = cy0; cy < cy1; cy++) {
     const y = (cy + 0.5) * cell;
@@ -215,8 +230,8 @@ export function drawField(
 
 /** One stray cell, only where the field left the raster empty. */
 export function plotCell(r: FieldRaster, x: number, y: number, color: number) {
-  const cd = SHAPE_CELL * r.dpr, PW = r.canvas.width, PH = r.canvas.height;
-  const X0 = Math.round(Math.floor(x / SHAPE_CELL) * cd), Y0 = Math.round(Math.floor(y / SHAPE_CELL) * cd);
+  const cell = pixelCell(), cd = cell * r.dpr, PW = r.canvas.width, PH = r.canvas.height;
+  const X0 = Math.round(Math.floor(x / cell) * cd), Y0 = Math.round(Math.floor(y / cell) * cd);
   for (let Y = Y0; Y < Y0 + cd; Y++)
     for (let X = X0; X < X0 + cd; X++) if (X >= 0 && X < PW && Y >= 0 && Y < PH && !(r.buf[Y * PW + X] >>> 24)) r.buf[Y * PW + X] = color | (255 << 24);
 }

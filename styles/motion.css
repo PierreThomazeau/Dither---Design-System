@@ -204,4 +204,11 @@
   --pixel-hover-reach: 56px;
   --pixel-hover-radius: 24px;
   --pixel-hover-bulge: 5px;
+  /* Strength when the pointer is inside the shape (0.55 = the whole contour of a small button). */
+  --pixel-hover-inside: 0.3;
+  /* Pixel size of the shape engine (merge, erosion, hover, gather): 1 or 2 px. */
+  --pixel-cell: 1;
+}
+:root[data-pixel="2"] {
+  --pixel-cell: 2;
 }

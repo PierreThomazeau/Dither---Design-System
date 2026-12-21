@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
+
+import { startPixelHover } from "@/registry/dither/lib/pixel-hover";import { Cancel01Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/registry/dither/lib/icon";
 import { cn } from "@/registry/dither/lib/utils";
@@ -17,6 +18,7 @@ export interface ChipProps extends Omit<React.ComponentProps<"span">, "onClick">
 
 /** Compact filter / tag chip: selectable, removable. */
 function Chip({ selected = false, onSelectedChange, onRemove, icon, className, children, ...props }: ChipProps) {
+  React.useEffect(() => startPixelHover(), []);
   const labelText = typeof children === "string" ? children : "chip";
   const body = (
     <>
@@ -27,6 +29,7 @@ function Chip({ selected = false, onSelectedChange, onRemove, icon, className, c
   return (
     <span
       data-slot="chip"
+      data-pixel-hover=""
       data-selected={selected || undefined}
       className={cn(
         "inline-flex h-7 items-center gap-1 rounded-full border bg-surface text-xs font-medium shadow-2xs transition-colors [&_svg]:size-3",

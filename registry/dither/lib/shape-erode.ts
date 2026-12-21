@@ -11,7 +11,7 @@ import {
   type RGB,
   sdRoundRect,
   shapeOf,
-  SHAPE_CELL,
+  pixelCell,
   toRgb,
 } from "@/registry/dither/lib/pixel-shape";
 
@@ -156,17 +156,26 @@ export function erodeElement(el: HTMLElement, o: ErodeOptions): Promise<void> {
 
       if (k < 1) {
         a32.fill(0);
-        for (let cy = 0; cy < H; cy += SHAPE_CELL) {
-          for (let cx = 0; cx < W; cx += SHAPE_CELL) {
-            const x = cx + 0.5, y = cy + 0.5;
+        // Big panels (a full-width drawer…) step 2px: a quarter of the work, still on the grid.
+        const cell = Math.max(pixelCell(), W * H > 280000 ? 2 : 1);
+        for (let cy = 0; cy < H; cy += cell) {
+          for (let cx = 0; cx < W; cx += cell) {
+            const x = cx + cell / 2, y = cy + cell / 2;
             const e = field(x, y, T);
             if (e > 6) continue;
             // Grain only on the front: band and noise vanish a few px inside.
             const g = clamp(1 - Math.abs(e) / 10) * Math.sin(Math.PI * clamp(T * 1.15));
             const band = 1 + 7 * g, jitter = 4.5 * g;
             const n = (hash(cx, cy, seed) - 0.5) * 2 * jitter;
-            if (0.5 - (e + n) / band <= bayer4(cx, cy)) continue;
+            if (0.5 - (e + n) / band <= bayer4(cx / cell, cy / cell)) continue;
             a32[cy * W + cx] = 0xffffffff;
+            if (cell > 1) {
+              if (cx + 1 < W) a32[cy * W + cx + 1] = 0xffffffff;
+              if (cy + 1 < H) {
+                a32[(cy + 1) * W + cx] = 0xffffffff;
+                if (cx + 1 < W) a32[(cy + 1) * W + cx + 1] = 0xffffffff;
+              }
+            }
           }
         }
         mctx.putImageData(img, 0, 0);
@@ -212,7 +221,7 @@ export function erodeElement(el: HTMLElement, o: ErodeOptions): Promise<void> {
         if (o.mode === "out") p.vy += 70 * dt; // a little weight
         fctx.globalAlpha = o.mode === "out" ? 1 - p.life / p.max : Math.min(1, (p.life / p.max) * 2);
         fctx.fillStyle = p.color;
-        fctx.fillRect(Math.round(p.x), Math.round(p.y), SHAPE_CELL, SHAPE_CELL);
+        fctx.fillRect(Math.round(p.x), Math.round(p.y), pixelCell(), pixelCell());
       }
       fctx.globalAlpha = 1;
 

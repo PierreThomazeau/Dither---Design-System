@@ -2,7 +2,7 @@
 
 import { readColors } from "@/registry/dither/lib/moment-sweep";
 import { motionFactor, SIGNATURE_STOPS } from "@/registry/dither/lib/moments";
-import { animClock, sdRoundRect, SHAPE_CELL, shapeOf, spring } from "@/registry/dither/lib/pixel-shape";
+import { animClock, pixelCell, sdRoundRect, shapeOf, spring } from "@/registry/dither/lib/pixel-shape";
 
 /* ------------------------------------------------------------------ *
  * gatherDots: the "100 %" moment. The dots of a finished progress
@@ -37,7 +37,7 @@ export interface GatherOptions {
 }
 
 
-export function gatherDots({ from, to, toElement, themeFrom, duration = 900, max = 1400, colors: tones, cell: cellSize = SHAPE_CELL, dot: dotSize = SHAPE_CELL }: GatherOptions): Promise<void> {
+export function gatherDots({ from, to, toElement, themeFrom, duration = 900, max = 1400, colors: tones, cell: cellSize = pixelCell(), dot: dotSize = cellSize }: GatherOptions): Promise<void> {
   const factor = motionFactor();
   if (factor === 0 || typeof document === "undefined" || !to.width || !to.height) return Promise.resolve();
   return new Promise((resolve) => {

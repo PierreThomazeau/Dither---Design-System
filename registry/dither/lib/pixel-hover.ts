@@ -13,11 +13,13 @@
  * - Tokens (motion.css): --pixel-hover-reach 56px, --pixel-hover-radius 24px, --pixel-hover-bulge 5px.
  */
 
-import { animClock, bayer4, clamp, hash, isPainted, reducedMotion, sdRoundRect, toRgb, type RGB, type RoundRect } from "@/registry/dither/lib/pixel-shape";
+import { animClock, bayer4, clamp, hash, isPainted, pixelCell, reducedMotion, sdRoundRect, toRgb, type RGB, type RoundRect } from "@/registry/dither/lib/pixel-shape";
 
 export const HOVER_REACH = 56;
 export const HOVER_RADIUS = 24;
 export const HOVER_BULGE = 5;
+/** Inside the shape: low, so only the edge nearest to the pointer breaks (whole contour at 0.55). */
+export const HOVER_INSIDE = 0.3;
 
 const PAD = 10;
 
@@ -28,6 +30,31 @@ interface Live {
   mask: HTMLCanvasElement;
 }
 
+/** Hover strength for a pointer at signed distance `dc` from the edge (inside < 0). */
+export function hoverTarget(dc: number) {
+  return dc < 0 ? tokens.inside : (1 - clamp(dc / tokens.reach)) ** 2;
+}
+
+/** Eases `cur` toward `target`: 90 ms up, 220 ms down. */
+export function smoothHover(cur: number, target: number, dt: number) {
+  return cur + (target - cur) * (1 - Math.exp(-dt / (target > cur ? 90 : 220)));
+}
+
+export const hoverTokens = () => tokens;
+
+const listeners = new Set<() => void>();
+/** The page pointer (viewport px) for engines that draw their own hover (Action Button). */
+export function pointer() {
+  return { x: mouse.x, y: mouse.y, on: mouse.on };
+}
+/** Called on every pointer move / leave. Returns the unsubscribe. */
+export function onPointer(cb: () => void) {
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
+}
+
 const live = new Map<HTMLElement, Live>();
 const mouse = { x: -1e4, y: -1e4, on: false };
 let candidates: HTMLElement[] = [];
@@ -36,12 +63,12 @@ let raf = 0;
 let last = 0;
 let clock: (now: number) => number = () => 0;
 let started = false;
-let tokens = { reach: HOVER_REACH, radius: HOVER_RADIUS, bulge: HOVER_BULGE };
+let tokens = { reach: HOVER_REACH, radius: HOVER_RADIUS, bulge: HOVER_BULGE, inside: HOVER_INSIDE };
 
 function readTokens() {
   const cs = getComputedStyle(document.documentElement);
   const n = (name: string, d: number) => parseFloat(cs.getPropertyValue(name)) || d;
-  tokens = { reach: n("--pixel-hover-reach", HOVER_REACH), radius: n("--pixel-hover-radius", HOVER_RADIUS), bulge: n("--pixel-hover-bulge", HOVER_BULGE) };
+  tokens = { reach: n("--pixel-hover-reach", HOVER_REACH), radius: n("--pixel-hover-radius", HOVER_RADIUS), bulge: n("--pixel-hover-bulge", HOVER_BULGE), inside: n("--pixel-hover-inside", HOVER_INSIDE) };
 }
 
 const inactive = (el: HTMLElement) =>
@@ -117,10 +144,11 @@ function draw(l: Live, s: RoundRect, color: RGB, t: number) {
   const y0 = Math.max(0, Math.floor(my - reach)), y1 = Math.min(H, Math.ceil(my + reach));
   const box: RoundRect = { x: PAD, y: PAD, w: s.w, h: s.h, r: s.r };
   let holes = false;
-  for (let cy = y0; cy < y1; cy++) {
-    const y = cy + 0.5;
-    for (let cx = x0; cx < x1; cx++) {
-      const x = cx + 0.5;
+  const cell = pixelCell();
+  for (let cy = y0 - (y0 % cell); cy < y1; cy += cell) {
+    const y = cy + cell / 2;
+    for (let cx = x0 - (x0 % cell); cx < x1; cx += cell) {
+      const x = cx + cell / 2;
       const dx = x - mx, dy = y - my;
       const hg = l.hov * Math.exp(-(dx * dx + dy * dy) / R2);
       if (hg < 0.03) continue;
@@ -129,10 +157,10 @@ function draw(l: Live, s: RoundRect, color: RGB, t: number) {
       const band = 1 + 7 * hg, jitter = 4.5 * hg;
       if (d > band + jitter + 1 || d0 < -(band + jitter + 1)) continue;
       const n = (hash(cx, cy, seed) - 0.5) * 2 * jitter;
-      const lit = 0.5 - (d + n) / band > bayer4(cx, cy);
-      if (lit && d0 > 0) ctx.fillRect(cx, cy, 1, 1);
+      const lit = 0.5 - (d + n) / band > bayer4(cx / cell, cy / cell);
+      if (lit && d0 > 0) ctx.fillRect(cx, cy, cell, cell);
       else if (!lit && d0 <= 0) {
-        buf[cy * W + cx] = 0;
+        for (let yy = cy; yy < Math.min(H, cy + cell); yy++) for (let xx = cx; xx < Math.min(W, cx + cell); xx++) buf[yy * W + xx] = 0;
         holes = true;
       }
     }
@@ -169,13 +197,13 @@ function frame(now: number) {
       s = shape(el);
       if (mouse.x > s.x - reach && mouse.x < s.x + s.w + reach && mouse.y > s.y - reach && mouse.y < s.y + s.h + reach) {
         const dc = sdRoundRect(mouse.x, mouse.y, s);
-        target = dc < 0 ? 0.55 : (1 - clamp(dc / reach)) ** 2;
+        target = hoverTarget(dc);
       }
     }
     if (!l && target <= 0.01) continue;
     l ??= open(el);
     if (off) l.hov = 0;
-    else l.hov += (target - l.hov) * (1 - Math.exp(-dt / (target > l.hov ? 90 : 220)));
+    else l.hov = smoothHover(l.hov, target, dt);
     const color = paintOf(el);
     if (!color || (l.hov <= 0.01 && target <= 0.01)) {
       close(l);
@@ -212,12 +240,14 @@ export function startPixelHover() {
       mouse.y = e.clientY;
       mouse.on = true;
       wake();
+      listeners.forEach((f) => f());
     },
     { passive: true },
   );
   document.documentElement.addEventListener("pointerleave", () => {
     mouse.on = false;
     wake();
+    listeners.forEach((f) => f());
   });
   window.addEventListener("blur", () => {
     mouse.on = false;

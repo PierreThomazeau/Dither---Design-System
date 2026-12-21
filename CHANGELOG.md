@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.3 · 2026-12-21
+
+- Proximity hover: inside the shape the strength drops to 0.3 (`--pixel-hover-inside`), so on a small button only the edge nearest the pointer breaks, not the whole contour.
+- Proximity hover on Toggle, Chip and the showcase index cards (any element opts in with `data-pixel-hover`; the listener now starts from `MomentPrefsInit` too).
+- Action Button: the hover also runs while Paying and Paid, inside its own canvas engine (same tokens; the canvas wakes on pointer moves and sleeps once the hover settles).
+- Pixel size token `--pixel-cell` (1 or 2 px; `<html data-pixel="2">`), read by the shape engine (merge, erosion, hover, gather). Showcase top bar: "Pixel 1px / 2px" next to "Slow".
+- Sheet closes by erosion into its trigger only (no slide-out cutting it short).
+- Accordion: an item open by default no longer plays its entrance on page load; opening one now always plays it (Radix renders the content only while open: a ref callback replaces the effect that never re-ran).
+- Large panels (over ~280k px²) erode on a 2px step: a quarter of the per-frame mask work.
+
 ## 0.3.2 · 2026-12-21
 
 - Primary is flat: no white gradient overlay, no inner shadows, on Button, Button Group, Action Button and the Chat Composer send button. Hover and pressed use `primary-strong`.

@@ -115,6 +115,42 @@ function SlowMoToggle() {
   );
 }
 
+const pixelListeners = new Set<() => void>();
+function subscribePixel(l: () => void) {
+  if (pixelListeners.size === 0) {
+    try {
+      if (localStorage.getItem("dither-pixel") === "2") document.documentElement.setAttribute("data-pixel", "2");
+    } catch {}
+  }
+  pixelListeners.add(l);
+  queueMicrotask(l);
+  return () => void pixelListeners.delete(l);
+}
+
+/** Pixel size of the shape engine (merge, erosion, hover, gather): 1 or 2 px, as the prototype's slider. */
+function PixelSizeToggle() {
+  const two = React.useSyncExternalStore(
+    subscribePixel,
+    () => document.documentElement.getAttribute("data-pixel") === "2",
+    () => false,
+  );
+  const toggle = () => {
+    const next = !two;
+    if (next) document.documentElement.setAttribute("data-pixel", "2");
+    else document.documentElement.removeAttribute("data-pixel");
+    try {
+      localStorage.setItem("dither-pixel", next ? "2" : "1");
+    } catch {}
+    pixelListeners.forEach((l) => l());
+  };
+  return (
+    <Button variant="outline" size="sm" aria-pressed={two} onClick={toggle} className="hidden aria-pressed:bg-hover md:inline-flex">
+      <span className="font-mono tabular">{two ? "2px" : "1px"}</span>
+      Pixel
+    </Button>
+  );
+}
+
 /**
  * One Side Panel, two views: the screen's own panel ("default") and the AI assistant. The assistant is
  * mounted on first open and kept, so the conversation survives closing the panel.
@@ -209,6 +245,7 @@ export function AppShell({ workspace, actions = [], sections, user, breadcrumb, 
             <div className="ml-auto flex items-center gap-1.5">
               {topbarRight}
               <SlowMoToggle />
+              <PixelSizeToggle />
               <ThemeToggle />
               {panel ? (
                 <SidePanelTrigger asChild view="default">

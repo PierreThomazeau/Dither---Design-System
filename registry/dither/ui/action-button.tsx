@@ -5,7 +5,7 @@ import { Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/registry/dither/lib/icon";
 import { pixelSweep } from "@/registry/dither/lib/pixel-moments";
-import { startPixelHover } from "@/registry/dither/lib/pixel-hover";
+import { hoverTarget, hoverTokens, onPointer, pointer, smoothHover, startPixelHover } from "@/registry/dither/lib/pixel-hover";
 import {
   animClock,
   bayer4,
@@ -133,6 +133,9 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
     raf: number;
     wipe: number;
     settled: "success" | "error" | null;
+    /** Proximity hover while Paying / Paid (the canvas is the button then). */
+    hov: number;
+    last: number;
   } | null>(null);
 
   const stop = () => {
@@ -179,9 +182,34 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
         return;
       }
     }
-    if (e.phase === "hold" || e.phase === "done") keep = false;
-
     const s = shapeAt(p, g);
+    const pillBox = { x: g.L, y: g.CY - g.R, w: s.right - g.L, h: g.h, r: g.R };
+    const shapeD = (x: number, y: number) => {
+      let d = sdRoundRect(x, y, pillBox);
+      if (s.r > 0.3) d = smin(d, sdCircle(x, y, s.cx, g.CY, s.r), s.k);
+      return d;
+    };
+
+    // Proximity hover, only in the stable states (Paying, Paid), as on the DOM pills at rest.
+    const stable = e.phase === "hold" || e.phase === "done";
+    const dt = e.last ? Math.min(64, now - e.last) : 16;
+    e.last = now;
+    let mx = -1e4, my = -1e4;
+    if (stable && !still) {
+      const ptr = pointer(), box = e.raster.canvas.getBoundingClientRect();
+      mx = ptr.x - box.left;
+      my = ptr.y - box.top;
+      e.hov = smoothHover(e.hov, ptr.on ? hoverTarget(shapeD(mx, my)) : 0, dt);
+    } else e.hov = 0;
+    const { radius, bulge } = hoverTokens();
+    const R2 = radius * radius;
+    const hg = (x: number, y: number) => {
+      if (e.hov < 0.01) return 0;
+      const dx = x - mx, dy = y - my;
+      return e.hov * Math.exp(-(dx * dx + dy * dy) / R2);
+    };
+    // Stable states run only while the hover moves; a pointer move wakes them again.
+    if (stable) keep = e.hov > 0.01;
     if (e.phase === "merge" && p > 0.22) setLabel((l) => (l === "idle" ? "pending" : l));
     if (e.phase === "wipe" && wipe > 0.45 && e.settled) setLabel(e.settled);
     if (e.phase === "split" && wipe < 0.5) setLabel("idle");
@@ -201,7 +229,7 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
     const grainK = Math.max(merging ? s.grain : 0, extra);
     const jx = extra > s.grain || !merging ? wipeX : (g.R0 + Math.max(g.R0, s.cx - s.r)) / 2 + 6;
     const jw = extra > s.grain || !merging ? 30 : 30 + 26 * p;
-    const net = grainK < 0.02;
+    const net = grainK < 0.02 && e.hov < 0.01;
     const colorOf = (x: number, y: number, cx: number, cy: number) => {
       const ty = clamp((y - (g.CY - g.R)) / g.h);
       let on = wipe >= 1 ? 1 : 0;
@@ -210,14 +238,10 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
       return pack(mixRgb(C[0], C[1], ty));
     };
     drawField(e.raster, {
-      sdf: (x, y) => {
-        let d = sdRoundRect(x, y, { x: g.L, y: g.CY - g.R, w: s.right - g.L, h: g.h, r: g.R });
-        if (s.r > 0.3) d = smin(d, sdCircle(x, y, s.cx, g.CY, s.r), s.k);
-        return d;
-      },
-      grain: (x) => {
+      sdf: (x, y) => shapeD(x, y) - bulge * hg(x, y), // the edge swells toward the pointer
+      grain: (x, y) => {
         const fx = (x - jx) / jw;
-        return grainK * (0.05 + 0.95 * Math.exp(-fx * fx)); // the junction only; the rest stays net
+        return Math.max(grainK * (0.05 + 0.95 * Math.exp(-fx * fx)), hg(x, y)); // the junction only, plus the hover patch
       },
       color: colorOf,
       net,
@@ -238,6 +262,17 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
     flush(e.raster);
     e.raf = keep ? requestAnimationFrame(frame) : 0;
   };
+
+  // Wake the canvas on pointer moves while it holds Paying / Paid.
+  React.useEffect(
+    () =>
+      onPointer(() => {
+        const e = engine.current;
+        if (e && !e.raf && (e.phase === "hold" || e.phase === "done")) e.raf = requestAnimationFrame(frame);
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   const run = (phase: Phase) => {
     const e = engine.current;
@@ -267,6 +302,8 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
       raf: 0,
       wipe: 0,
       settled: null,
+      hov: 0,
+      last: 0,
     };
     const work = onAction();
     setFrozenW(w0 + GAP + h);

@@ -50,6 +50,7 @@ export default async function ShowcaseIndex() {
             <Link
               href={locked ? `/access?next=/showcase/${s.slug}` : `/showcase/${s.slug}`}
               aria-label={locked ? `${s.title} (needs the access code)` : undefined}
+              data-pixel-hover=""
               className="group flex h-full flex-col gap-1 rounded-surface bg-background-muted p-1 outline-none focus-visible:shadow-focus"
             >
               <div className="relative isolate aspect-[16/10] overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface">
