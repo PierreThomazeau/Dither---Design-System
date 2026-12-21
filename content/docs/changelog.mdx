@@ -3,6 +3,11 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.3.2 · 2026-12-21
+
+- Primary is flat: no white gradient overlay, no inner shadows, on Button, Button Group, Action Button and the Chat Composer send button. Hover and pressed use `primary-strong`.
+- Light `--primary` one step darker: #272727 → #131313 (`primary-strong` #131313 → #0b0b0b). Dark mode unchanged.
+
 ## 0.3.1 · 2026-12-20
 
 - Proximity hover (`lib/pixel-hover.ts`): as the pointer approaches a button, the edge nearest to it breaks into dithered pixels and swells toward it, before contact. The rest stays crisp. Same engine as the pixel merge: the element's real shape as an SDF (border-radius included), Bayer 4×4, 1px cells, noise reseeded every 70 ms; a 1px mask on the element and a few cells outside it, nothing in a square box.

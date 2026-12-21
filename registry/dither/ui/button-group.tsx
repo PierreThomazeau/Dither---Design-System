@@ -20,7 +20,7 @@ const buttonGroupVariants = cva(
         outline: "rounded-control border bg-surface *:data-[slot=button]:hover:bg-hover",
         secondary: "rounded-control bg-background-muted *:data-[slot=button]:hover:bg-surface",
         default: [
-          "rounded-control bg-primary text-primary-foreground shadow-button-primary",
+          "rounded-control bg-primary text-primary-foreground",
           "*:data-[slot=button]:hover:bg-primary-foreground/10",
         ],
       },

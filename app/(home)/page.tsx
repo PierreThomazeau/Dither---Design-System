@@ -27,7 +27,7 @@ const counts = {
 };
 
 const grammar = [
-  { title: "Tactile primary", text: "Gradient overlay and inner shadows. Nothing bleeds outside the box." },
+  { title: "Flat primary", text: "One solid near-black colour. No gradient, no inner shadow." },
   { title: "Two-tone surfaces", text: "A muted shell around a raised panel: cards, popovers, composers." },
   { title: "One height per size", text: "Buttons, inputs, selects, tabs: 32 · 36 · 40 · 44." },
   { title: "Mono for data", text: "Numbers, IDs and timestamps in Geist Mono with tabular figures." },

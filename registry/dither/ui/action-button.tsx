@@ -146,7 +146,7 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
   const tones = (name: string): [RGB, RGB] => {
     const host = rootRef.current ?? document.documentElement;
     const base = toRgb(`--${name}`, host);
-    return [mixRgb(base, [255, 255, 255], 0.08), base]; // the primary's 8 % light, top → bottom
+    return [base, base]; // flat, like the DOM pills
   };
 
   const frame = (now: number) => {
@@ -327,7 +327,7 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
   const text = label === "success" ? successLabel : label === "pending" ? pendingLabel : label === "error" ? "Try again" : children;
   const lead = label === "pending" ? <Spinner /> : label === "success" ? <Icon icon={Tick02Icon} /> : null;
   const fg = label === "success" ? "text-positive-foreground" : label === "error" ? "text-destructive-foreground" : "text-primary-foreground";
-  const solid = "bg-primary bg-linear-to-b from-white/8 to-white/0 shadow-button-primary";
+  const solid = "bg-primary";
 
   return (
     <button

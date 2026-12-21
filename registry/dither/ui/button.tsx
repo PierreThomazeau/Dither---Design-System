@@ -21,13 +21,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        /* Tactile primary (grammar 1): white gradient overlay + inner shadows, nothing bleeds outside. */
-        default: [
-          "bg-primary text-primary-foreground shadow-button-primary",
-          "bg-linear-to-b from-white/8 to-white/0 hover:from-white/14 hover:to-white/3",
-          "active:from-white/0 active:to-white/5 active:shadow-button-primary-pressed",
-          "focus-visible:shadow-[var(--dither-shadow-button-primary),var(--dither-shadow-focus)]",
-        ],
+        /* Flat primary (Pierre): one solid colour, no gradient, no inner shadows. */
+        default: "bg-primary text-primary-foreground hover:bg-primary-strong active:bg-primary-strong",
         outline: "border bg-surface hover:bg-hover active:bg-background-muted focus-visible:border-ring [--eat:var(--border-strong)]",
         secondary: "bg-background-muted text-foreground hover:bg-border/60 active:bg-border [--eat:var(--border-strong)]",
         destructive: [

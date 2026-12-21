@@ -196,7 +196,7 @@ function ChatComposer({
                 type="button"
                 aria-label="Stop generating"
                 onClick={onStop}
-                className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-button-primary outline-none focus-visible:shadow-[var(--dither-shadow-button-primary),var(--dither-shadow-focus)]"
+                className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none focus-visible:shadow-focus"
               >
                 <Icon icon={StopIcon} size={14} />
               </button>
@@ -205,7 +205,7 @@ function ChatComposer({
                 type="submit"
                 aria-label="Send message"
                 disabled={!canSend}
-                className="inline-flex size-8 items-center justify-center rounded-full bg-primary bg-linear-to-b from-white/8 to-white/0 text-primary-foreground shadow-button-primary outline-none transition-opacity hover:from-white/14 focus-visible:shadow-[var(--dither-shadow-button-primary),var(--dither-shadow-focus)] disabled:opacity-40"
+                className="inline-flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none transition-[opacity,background-color] hover:bg-primary-strong focus-visible:shadow-focus disabled:opacity-40"
               >
                 <Icon icon={ArrowUp02Icon} strokeWidth={2} />
               </button>

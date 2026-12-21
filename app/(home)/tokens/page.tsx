@@ -177,7 +177,7 @@ export default function TokensPage() {
         </Inset>
       </Section>
 
-      <Section id="shadows" title="Elevation" description="Shadows, the tactile primary button and the focus ring.">
+      <Section id="shadows" title="Elevation" description="Shadows and the focus ring.">
         <Inset className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
           {["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "popover", "tabs-active"].map((name) => (
             <div key={name} className="flex flex-col gap-2">
@@ -185,12 +185,6 @@ export default function TokensPage() {
               <code className="font-mono text-xs text-muted-foreground">shadow-{name}</code>
             </div>
           ))}
-          <div className="flex flex-col gap-2">
-            <span className="flex h-16 items-center justify-center rounded-control bg-primary bg-linear-to-b from-white/8 to-white/0 text-sm font-medium text-primary-foreground shadow-button-primary">
-              Primary
-            </span>
-            <code className="font-mono text-xs text-muted-foreground">shadow-button-primary</code>
-          </div>
           <div className="flex flex-col gap-2">
             <span className="flex h-16 items-center justify-center rounded-control border bg-surface text-sm shadow-focus">Focus</span>
             <code className="font-mono text-xs text-muted-foreground">shadow-focus</code>
