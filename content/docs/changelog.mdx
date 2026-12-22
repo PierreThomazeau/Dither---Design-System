@@ -3,6 +3,15 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.7.0 · 2026-12-22
+
+Nature and dither: photos join the system, made abstract, with a light grain ([Photos](/docs/foundations/photos)).
+
+- `GrainImage`: an abstract image made from a photo. Its shapes melt, its colours are replaced by one of six palettes mixed from the tokens, the 1px dots give the grain and set the shape in dither. One edge can dissolve into the page, and the image can develop out of its dots. `renderGrainImage` exports a still.
+- Showcase, Files, and the image examples of the docs: every image is made this way.
+- Materials: an image made from a photo is the fourth material. It stays in image frames, the one place where dither is a texture.
+- Photo credits on `/license`. The photos are not in the registry.
+
 ## 0.4.1 · 2026-12-22
 
 - The accent (`brand`) goes from indigo to violet: `#7c3aed` in light mode, `#a78bfa` in dark mode. Checked Checkbox, Radio Group and Switch, the brand Badge and Alert, the drop zone and the AI glow follow. Chart colours don't change.

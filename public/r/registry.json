@@ -102,6 +102,34 @@
       ]
     },
     {
+      "name": "grain-image",
+      "type": "registry:lib",
+      "title": "Grain image",
+      "description": "An abstract image made from a photo: melted shapes, token colours, a light grain, and a shape set in dither.",
+      "registryDependencies": [
+        "utils",
+        "@dither/dither"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/lib/grain-image.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-gl.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-stats.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-palettes.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "voice-glow",
       "type": "registry:lib",
       "title": "Voice glow",
