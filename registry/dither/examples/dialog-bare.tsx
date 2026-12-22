@@ -2,7 +2,7 @@
 
 import { ArrowUpRight01Icon, Bookmark02Icon, Link04Icon } from "@hugeicons/core-free-icons";
 
-import { DitherImage } from "@/registry/dither/lib/dither-image";
+import { GrainImage } from "@/registry/dither/lib/grain-image";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Button } from "@/registry/dither/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/registry/dither/ui/dialog";
@@ -15,7 +15,7 @@ export default function DialogBare() {
         <Button variant="outline">Open image</Button>
       </DialogTrigger>
       <DialogContent variant="bare" className="sm:flex-row sm:items-center sm:gap-10">
-        <DitherImage preset="ember" className="aspect-[3/4] max-h-[80dvh] w-full rounded-surface sm:w-1/2" />
+        <GrainImage src="/nature/lilies.webp" alt="Launch poster, first draft" palette="dawn" zoom={2.2} focus={[0.25, 0.5]} className="aspect-[3/4] max-h-[80dvh] w-full rounded-surface sm:w-1/2" />
         <div className="flex flex-col gap-5 sm:w-1/2">
           <div className="flex flex-col gap-2">
             <DialogTitle>Launch poster, first draft</DialogTitle>
