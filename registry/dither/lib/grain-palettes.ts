@@ -9,7 +9,8 @@ export type GrainPalette = {
   inks: readonly [Ink, Ink, Ink, Ink, Ink];
 };
 
-const c1 = "--chart-1", c2 = "--chart-2", c3 = "--chart-3", c4 = "--chart-4", c5 = "--chart-5", green = "--positive", violet = "--accent";
+/* The images have their own inks (`--image-*`): the accent and the chart colours are drawn from the images, not the other way round. */
+const c1 = "--image-sky", c2 = "--image-indigo", c3 = "--image-orchid", c4 = "--image-ember", c5 = "--image-teal", green = "--positive", violet = "--image-violet";
 
 /** Colours that replace those of the photo. Only token colours, mixed: light and dark follow. */
 export const grainPalettes = {
