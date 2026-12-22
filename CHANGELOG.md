@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 · 2026-12-22
+
+- The accent (`brand`) goes from indigo to violet: `#7c3aed` in light mode, `#a78bfa` in dark mode. Checked Checkbox, Radio Group and Switch, the brand Badge and Alert, the drop zone and the AI glow follow. Chart colours don't change.
+- **Update the theme** (`npx shadcn add @dither/theme`): components need no change.
+
 ## 0.4.0 · 2026-12-22
 
 Frost, and the rules of materials put back in order: solid rests, frost floats, dither tells a state (docs: foundations/materials).

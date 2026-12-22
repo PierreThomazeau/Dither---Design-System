@@ -5,7 +5,7 @@ import { cn } from "@/registry/dither/lib/utils";
 
 /**
  * Copilot / AI surface header (grammar 8): the colour lives only in the dither. An organic
- * cloud tinted indigo → pink, fading out softly towards the start: no wash, no blurred blobs,
+ * cloud tinted violet → pink, fading out softly towards the start: no wash, no blurred blobs,
  * never a flat purple block.
  * Put it as the first child of a `relative isolate overflow-hidden` element.
  *
@@ -16,7 +16,7 @@ function AiGlow({
   direction = "to-r",
 }: {
   className?: string;
-  /** Tint direction: indigo at the start, pink at the end; the texture fades out towards the start. */
+  /** Tint direction: violet at the start, pink at the end; the texture fades out towards the start. */
   direction?: "to-r" | "to-l" | "to-b";
 }) {
   const mask = ditherFadeMask[direction === "to-b" ? "bottom" : direction === "to-l" ? "right" : "left"];
