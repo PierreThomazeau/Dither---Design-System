@@ -27,6 +27,7 @@ export const screens: { slug: string; title: string; description: string; worksp
   { slug: "connections", title: "Connections", description: "What an agent reads and writes, as links whose density is their traffic.", workspace: "Atlas Copilot", category: "ai", moments: true },
   { slug: "command-palette", title: "Command palette", description: "The ⌘K palette open over the dashboard.", workspace: "Northwind Studio", category: "ai" },
   { slug: "sign-in", title: "Sign in", description: "Email, one-time code, then the welcome develops in the signature.", workspace: "Northwind Studio", category: "account", moments: true },
+  { slug: "lens-sign-in", title: "Lens sign in", description: "Pull the lens up from the horizon: it becomes the sign-in card.", workspace: "Northwind Studio", category: "account" },
   { slug: "upgrade", title: "Upgrade", description: "Plan, seats and payment; paying sweeps the button, the receipt develops.", workspace: "Northwind Studio", category: "account", moments: true },
   { slug: "settings", title: "Settings", description: "Brand files, revocable API keys, workspace form and save moment.", workspace: "Northwind Studio", category: "account", moments: true },
   { slug: "onboarding", title: "Onboarding", description: "Setup wizard with box choices and a checklist.", workspace: "Northwind Studio", category: "account" },

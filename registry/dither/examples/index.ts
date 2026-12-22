@@ -43,6 +43,7 @@ import ChartWaterfall from "./chart-waterfall";
 import ToastDemo from "./toast-demo";
 import ProgressDemo from "./progress-demo";
 import FileDropDemo from "./file-drop-demo";
+import LensGateDemo from "./lens-gate-demo";
 import FlowMapDemo from "./flow-map-demo";
 import MomentsDemo from "./moments-demo";
 import DevelopDemo from "./develop-demo";
@@ -172,6 +173,7 @@ export const examples: Record<string, ComponentType> = {
   "toast-demo": ToastDemo,
   "progress-demo": ProgressDemo,
   "file-drop-demo": FileDropDemo,
+  "lens-gate-demo": LensGateDemo,
   "flow-map-demo": FlowMapDemo,
   "moments-demo": MomentsDemo,
   "develop-demo": DevelopDemo,

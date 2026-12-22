@@ -1380,6 +1380,24 @@
       ]
     },
     {
+      "name": "lens-gate",
+      "type": "registry:block",
+      "title": "Lens Gate",
+      "description": "Sign-in opening: pull a glass lens up from a dither horizon, it becomes the card.",
+      "registryDependencies": [
+        "utils",
+        "@dither/moments",
+        "@dither/pixel-burst"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/blocks/lens-gate.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/lens-gate.tsx"
+        }
+      ]
+    },
+    {
       "name": "flow-map",
       "type": "registry:block",
       "title": "Flow Map",

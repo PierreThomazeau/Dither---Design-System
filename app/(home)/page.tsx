@@ -137,7 +137,7 @@ export default function HomePage() {
           [String(counts.primitives), "UI primitives"],
           [String(counts.blocks), "Product & AI blocks"],
           [String(counts.charts), "Signature charts"],
-          ["20", "Showcase screens"],
+          ["21", "Showcase screens"],
         ].map(([n, label]) => (
           <div key={label} className="flex flex-col gap-1 bg-surface p-6">
             <span className="font-heading text-4xl font-semibold tracking-tight tabular">{n}</span>
