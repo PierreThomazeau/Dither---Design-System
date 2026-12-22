@@ -1,8 +1,8 @@
 ---
 title: Photos
-description: "Nature, printed in dots. A real photo with a light dither grain, an edge that dissolves into the page, and a photo that develops out of its dots."
+description: "Nature, made abstract. A photo gives the shapes, a palette gives the colours, the dither gives the grain."
 status: beta
-props: 10
+props: 14
 registry: grain-image
 ---
 
@@ -17,43 +17,48 @@ registry: grain-image
 ```tsx
 import { GrainImage } from "@/lib/grain-image";
 
-<GrainImage src="/meadow.webp" alt="A meadow in the wind" className="aspect-[4/5]" />
-<GrainImage src="/meadow.webp" alt="A meadow in the wind" dissolve="bottom" develop className="aspect-[4/3] rounded-field" />
+<GrainImage src="/meadow.webp" alt="Flowers, abstract" palette="petal" zoom={3} focus={[0.55, 0.4]} className="aspect-[4/5]" />
+<GrainImage src="/meadow.webp" alt="Flowers, abstract" palette="night" weave={[0.1, 0.5]} develop className="aspect-[4/3] rounded-field" />
 ```
 
 It fills its box: give it a size or an aspect ratio. The image must be on the same origin, or served with CORS.
 
-## How it is printed
+## How it is made
 
-- **Same dot as everywhere.** 1px dots on a 2px grid. Only the dot prints the photo, in five tones per channel; the pixels between the dots stay the photo itself. That is what keeps the grain light.
-- **One grade.** Every photo gets the same treatment first: a little more contrast and colour, and shadows pulled to the same very deep green (`chart-5`). Photos from different hands read as one series.
-- **One density scale**, from 0 to 2. From 0 to 1, more and more dots appear. From 1 to 2, the gaps between them fill, until the photo is whole.
+1. **Zoom.** The frame goes close to one shape: a flower, a leaf, a gust.
+2. **Melt.** The details go, the outline moves a little. You should feel the plant, not read the photo.
+3. **Palette.** Every colour of the photo is replaced by five inks: two for the ground, three for the shape. They are mixed from the tokens only, so they follow the theme.
+4. **Grain.** The system dot, 1px on a 2px grid, light, over the whole image.
+5. **Weave.** On part of the shape, light pixel glyphs (dot, plus, ring, cross) follow its brightness.
+
+`density` goes from 0 to 2. From 0 to 1, more and more dots appear. From 1 to 2, the gaps between them fill, until the image is whole.
 
 ## Rules
 
-1. **The grain is the print, the density is the message.** The grain is light and the same on every photo. What tells something is the density: a photo that arrives, or an edge where it ends.
-2. **Nature, in movement.** Plants, sky, water, light, blurred by wind or by the camera. No people, no offices, no logo, no stock scene.
-3. **A photo stays in an image frame.** A thumbnail, a cover in a card, a preview, a viewer. Never the background of a page, a hero or a footer, nor behind a table, a form or a chart.
-4. **No text on the photo.** The caption sits under the frame. A button on a photo is `variant="frost"`.
-5. **At most one edge dissolves**, inside the frame. Usually none.
-6. **Name the photographer**, on the page or on a credits page.
+1. **Abstract, never literal.** If the photo is recognisable at first sight, zoom in or melt more.
+2. **Nature, in movement.** Plants, sky, water, light. No people, no offices, no logo, no stock scene.
+3. **An image stays in an image frame.** A thumbnail, a cover in a card, a preview, a viewer. Never the background of a page, a hero or a footer, nor behind a table, a form or a chart.
+4. **One palette per image**, and different palettes side by side.
+5. **The weave covers half of the image at most**, never all of it.
+6. **No text on the image.** The caption sits under the frame. A button on it is `variant="frost"`.
+7. **Name the photographer**, on the page or on a credits page.
 
 ## Choose a photo
 
-It works when the shapes are large, the colours are few and strong, and there is one calm area for the edge that dissolves. Photos full of small sharp details fight with the grain. A 1400px wide WebP is enough.
+One large shape that stands out from its ground is best. Fine foliage turns into spots: zoom in on it. The original colours do not matter. A 1400px wide WebP is enough.
 
 ## Without WebGL2
 
-The plain photo shows, with a soft edge instead of the dots. Under reduced motion, nothing drifts and the photo is there at once.
+The photo shows blurred, in its own colours. Under reduced motion, nothing drifts and the image is there at once.
 
 ## Export
 
 `renderGrainImage(element, src, width, height, options)` returns a canvas with a still. It needs WebGL2.
 
 ```tsx
-const canvas = await renderGrainImage(document.body, "/meadow.webp", 1600, 2000, { grain: 0.5, dissolve: "bottom" });
+const canvas = await renderGrainImage(document.body, "/meadow.webp", 1600, 2000, { palette: "petal", zoom: 3 });
 ```
 
 ## Props
 
-<TypeTable type={{"src": {"type": "string"}, "alt": {"type": "string", "description": "Empty for a decorative photo."}, "grain": {"type": "number", "default": "0.5", "description": "Strength of the grain, 0 to 1."}, "density": {"type": "number", "default": "2", "description": "How much of the photo has arrived, 0 to 2."}, "dissolve": {"type": "\"none\" | \"top\" | \"right\" | \"bottom\" | \"left\"", "default": "\"none\"", "description": "The edge that dissolves into the page."}, "reach": {"type": "number", "default": "0.5", "description": "Share of the box that edge takes."}, "focus": {"type": "[x, y]", "default": "[0.5, 0.5]", "description": "Point kept in view when the photo is cropped, 0 to 1."}, "develop": {"type": "boolean", "default": "false", "description": "Develops out of its dots the first time it is seen (900ms)."}, "animated": {"type": "boolean", "default": "true", "description": "The dissolving edge drifts slowly."}, "priority": {"type": "boolean", "default": "false", "description": "Load at once, for a frame that shows without scrolling."}}} />
+<TypeTable type={{"src": {"type": "string"}, "alt": {"type": "string", "description": "Empty for a decorative image."}, "palette": {"type": "\"petal\" | \"dawn\" | \"moss\" | \"reef\" | \"night\" | \"mist\"", "default": "\"petal\"", "description": "The colours that replace those of the photo."}, "zoom": {"type": "number", "default": "1", "description": "1 covers the box, 2 shows half of that, around the focus."}, "melt": {"type": "number", "default": "0.3", "description": "How far the photo is melted into soft shapes, 0 to 1."}, "weave": {"type": "[from, to] | null", "default": "null", "description": "Part of the width where the shape is woven in glyphs, 0 to 1."}, "grain": {"type": "number", "default": "0.5", "description": "Strength of the grain, 0 to 1."}, "density": {"type": "number", "default": "2", "description": "How much of the image has arrived, 0 to 2."}, "dissolve": {"type": "\"none\" | \"top\" | \"right\" | \"bottom\" | \"left\"", "default": "\"none\"", "description": "The edge that dissolves into the page."}, "reach": {"type": "number", "default": "0.5", "description": "Share of the box that edge takes."}, "focus": {"type": "[x, y]", "default": "[0.5, 0.5]", "description": "Point kept in view when the photo is cropped, 0 to 1."}, "develop": {"type": "boolean", "default": "false", "description": "Develops out of its dots the first time it is seen (900ms)."}, "animated": {"type": "boolean", "default": "true", "description": "The dissolving edge drifts slowly."}, "priority": {"type": "boolean", "default": "false", "description": "Load at once, for a frame that shows without scrolling."}}} />

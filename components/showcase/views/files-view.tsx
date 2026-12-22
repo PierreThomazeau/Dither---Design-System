@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Bookmark02Icon, Delete02Icon, File02Icon, Link04Icon, MaximizeScreenIcon } from "@hugeicons/core-free-icons";
 
-import { photoSrc, type PhotoName } from "@/components/site/photos";
+import { photoLook, photoSrc, type PhotoName } from "@/components/site/photos";
 import { FileDrop } from "@/registry/dither/blocks/file-drop";
 import { Disintegrate } from "@/registry/dither/lib/disintegrate";
 import { DitherImage, type AbstractPresetName } from "@/registry/dither/lib/dither-image";
@@ -17,7 +17,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/registry/dither/ui/toggle-group"
 type F = { id: string; name: string; meta: string; kind: "image" | "doc"; preset?: AbstractPresetName; photo?: PhotoName; gone?: boolean; back?: boolean };
 
 const FILES: F[] = [
-  { id: "f1", name: "Hero — Q4 launch.png", meta: "2.4 MB · Léa", kind: "image", photo: "lilies" },
+  { id: "f1", name: "Hero — Q4 launch.png", meta: "2.4 MB · Léa", kind: "image", photo: "anemones-meadow" },
   { id: "f2", name: "Checkout flows.png", meta: "1.1 MB · Marc", kind: "image", preset: "lagoon" },
   { id: "f3", name: "Brand palette.png", meta: "640 KB · Léa", kind: "image", preset: "prism" },
   { id: "f4", name: "Sprint 24 retro.pdf", meta: "380 KB · Inès", kind: "doc" },
@@ -25,9 +25,9 @@ const FILES: F[] = [
   { id: "f6", name: "Pricing research.pdf", meta: "1.8 MB · Marc", kind: "doc" },
 ];
 
-/** The picture of a file: a photo with its grain, or an abstract image. */
+/** The picture of a file: an abstract image, from a photo or from the tokens alone. */
 function FileImage({ file, animated = false, className }: { file: F; animated?: boolean; className?: string }) {
-  if (file.photo) return <GrainImage src={photoSrc(file.photo)} alt={file.name} className={className} />;
+  if (file.photo) return <GrainImage src={photoSrc(file.photo)} alt={file.name} {...photoLook(file.photo)} className={className} />;
   return <DitherImage preset={file.preset} animated={animated} className={className} />;
 }
 

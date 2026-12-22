@@ -3,24 +3,33 @@
 import * as React from "react";
 
 import { DITHER_CELL, DITHER_DOT } from "@/registry/dither/lib/dither-tile";
-import { releaseGrain, renderGrain, type GrainEdge, type GrainFrame } from "@/registry/dither/lib/grain-gl";
+import { releaseGrain, renderGrain, type GrainEdge, type RGB } from "@/registry/dither/lib/grain-gl";
+import { readInks, type GrainPaletteName } from "@/registry/dither/lib/grain-palettes";
 import { runDitherStep, stopDitherStep } from "@/registry/dither/lib/organic-dither";
 import { cn } from "@/registry/dither/lib/utils";
 
 /* ------------------------------------------------------------------ *
- * A photo with a light dither grain. The photo stays a photo: dots of
- * the system grid print it in a few tones, the pixels between them are
- * left alone. One edge can dissolve into the page, and the photo can
- * develop out of its dots the first time it is seen.
+ * An abstract image made from a photo. The photo gives the shapes, a
+ * palette gives the colours, the system dots give the grain, and part of
+ * the shape can be woven in pixel glyphs. One edge can dissolve into the
+ * page, and the image can develop out of its dots when first seen.
  *
- * The <img> is always there (alt text, lazy loading, no WebGL2: it is
- * what shows, with a soft edge instead of the dots).
+ * The <img> stays in the page for its alt text and lazy loading. It only
+ * shows without WebGL2, blurred.
  * ------------------------------------------------------------------ */
 
 export interface GrainOptions {
-  /** Strength of the grain, 0 (the photo alone) to 1. */
+  /** The colours that replace those of the photo. */
+  palette?: GrainPaletteName;
+  /** Closer to the focus: 1 covers the box, 2 shows half of that. One large shape reads best. */
+  zoom?: number;
+  /** How far the photo is melted into soft shapes, 0 to 1. */
+  melt?: number;
+  /** Part of the width where the shape is woven in glyphs, 0–1. `null` for none. */
+  weave?: [number, number] | null;
+  /** Strength of the grain, 0 to 1. */
   grain?: number;
-  /** How much of the photo has arrived: 0 nothing, 1 every dot, 2 the whole photo. */
+  /** How much of the image has arrived: 0 nothing, 1 every dot, 2 the whole image. */
   density?: number;
   /** The edge that dissolves into the page. */
   dissolve?: GrainEdge;
@@ -33,13 +42,13 @@ export interface GrainOptions {
 export interface GrainImageProps extends GrainOptions, Omit<React.ComponentProps<"div">, "children"> {
   /** Same origin, or CORS-enabled. */
   src: string;
-  /** Leave empty for a decorative photo. */
+  /** Leave empty for a decorative image. */
   alt: string;
   /** Develops out of its dots the first time it comes into view. */
   develop?: boolean;
   /** The dissolving edge drifts slowly. Still under reduced motion. */
   animated?: boolean;
-  /** Load now instead of when the photo gets close (above the fold). */
+  /** Load now instead of when the image gets close (above the fold). */
   priority?: boolean;
 }
 
@@ -58,20 +67,25 @@ function rgb(color: string): [number, number, number] {
   return [d[0] / 255, d[1] / 255, d[2] / 255];
 }
 
-/** The shadows' tone (chart-5, very deep) and the lightness of the page, from the tokens. */
-function readTheme(el: Element): Pick<GrainFrame, "shade" | "ground"> {
+/** The inks and the lightness of the page, from the tokens. */
+function readTheme(el: Element, palette: GrainPaletteName) {
   const cs = getComputedStyle(el);
-  const [r, g, b] = rgb(cs.getPropertyValue("--chart-5").trim());
-  const bg = rgb(cs.getPropertyValue("--background").trim());
-  const k = 0.1 / Math.max(0.1, r, g, b);
-  return { shade: [r * k, g * k, b * k], ground: bg[0] * 0.3 + bg[1] * 0.59 + bg[2] * 0.11 };
+  const token = (name: string): RGB => rgb(cs.getPropertyValue(name).trim());
+  const bg = token("--background");
+  return { inks: readInks(palette, token), ground: bg[0] * 0.3 + bg[1] * 0.59 + bg[2] * 0.11 };
 }
 
-const defaults = { grain: 0.5, density: 2, dissolve: "none", reach: 0.5, focus: [0.5, 0.5] } satisfies Required<GrainOptions>;
+const defaults = {
+  palette: "petal", zoom: 1, melt: 0.3, weave: null, grain: 0.5, density: 2, dissolve: "none", reach: 0.5, focus: [0.5, 0.5],
+} satisfies Required<GrainOptions>;
 
 function GrainImage({
   src,
   alt,
+  palette = defaults.palette,
+  zoom = defaults.zoom,
+  melt = defaults.melt,
+  weave = defaults.weave,
   grain = defaults.grain,
   density = defaults.density,
   dissolve = defaults.dissolve,
@@ -89,23 +103,25 @@ function GrainImage({
   // "wait": nothing drawn yet · "canvas": the canvas shows · "plain": no WebGL2, the <img> shows.
   const [shown, setShown] = React.useState<"wait" | "canvas" | "plain">("wait");
   const [fx, fy] = focus;
-  const options = React.useRef({ grain, density, dissolve, reach, focus, animated, develop });
+  const [from, to] = weave ?? [0, 0];
+  const options = React.useRef({ palette, zoom, melt, weave, grain, density, dissolve, reach, focus, animated, develop });
   const redraw = React.useRef<() => void>(() => {});
 
   React.useEffect(() => {
-    options.current = { grain, density, dissolve, reach, focus: [fx, fy], animated, develop };
+    options.current = { palette, zoom, melt, weave: [from, to], grain, density, dissolve, reach, focus: [fx, fy], animated, develop };
     redraw.current();
-  }, [grain, density, dissolve, reach, fx, fy, animated, develop]);
+  }, [palette, zoom, melt, from, to, grain, density, dissolve, reach, fx, fy, animated, develop]);
 
   React.useEffect(() => {
     const img = imgRef.current, canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!img || !canvas || !ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let theme = readTheme(canvas);
+    let theme: ReturnType<typeof readTheme> | null = null;
+    let themed: GrainPaletteName | null = null;
     let w = 0, h = 0, dpr = 1;
     let visible = false, ready = false, running = false;
-    let last = 0, developed = 0; // developed: when the photo started to develop, 0 = not yet
+    let last = 0, developed = 0; // developed: when the image started to develop, 0 = not yet
 
     const draw = (now: number) => {
       if (!ready || !w || !h) return;
@@ -115,9 +131,13 @@ function GrainImage({
         const p = developed ? Math.min(1, (now - developed) / DEVELOP_MS) : 0;
         arrived *= 1 - (1 - p) * (1 - p); // ease-out
       }
+      if (!theme || themed !== o.palette) {
+        theme = readTheme(canvas, o.palette);
+        themed = o.palette;
+      }
       const ok = renderGrain(ctx, {
         img, w, h, dpr, cell: DITHER_CELL, dot: DITHER_DOT,
-        grain: o.grain, density: arrived, dissolve: o.dissolve, reach: o.reach, focus: o.focus,
+        zoom: o.zoom, melt: o.melt, weave: o.weave, grain: o.grain, density: arrived, dissolve: o.dissolve, reach: o.reach, focus: o.focus,
         ...theme, t: o.animated && !reduced ? now / 1000 : 0,
       });
       setShown(ok ? "canvas" : "plain");
@@ -167,7 +187,7 @@ function GrainImage({
     });
     io.observe(canvas);
     const mo = new MutationObserver(() => {
-      theme = readTheme(canvas);
+      theme = null;
       draw(performance.now());
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
@@ -201,7 +221,7 @@ function GrainImage({
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         className="absolute inset-0 size-full object-cover"
-        style={{ objectPosition: `${fx * 100}% ${fy * 100}%`, maskImage: mask, opacity: shown === "canvas" || (shown === "wait" && develop) ? 0 : 1 }}
+        style={{ objectPosition: `${fx * 100}% ${fy * 100}%`, maskImage: mask, filter: "blur(16px) saturate(1.4)", opacity: shown === "plain" ? 1 : 0 }}
       />
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 size-full" />
     </div>
@@ -214,12 +234,13 @@ async function renderGrainImage(el: Element, src: string, width: number, height:
   img.crossOrigin = "anonymous";
   img.src = src;
   await img.decode();
+  const { palette = defaults.palette } = options;
   const canvas = document.createElement("canvas");
   // Drawn at 2×, like a Retina screen.
   canvas.width = width;
   canvas.height = height;
   const ok = renderGrain(canvas.getContext("2d")!, {
-    ...defaults, ...options, img, w: width / 2, h: height / 2, dpr: 2, cell: DITHER_CELL, dot: DITHER_DOT, ...readTheme(el), t: 0,
+    ...defaults, ...options, img, w: width / 2, h: height / 2, dpr: 2, cell: DITHER_CELL, dot: DITHER_DOT, ...readTheme(el, palette), t: 0,
   });
   releaseGrain(img);
   if (!ok) throw new Error("WebGL2 is not available");

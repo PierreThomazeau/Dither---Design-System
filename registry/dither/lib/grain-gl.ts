@@ -1,16 +1,25 @@
 /* ------------------------------------------------------------------ *
- * GPU renderer for photos with a dither grain (GrainImage).
+ * GPU renderer that turns a photo into an abstract image (GrainImage).
  *
- * One hidden WebGL2 canvas for the whole page: each photo renders its
+ * One hidden WebGL2 canvas for the whole page: each image renders its
  * frame there at device pixels, then copies it to its own 2D canvas.
  *
- * Everything sits on the system grid (1px dots on a 2px grid, Bayer 8×8):
- *  - grain: the dot of each cell prints the photo in a few tones, the
- *    pixels between the dots stay the photo itself. Light by design.
- *  - density, 0 to 2: from 0 to 1 more and more dots appear, from 1 to 2
- *    the gaps between them fill until the photo is whole. An edge that
- *    dissolves and a photo that develops both move along that scale.
+ *  1. The photo is melted: a wide blur and a slow warp leave the shapes.
+ *  2. Its colours are replaced. The photo only says "ground" or "shape":
+ *     its main colour axis (see grain-stats.ts) becomes one value, read
+ *     through the five inks of a palette.
+ *  3. The grain sits on the system grid (1px dots on a 2px grid, Bayer
+ *     8×8): dots read a little further or shorter in the palette, so the
+ *     colours meet in dots.
+ *  4. The weave: part of the shape is set in small pixel glyphs, on an
+ *     8px grid, heavier where the shape is stronger.
+ *
+ * Density, 0 to 2: from 0 to 1 more and more dots appear, from 1 to 2
+ * the gaps between them fill until the image is whole. An edge that
+ * dissolves and an image that develops both move along that scale.
  * ------------------------------------------------------------------ */
+
+import { readStats } from "@/registry/dither/lib/grain-stats";
 
 const VERT = `#version 300 es
 in vec2 p;
@@ -33,14 +42,24 @@ uniform float uGrain;
 uniform float uDensity;
 uniform vec2 uDir;     // towards the edge that dissolves, 0 = none
 uniform float uReach;
-uniform vec3 uShade;
 uniform float uGround;
+uniform float uMelt;   // blur radius, css px
+uniform float uWarp;   // css px
+uniform vec3 uMean;    // the photo's average colour
+uniform vec3 uAxis;    // its main colour axis, from the ground to the shapes
+uniform vec3 uAxis2;
+uniform vec3 uRange;   // where the axis starts, crosses into the shape, ends
+uniform float uSpread;
+uniform vec3 uInks[5]; // ground, second ground, edge, core, light
+uniform vec2 uWeave;   // from, to: share of the width
 uniform float uT;
 out vec4 outColor;
 
 const int B4[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 const int Q[4] = int[4](0, 2, 3, 1);
-const float TONES = 4.0;
+const float WEAVE = 8.0;
+// Pixel glyphs, 5×5, from light to heavy: dot, plus, ring, cross with an open centre, block.
+const int GLYPHS[5] = int[5](4096, 145536, 469440, 4353156, 33408895);
 
 float bayer8(ivec2 c) {
   int x = c.x & 7, y = c.y & 7;
@@ -61,12 +80,37 @@ float fbm(vec2 v) { return (vnoise(v) * 4.0 + vnoise(v * 2.03 + 7.0) * 2.0 + vno
 float luma(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
 
 vec2 cover(vec2 px) { return uFocus * (1.0 - uCover) + (px / uSize) * uCover; }
-/* One grade for every photo: more contrast, richer colour, shadows pulled to the same deep tone. */
-vec3 grade(vec3 c) {
-  c = mix(c, c * c * (3.0 - 2.0 * c), 0.45);
-  float l = luma(c);
-  c = clamp(mix(vec3(l), c, 1.14), 0.0, 1.0);
-  return mix(c, max(c, uShade), 0.7 * (1.0 - smoothstep(0.0, 0.3, l)));
+
+/* The photo, melted: only large soft shapes are left. */
+vec3 melt(vec2 px) {
+  vec2 q = px / max(uSize.x, uSize.y) * 3.2;
+  px += (vec2(fbm(q + 3.0 + uT * 0.02), fbm(q + 41.0 - uT * 0.02)) - 0.5) * 2.0 * uWarp;
+  vec3 sum = vec3(0.0);
+  float total = 0.0;
+  for (int i = 0; i < 28; i++) {
+    float k = (float(i) + 0.5) / 28.0;
+    float a = float(i) * 2.399963;
+    float w = exp(-2.2 * k);
+    sum += w * textureLod(uPhoto, cover(px + sqrt(k) * uMelt * vec2(cos(a), sin(a))), uLod + log2(max(1.0, uMelt * 0.22))).rgb;
+    total += w;
+  }
+  return sum / total;
+}
+/* x: 0 = ground, 1 = heart of the shape. y: second colour of the ground. */
+vec2 read(vec2 px) {
+  vec3 c = melt(px) - uMean;
+  float a = dot(c, uAxis);
+  float x = a < uRange.y ? 0.42 * (a - uRange.x) / (uRange.y - uRange.x) : 0.42 + 0.58 * (a - uRange.y) / (uRange.z - uRange.y);
+  float y = 0.5 + dot(c, uAxis2) / uSpread * 0.35 + (fbm(px / max(uSize.x, uSize.y) * 1.7 + 11.0) - 0.5) * 1.1;
+  return vec2(x, y);
+}
+/* Mixed in linear light, so two inks never meet in grey. */
+vec3 blend(vec3 a, vec3 b, float t) { return sqrt(mix(a * a, b * b, clamp(t, 0.0, 1.0))); }
+vec3 ink(vec2 f) {
+  vec3 c = blend(uInks[0], uInks[1], smoothstep(0.25, 0.95, f.y));
+  c = blend(c, uInks[2], smoothstep(0.24, 0.56, f.x));
+  c = blend(c, uInks[3], smoothstep(0.5, 0.86, f.x));
+  return blend(c, uInks[4], smoothstep(0.8, 1.12, f.x) * 0.85);
 }
 
 void main() {
@@ -88,7 +132,7 @@ void main() {
     float along = uDir.x != 0.0 ? (uDir.x > 0.0 ? 1.0 - s.x : s.x) : (uDir.y > 0.0 ? 1.0 - s.y : s.y);
     float e = clamp(along / uReach, 0.0, 1.0);
     // Shapes that stand out from the page hold on longer than the rest.
-    float hold = abs(luma(textureLod(uPhoto, cover(mid), uLod + 3.5).rgb) - uGround);
+    float hold = abs(luma(ink(read(mid))) - uGround);
     float n = fbm(mid * 0.011 + vec2(uT * 0.03, -uT * 0.02));
     float ragged = (n - 0.5) * 1.5 + (hold - 0.5) * 0.9;
     density = min(density, e * 2.7 - 0.35 + ragged * (1.0 - smoothstep(0.75, 1.0, e)) * smoothstep(0.0, 0.2, e));
@@ -96,10 +140,27 @@ void main() {
     pull = -uDir * (1.0 - smoothstep(0.2, 1.4, density)) * uReach * uSize * 0.22;
   }
 
-  vec3 photo = grade(textureLod(uPhoto, cover(px + pull), max(0.0, uLod - 1.0)).rgb);
-  vec3 tone = grade(textureLod(uPhoto, cover(mid + pull), uLod).rgb);
-  vec3 print = floor(tone * TONES + b) / TONES;
-  vec3 col = isDot ? mix(photo, print, uGrain) : photo;
+  vec2 f = read(mid + pull);
+  // Two grains: the dot of the grid, ordered, and a finer noise on every pixel.
+  float fine = hash(ivec2(floor(px)) + 911) - 0.5;
+  float shift = isDot ? (b - 0.5) * 0.3 : 0.0;
+  vec3 col = ink(f + vec2(shift + fine * 0.12, shift * 1.4 + fine * 0.3) * uGrain);
+  col *= 1.0 + (isDot ? (b - 0.5) * 0.16 : 0.0) * uGrain + fine * 0.14 * uGrain;
+
+  if (uWeave.y > uWeave.x) {
+    vec2 box = floor(px / WEAVE);
+    vec2 at = (box + 0.5) * WEAVE;
+    // Straight sides on the grid, a ragged top and bottom.
+    float across = at.x / uSize.x;
+    vec2 g = read(at);
+    float weight = (g.x - 0.44) * 2.3 + (hash(ivec2(box) + 77) - 0.5) * 0.5 + (fbm(box * 0.16) - 0.5) * 1.3;
+    if (across > uWeave.x && across < uWeave.y && g.x > 0.42 && weight > 0.0) {
+      ivec2 bit = ivec2(floor(px - box * WEAVE)) - 1;
+      int glyph = GLYPHS[clamp(int(weight * 5.0), 0, 4)];
+      if (all(greaterThanEqual(bit, ivec2(0))) && all(lessThan(bit, ivec2(5))) && ((glyph >> (bit.y * 5 + bit.x)) & 1) == 1)
+        col = blend(col, uInks[4], 0.9);
+    }
+  }
   // Dots on their own lose their colour: it is raised, and on a light page near-black ones take the hue they hide.
   float alone = 1.0 - smoothstep(0.6, 1.9, density);
   col = clamp(mix(vec3(luma(col)), col, 1.0 + alone * 0.6), 0.0, 1.0);
@@ -116,7 +177,8 @@ void main() {
 
 const UNIFORMS = [
   "uPhoto", "uSize", "uOrigin", "uH", "uDpr", "uCell", "uDot", "uCover", "uFocus", "uLod",
-  "uGrain", "uDensity", "uDir", "uReach", "uShade", "uGround", "uT",
+  "uGrain", "uDensity", "uDir", "uReach", "uGround", "uT",
+  "uMelt", "uWarp", "uMean", "uAxis", "uAxis2", "uRange", "uSpread", "uInks", "uWeave",
 ] as const;
 
 type Loc = Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
@@ -182,6 +244,7 @@ export function releaseGrain(img: HTMLImageElement) {
   state.textures.delete(img);
 }
 
+export type RGB = readonly [number, number, number];
 export type GrainEdge = "none" | "top" | "right" | "bottom" | "left";
 
 const DIRECTIONS: Record<GrainEdge, [number, number]> = { none: [0, 0], top: [0, -1], right: [1, 0], bottom: [0, 1], left: [-1, 0] };
@@ -194,17 +257,23 @@ export interface GrainFrame {
   dpr: number;
   cell: number;
   dot: number;
-  /** 0 = the photo alone, 1 = every dot fully printed. */
+  /** Strength of the grain, 0–1. */
   grain: number;
-  /** 0 = nothing, 1 = every dot, 2 = the whole photo. */
+  /** 0 = nothing, 1 = every dot, 2 = the whole image. */
   density: number;
   dissolve: GrainEdge;
   /** Share of the box the dissolving edge takes. */
   reach: number;
   /** Point of the photo kept in view when it is cropped, 0–1. */
   focus: [number, number];
-  /** Tone the shadows are pulled to, 0–1 RGB. */
-  shade: [number, number, number];
+  /** 1 = the photo just covers its box. */
+  zoom: number;
+  /** How far the photo is melted, 0–1. */
+  melt: number;
+  /** Ground, second ground, edge, core, light: 0–1 RGB. */
+  inks: readonly RGB[];
+  /** Part of the width where the shape is set in glyphs. */
+  weave: readonly [number, number] | null;
   /** Luminance of the page behind, 0–1. */
   ground: number;
   t: number;
@@ -224,7 +293,7 @@ export function renderGrain(ctx: CanvasRenderingContext2D, f: GrainFrame): boole
   gl.viewport(0, y0, W, H);
   texture(state, f.img);
   const iw = f.img.naturalWidth, ih = f.img.naturalHeight;
-  const scale = Math.max(f.w / iw, f.h / ih); // object-fit: cover
+  const scale = Math.max(f.w / iw, f.h / ih) * f.zoom; // object-fit: cover
   gl.uniform1i(loc.uPhoto, 0);
   gl.uniform2f(loc.uSize, f.w, f.h);
   gl.uniform2f(loc.uOrigin, 0, y0);
@@ -239,7 +308,17 @@ export function renderGrain(ctx: CanvasRenderingContext2D, f: GrainFrame): boole
   gl.uniform1f(loc.uDensity, f.density);
   gl.uniform2f(loc.uDir, ...DIRECTIONS[f.dissolve]);
   gl.uniform1f(loc.uReach, Math.max(0.01, f.reach));
-  gl.uniform3f(loc.uShade, ...f.shade);
+  const stats = readStats(f.img, f.focus, f.zoom);
+  const side = Math.min(f.w, f.h);
+  gl.uniform1f(loc.uMelt, 2 + f.melt * side * 0.09);
+  gl.uniform1f(loc.uWarp, f.melt * side * 0.07);
+  gl.uniform3f(loc.uMean, ...stats.mean);
+  gl.uniform3f(loc.uAxis, ...stats.axis);
+  gl.uniform3f(loc.uAxis2, ...stats.axis2);
+  gl.uniform3f(loc.uRange, ...stats.range);
+  gl.uniform1f(loc.uSpread, stats.spread);
+  gl.uniform3fv(loc.uInks, f.inks.flat());
+  gl.uniform2f(loc.uWeave, ...(f.weave ?? ([0, 0] as const)));
   gl.uniform1f(loc.uGround, f.ground);
   gl.uniform1f(loc.uT, f.t);
   gl.drawArrays(gl.TRIANGLES, 0, 3);

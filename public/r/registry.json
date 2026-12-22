@@ -105,7 +105,7 @@
       "name": "grain-image",
       "type": "registry:lib",
       "title": "Grain image",
-      "description": "A photo with a light dither grain: 1px dots print it, one edge dissolves into the page, and it can develop out of its dots.",
+      "description": "An abstract image made from a photo: melted shapes, token colours, a light dither grain, part of it woven in pixel glyphs.",
       "registryDependencies": [
         "utils",
         "@dither/dither"
@@ -117,6 +117,14 @@
         },
         {
           "path": "registry/dither/lib/grain-gl.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-stats.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-palettes.ts",
           "type": "registry:lib"
         }
       ]
