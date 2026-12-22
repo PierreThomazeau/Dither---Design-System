@@ -1300,7 +1300,7 @@
       "name": "ai-glow",
       "type": "registry:lib",
       "title": "AI glow",
-      "description": "Violet → pink dithered wash for AI surfaces.",
+      "description": "Periwinkle → lilac dithered wash for AI surfaces.",
       "registryDependencies": [
         "utils",
         "@dither/theme",

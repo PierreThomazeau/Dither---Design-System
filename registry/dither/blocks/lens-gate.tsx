@@ -62,16 +62,16 @@ float vnoise(vec2 p) {
 float skin(vec2 p) { return vnoise(p) * 0.65 + vnoise(p * 2.1 + 17.0) * 0.35; }
 
 vec3 ramp(float i) {
-  if (i < 1.0) return mix(uC2, vec3(0.0), 0.5);
-  if (i < 2.0) return uC2;
-  if (i < 3.0) return mix(uC2, uC3, 0.5);
+  if (i < 1.0) return uC1 * 0.3;
+  if (i < 2.0) return uC1 * 0.62;
+  if (i < 3.0) return mix(uC1, uC3, 0.2);
   if (i < 4.0) return uC3;
   return mix(uC3, vec3(1.0), 0.6);
 }
-// Cold on the left, warm on the right, violet between; dithered, never blended.
+// chart-2 on the left, chart-4 on the right, chart-3 between; dithered, never blended.
 vec3 edgeColor(float x, float th) {
   float k = clamp(x, 0.0, 1.0) * 2.0;
-  return k + th < 1.0 ? uC1 : (k + th < 2.0 ? uC3 : uC4);
+  return k + th < 1.0 ? uC2 : (k + th < 2.0 ? uC3 : uC4);
 }
 
 // What is on the page at \`s\`. \`cell\` / \`isDot\` belong to the screen, so magnified content keeps the system dot.
@@ -619,7 +619,7 @@ function LensGate({
         )}
       >
         {/* The horizon is dark here (checked on its pixels); the soft shade is a margin. */}
-        <span className="inline-block bg-radial from-black/40 to-transparent to-70% px-10 py-3">{armed ? releaseHint : hint}</span>
+        <span className="inline-block bg-radial from-black/60 to-transparent to-70% px-10 py-3">{armed ? releaseHint : hint}</span>
       </span>
       <div
         ref={cardRef}
