@@ -214,9 +214,9 @@ const MATERIALS: Record<CompanionMaterial, MaterialSpec> = {
 
 const COLORS: { id: CompanionColor; label: string }[] = [
   { id: "neutral", label: "Neutral" },
-  { id: "chart-1", label: "Sky" },
-  { id: "chart-2", label: "Indigo" },
-  { id: "chart-3", label: "Violet" },
+  { id: "chart-1", label: "Periwinkle" },
+  { id: "chart-2", label: "Mint" },
+  { id: "chart-3", label: "Lilac" },
   { id: "chart-4", label: "Orange" },
   { id: "chart-5", label: "Teal" },
 ];
