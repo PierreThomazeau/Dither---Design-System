@@ -13,8 +13,8 @@
   --primary: #131313;
   --primary-strong: #0b0b0b;
   --primary-foreground: #fafafa;
-  --accent: #4f46e5;
-  --accent-foreground: #eef2ff;
+  --accent: #7c3aed;
+  --accent-foreground: #f5f3ff;
   --destructive: #dc2626;
   --destructive-foreground: #fef2f2;
   --positive: #15803d;
@@ -44,7 +44,7 @@
   --secondary: var(--background-muted);
   --secondary-foreground: var(--foreground);
   --input: var(--border);
-  --brand: var(--accent);               /* Pierre's accent (indigo) */
+  --brand: var(--accent);               /* Pierre's accent (violet) */
   --brand-foreground: var(--accent-foreground);
   --hover: var(--background-muted);     /* what shadcn calls "accent" (hover bg) */
 
@@ -141,7 +141,7 @@
   --primary: #f5f5f5;
   --primary-strong: #e6e6e6;
   --primary-foreground: #0b0b0b;
-  --accent: #818cf8;
+  --accent: #a78bfa;
   --accent-foreground: #0b0b0b;
   --destructive: #ef4444;
   --destructive-foreground: #0b0b0b;
