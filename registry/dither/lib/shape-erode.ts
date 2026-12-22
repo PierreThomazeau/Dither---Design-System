@@ -5,6 +5,7 @@ import {
   bayer4,
   clamp,
   easeInOut,
+  easeInOutInverse,
   hash,
   isPainted,
   reducedMotion,
@@ -24,6 +25,8 @@ import {
  * stays net. A few stray cells leave from the real edge, in the
  * element's own colours. "in" plays it backwards. At the end the mask
  * is removed: net, no residue. Honours slow motion ×4.
+ * One erosion per element: a new one takes over from the running one
+ * where it stands (a panel reopened while it closes grows back).
  * ------------------------------------------------------------------ */
 
 let lastPointer: { x: number; y: number; t: number } | null = null;
@@ -55,6 +58,13 @@ export interface ErodeOptions {
   onProgress?: (t: number) => void;
 }
 
+function clearMask(el: HTMLElement) {
+  for (const p of ["mask-image", "mask-size", "mask-repeat"]) {
+    el.style.removeProperty(p);
+    el.style.removeProperty(`-webkit-${p}`);
+  }
+}
+
 type Stray = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string };
 
 function palette(el: Element): string[] {
@@ -70,16 +80,37 @@ function palette(el: Element): string[] {
   });
 }
 
+/** The erosion running on an element: how far it is (0 = whole, 1 = gone) and how to stop it. */
+const running = new WeakMap<HTMLElement, { gone: () => number; stop: () => void }>();
+
+/** Is an erosion running on this element right now? */
+export const isEroding = (el: HTMLElement) => running.has(el);
+
 export function erodeElement(el: HTMLElement, o: ErodeOptions): Promise<void> {
   if (typeof document === "undefined") return Promise.resolve();
   const shapeEl = o.shape ?? (el.firstElementChild && getComputedStyle(el).backgroundColor === "rgba(0, 0, 0, 0)" ? el.firstElementChild : el);
   const box = el.getBoundingClientRect();
-  if (!box.width || !box.height) return Promise.resolve();
+  // Take over from the erosion in progress, if any: start from where it stands.
+  const previous = running.get(el);
+  const from = previous ? previous.gone() : o.mode === "out" ? 0 : 1;
+  previous?.stop();
+  if (!box.width || !box.height) {
+    // Nothing to play: never leave a mask behind.
+    clearMask(el);
+    el.style.opacity = o.mode === "out" ? "0" : "";
+    return Promise.resolve();
+  }
   if (reducedMotion()) {
+    clearMask(el);
     return new Promise((done) => {
       const a = el.animate(o.mode === "out" ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 150, fill: "forwards" });
+      // Kept after an "out": the next "in" has to lift the opacity it holds.
+      running.set(el, { gone: () => (o.mode === "out" ? 1 : 0), stop: () => { running.delete(el); a.cancel(); done(); } });
       a.onfinish = () => {
-        if (o.mode === "in") a.cancel();
+        if (o.mode === "in") {
+          running.delete(el);
+          a.cancel();
+        }
         o.onProgress?.(1);
         done();
       };
@@ -125,6 +156,8 @@ export function erodeElement(el: HTMLElement, o: ErodeOptions): Promise<void> {
 
   const total = o.duration ?? 900;
   const clock = animClock();
+  const start = (o.mode === "out" ? easeInOutInverse(from) : easeInOutInverse(1 - from)) * total;
+  let gone = from;
 
   /** The eroding field at time T (0 = whole, 1 = gone). Negative = still there. */
   const field = (x: number, y: number, T: number) => {
@@ -136,20 +169,34 @@ export function erodeElement(el: HTMLElement, o: ErodeOptions): Promise<void> {
       : Math.max(d + T * inner * 0.35, T * far * 1.05 - dist);
   };
 
-  // Coming in: hidden until the first frame paints its mask.
+  // Coming in: hidden until the first frame paints its mask (a take-over keeps the mask it has).
   if (o.mode === "in") {
-    el.style.maskImage = "linear-gradient(transparent, transparent)";
-    el.style.webkitMaskImage = "linear-gradient(transparent, transparent)";
+    if (!previous) {
+      el.style.maskImage = "linear-gradient(transparent, transparent)";
+      el.style.webkitMaskImage = "linear-gradient(transparent, transparent)";
+    }
     el.style.opacity = "";
   }
 
   return new Promise((done) => {
     let last = 0;
     let handed = false;
+    let raf = 0;
+    const me = {
+      gone: () => gone,
+      stop: () => {
+        running.delete(el);
+        cancelAnimationFrame(raf);
+        fx.remove();
+        done();
+      },
+    };
+    running.set(el, me);
     const frame = (now: number) => {
-      const t = clock(now);
+      const t = start + clock(now);
       const k = clamp(t / total);
       const T = o.mode === "out" ? easeInOut(k) : 1 - easeInOut(k);
+      gone = T;
       const seed = Math.floor(t / 70);
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
       last = t;
@@ -227,16 +274,15 @@ export function erodeElement(el: HTMLElement, o: ErodeOptions): Promise<void> {
 
       if (k >= 1) {
         // Net at the end: no mask left (not even the "hidden" one a caller set before the first frame).
-        el.style.maskImage = "";
-        el.style.webkitMaskImage = "";
-        el.style.maskSize = "";
-        el.style.maskRepeat = "";
-        el.style.webkitMaskSize = "";
-        el.style.webkitMaskRepeat = "";
-        if (o.mode === "out") el.style.opacity = "0";
+        // Once only: while the last strays finish, the element may already belong to another erosion.
+        if (!handed) {
+          if (running.get(el) === me) running.delete(el);
+          clearMask(el);
+          if (o.mode === "out") el.style.opacity = "0";
+        }
         if (strays.length === 0) {
           fx.remove();
-          o.onProgress?.(1);
+          if (!handed) o.onProgress?.(1);
           done();
           return;
         }
@@ -247,8 +293,8 @@ export function erodeElement(el: HTMLElement, o: ErodeOptions): Promise<void> {
           done();
         }
       }
-      requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     };
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   });
 }

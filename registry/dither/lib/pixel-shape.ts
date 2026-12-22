@@ -39,6 +39,8 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Progress of t through [a, b], clamped. */
 export const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** The time at which easeInOut reaches `v`: to turn an animation around where it stands. */
+export const easeInOutInverse = (v: number) => (v < 0.5 ? Math.cbrt(v / 4) : 1 - Math.cbrt(2 * (1 - v)) / 2);
 export const easeIn = (t: number) => t * t * t;
 export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 /** Overshoots a little, settles: 1 − e^(−6t)·cos(11t). */

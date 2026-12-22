@@ -9,6 +9,8 @@ Three scripts run in a real browser (Playwright). Start the site (`pnpm dev`, or
 ```bash
 pnpm qa:a11y      # axe-core, WCAG 2 A and AA, every page, light and dark
 pnpm qa:visual    # screenshots of key pages vs tests/visual/baseline (--update to accept)
+pnpm qa:overlays  # every overlay opens, closes and turns around half way (--theme dark, --only select)
+pnpm qa:hover     # proximity hover never shows over what covers a button, leaves nothing behind
 pnpm qa:perf      # fps, long tasks and canvas count per page (--cpu to force the CPU dither)
 ```
 

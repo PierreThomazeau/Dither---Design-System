@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.4 · 2026-12-22
+
+Closing fixes on Popover, Dropdown Menu, Select, Dialog, Sheet, Drawer and Tooltip.
+
+- No more flash at the end of a closing: the whole panel showed again for a frame or two just before it left the page.
+- Reopened while it closes, a panel grows back from where it stands (it stayed open but invisible). Closed while it opens, it turns around the same way (two animations fought over it).
+- A panel closes back into its trigger, with its pixels, as designed (the link to the trigger was lost on close, so it shrank from its contour).
+- Dropdown Menu and Select: pressing the trigger while the panel closes reopens it (the press was lost).
+- Select: the page answers as soon as the panel starts closing (clicks were ignored until it had gone).
+- A closing panel no longer takes clicks: a double click on a menu item chooses once.
+- Drawer: its slide follows slow motion, like the erosion.
+- New check: `pnpm qa:overlays`.
+- Proximity hover: a button's pixels no longer show over what covers it. With a Dialog, Sheet, Drawer or menu open, they stayed sharp on top of the blurred page. They now sit at the button's own level, stop when something covers it or the pointer is on a panel above, and leave with a closing panel.
+- New check: `pnpm qa:hover` (overlays, landing and every showcase screen).
+
 ## 0.3.3 · 2026-12-21
 
 - Proximity hover: inside the shape the strength drops to 0.3 (`--pixel-hover-inside`), so on a small button only the edge nearest the pointer breaks, not the whole contour.
