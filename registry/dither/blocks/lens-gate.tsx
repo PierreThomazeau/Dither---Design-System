@@ -97,10 +97,11 @@ vec4 scene(vec2 s, vec2 cell, bool isDot, float th, float grain) {
       c *= 1.0 - 0.3 * pow(abs(side * 2.0 - 1.0), 3.0);
       float lit = exp(d / (9.0 + 20.0 * uPull)) * (0.5 + 0.4 * uPull);
       if (lit > th * 1.05) return vec4(edgeColor(side, bayer(cell.yx + 1.0)), 1.0);
-      // The grain: colours in steps, ordered on the grid, with the system dot a step lighter.
+      // The grain (same recipe as every photo of the system): only the dot of each cell prints the
+      // colour in five steps, half mixed; between the dots the photo stays as it is.
       vec3 steps = floor(clamp(c, 0.0, 1.0) * 5.0 + th) / 5.0;
-      if (isDot) steps += 0.10 * step(th, dot(c, vec3(0.3, 0.6, 0.1)) * 1.4);
-      return vec4(clamp(mix(c, steps, 0.8 * grain), 0.0, 1.0), 1.0);
+      steps += 0.1 * step(th, dot(c, vec3(0.3, 0.6, 0.1)) * 1.4);
+      return vec4(clamp(mix(c, steps, isDot ? 0.5 * grain : 0.0), 0.0, 1.0), 1.0);
     }
     vec3 n = vec3(q / uDome.z, 0.0);
     n.z = sqrt(max(0.0, 1.0 - dot(n.xy, n.xy)));
