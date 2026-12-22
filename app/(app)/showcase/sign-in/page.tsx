@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LogoMark } from "@/components/site/logo";
+import { photoSrc } from "@/components/site/photos";
 import { SignInView } from "@/components/showcase/views/sign-in-view";
 import { CompanionPresence } from "@/registry/dither/blocks/companion";
-import { DitherImage } from "@/registry/dither/lib/dither-image";
+import { GrainImage } from "@/registry/dither/lib/grain-image";
 
 export const metadata: Metadata = { title: "Sign in · Showcase" };
 
@@ -12,7 +13,17 @@ export default function SignInPage() {
   return (
     <main className="grid min-h-dvh bg-background lg:grid-cols-2">
       <section className="relative hidden overflow-hidden lg:block">
-        <DitherImage preset="nebula" ground="dark" className="absolute inset-0" />
+        {/* Framed so the white text stays on the dark ground: never narrower than its crop, and light inks in both themes. */}
+        <GrainImage
+          src={photoSrc("anemones-meadow")}
+          alt=""
+          palette="night"
+          zoom={2.2}
+          focus={[0.62, 0.5]}
+          develop
+          priority
+          className="light absolute inset-y-0 left-0 w-full min-w-[86dvh]"
+        />
         <div className="relative flex h-full flex-col justify-between p-10 text-white">
           <Link href="/showcase" className="flex items-center gap-2 text-sm font-semibold">
             <span className="flex size-7 items-center justify-center rounded-full bg-white text-black">
