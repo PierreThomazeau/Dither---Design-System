@@ -12,6 +12,7 @@ import AvatarGroup from "./avatar-group";
 import BadgeDemo from "./badge-demo";
 import ActionButtonDemo from "./action-button-demo";
 import ButtonDemo from "./button-demo";
+import ButtonFrost from "./button-frost";
 import ButtonGroupDemo from "./button-group-demo";
 import ButtonGroupSizes from "./button-group-sizes";
 import ButtonGroupVertical from "./button-group-vertical";
@@ -64,6 +65,7 @@ import CommandDemo from "./command-demo";
 import CommandDialog from "./command-dialog";
 import ContextWindowDemo from "./context-window-demo";
 import ContextWindowFull from "./context-window-full";
+import DialogBare from "./dialog-bare";
 import DialogDemo from "./dialog-demo";
 import DitherFieldDemo from "./dither-field-demo";
 import DitherOrganic from "./dither-organic";
@@ -77,6 +79,7 @@ import HeightRule from "./height-rule";
 import InputDemo from "./input-demo";
 import InputSizes from "./input-sizes";
 import InputStates from "./input-states";
+import MaterialsDemo from "./materials-demo";
 import KanbanCardDemo from "./kanban-card-demo";
 import KbdDemo from "./kbd-demo";
 import MessageDemo from "./message-demo";
@@ -135,6 +138,7 @@ export const examples: Record<string, ComponentType> = {
   "badge-demo": BadgeDemo,
   "action-button-demo": ActionButtonDemo,
   "button-demo": ButtonDemo,
+  "button-frost": ButtonFrost,
   "button-group-demo": ButtonGroupDemo,
   "button-group-sizes": ButtonGroupSizes,
   "button-group-vertical": ButtonGroupVertical,
@@ -187,7 +191,9 @@ export const examples: Record<string, ComponentType> = {
   "command-dialog": CommandDialog,
   "context-window-demo": ContextWindowDemo,
   "context-window-full": ContextWindowFull,
+  "dialog-bare": DialogBare,
   "dialog-demo": DialogDemo,
+  "materials-demo": MaterialsDemo,
   "dither-field-demo": DitherFieldDemo,
   "dither-organic": DitherOrganic,
   "drawer-demo": DrawerDemo,

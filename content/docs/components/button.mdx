@@ -2,7 +2,7 @@
 title: Button
 description: "Triggers an action. The primary variant is one flat, near-black colour."
 status: stable
-variants: 6
+variants: 7
 props: 4
 registry: button
 ---
@@ -27,11 +27,12 @@ import { Button } from "@/components/ui/button";
 - **One primary button per view**: the main action. Others are outline, secondary or ghost.
 - Labels are verbs ("Save changes", "Send invoice"), not "OK" or "Submit".
 - Use `loading` while the action runs, then a success moment (toast, or the sweep in the button).
+- `variant="frost"` only on an image, the veil or a frosted panel, next to a solid primary. On the page, use outline or secondary ([Materials](/docs/foundations/materials)).
 - Icon-only buttons need an `aria-label`. Destructive actions use `variant="destructive"` and offer Undo.
 
 ## Props
 
-<TypeTable type={{"variant": {"type": "\"default\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | \"link\"", "default": "\"default\""}, "size": {"type": "\"xs\" | \"sm\" | \"default\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"", "default": "\"default\"", "description": "Heights 32 / 36 / 40 / 44; icon sizes are square."}, "loading": {"type": "boolean", "default": "false", "description": "Spinner, disabled, aria-busy."}, "asChild": {"type": "boolean", "default": "false", "description": "Render the child element (e.g. a link) with button styles."}}} />
+<TypeTable type={{"variant": {"type": "\"default\" | \"outline\" | \"secondary\" | \"destructive\" | \"ghost\" | \"link\" | \"frost\"", "default": "\"default\""}, "size": {"type": "\"xs\" | \"sm\" | \"default\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\"", "default": "\"default\"", "description": "Heights 32 / 36 / 40 / 44; icon sizes are square."}, "loading": {"type": "boolean", "default": "false", "description": "Spinner, disabled, aria-busy."}, "asChild": {"type": "boolean", "default": "false", "description": "Render the child element (e.g. a link) with button styles."}}} />
 
 ## Examples
 
@@ -44,3 +45,7 @@ import { Button } from "@/components/ui/button";
 Icons are Hugeicons at 16px, stroke 1.5. Hover and pressed darken the primary to `primary-strong`.
 
 <ComponentPreview name="button-states" />
+
+### On an image
+
+<ComponentPreview name="button-frost" stacked />

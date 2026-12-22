@@ -16,7 +16,7 @@
  * - Tokens (motion.css): --pixel-hover-reach 56px, --pixel-hover-radius 24px, --pixel-hover-bulge 5px.
  */
 
-import { animClock, bayer4, clamp, hash, isPainted, pixelCell, reducedMotion, sdRoundRect, toRgb, type RGB, type RoundRect } from "@/registry/dither/lib/pixel-shape";
+import { animClock, bayer4, clamp, hash, isPainted, pixelCell, reducedMotion, sdRoundRect, toRgba, type RGBA, type RoundRect } from "@/registry/dither/lib/pixel-shape";
 
 export const HOVER_REACH = 56;
 export const HOVER_RADIUS = 24;
@@ -113,11 +113,11 @@ function layerZ(el: HTMLElement) {
 }
 
 /** The element's paint: its background, or its border when it is an outline. */
-function paintOf(el: HTMLElement): RGB | null {
+function paintOf(el: HTMLElement): RGBA | null {
   const cs = getComputedStyle(el);
   const bw = parseFloat(cs.borderTopWidth) || 0;
-  if (bw > 0 && isPainted(cs.borderTopColor)) return toRgb(cs.borderTopColor);
-  if (isPainted(cs.backgroundColor)) return toRgb(cs.backgroundColor);
+  if (bw > 0 && isPainted(cs.borderTopColor)) return toRgba(cs.borderTopColor);
+  if (isPainted(cs.backgroundColor)) return toRgba(cs.backgroundColor);
   return null;
 }
 
@@ -146,7 +146,7 @@ function close(l: Live) {
   live.delete(l.el);
 }
 
-function draw(l: Live, s: RoundRect, color: RGB, t: number) {
+function draw(l: Live, s: RoundRect, color: RGBA, t: number) {
   const { radius, bulge } = tokens;
   const W = Math.ceil(s.w) + PAD * 2, H = Math.ceil(s.h) + PAD * 2;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -161,7 +161,7 @@ function draw(l: Live, s: RoundRect, color: RGB, t: number) {
   const ctx = c.getContext("2d")!;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+  ctx.fillStyle = `rgba(${color.join(",")})`;
 
   const m = l.mask;
   if (m.width !== W || m.height !== H) {

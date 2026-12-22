@@ -31,6 +31,8 @@ const buttonVariants = cva(
           "focus-visible:shadow-focus-destructive",
         ],
         ghost: "hover:bg-hover active:bg-background-muted [--eat:var(--border-strong)]",
+        /* Only on top of frost, a veil or an image (docs: foundations/materials). */
+        frost: "frost-control",
         link: "h-auto! px-0! text-foreground underline-offset-4 hover:underline",
       },
       size: {

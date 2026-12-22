@@ -1,9 +1,9 @@
 ---
 title: Dialog
-description: "A modal window for a focused task. The footer is a muted strip."
+description: "A modal window for a focused task. A solid panel on the frosted page."
 status: stable
-variants: 1
-props: 2
+variants: 2
+props: 3
 registry: dialog
 ---
 
@@ -38,8 +38,12 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 
 ## Props
 
-<TypeTable type={{"DialogContent showCloseButton": {"type": "boolean", "default": "true"}, "open / onOpenChange": {"type": "boolean / (open) => void", "description": "Controlled mode, on Dialog."}}} />
+<TypeTable type={{"DialogContent variant": {"type": "\"default\" | \"bare\"", "default": "\"default\"", "description": "bare: no panel, the content sits on a deeper veil and is always dark."}, "DialogContent showCloseButton": {"type": "boolean", "default": "true"}, "open / onOpenChange": {"type": "boolean / (open) => void", "description": "Controlled mode, on Dialog."}}} />
 
 ## Examples
 
-See the preview above.
+### Bare: image viewer
+
+No panel: the content sits straight on the frosted page. The main action is solid, the others are `variant="frost"`.
+
+<ComponentPreview name="dialog-bare" />

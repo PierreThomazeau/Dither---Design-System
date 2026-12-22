@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Delete02Icon, File02Icon } from "@hugeicons/core-free-icons";
+import { Bookmark02Icon, Delete02Icon, File02Icon, Link04Icon, MaximizeScreenIcon } from "@hugeicons/core-free-icons";
 
 import { FileDrop } from "@/registry/dither/blocks/file-drop";
 import { Disintegrate } from "@/registry/dither/lib/disintegrate";
 import { DitherImage, type AbstractPresetName } from "@/registry/dither/lib/dither-image";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Button } from "@/registry/dither/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/registry/dither/ui/dialog";
 import { toast } from "@/registry/dither/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/dither/ui/toggle-group";
 
@@ -21,6 +22,38 @@ const FILES: F[] = [
   { id: "f5", name: "Onboarding mood.png", meta: "3.0 MB · Tom", kind: "image", preset: "aurora" },
   { id: "f6", name: "Pricing research.pdf", meta: "1.8 MB · Marc", kind: "doc" },
 ];
+
+/** An image and its viewer: no panel, the picture sits on the frosted page. */
+function FileViewer({ file, preset }: { file: F; preset: AbstractPresetName }) {
+  return (
+    <Dialog>
+      <DitherImage preset={preset} animated={false} className="absolute inset-0" />
+      <DialogTrigger asChild>
+        <Button variant="frost" size="icon-sm" aria-label={`Open ${file.name}`} className="absolute top-2.5 right-2.5">
+          <Icon icon={MaximizeScreenIcon} />
+        </Button>
+      </DialogTrigger>
+      <DialogContent variant="bare" className="max-w-5xl sm:flex-row sm:items-center sm:gap-10">
+        <DitherImage preset={preset} className="aspect-[4/5] max-h-[80dvh] w-full rounded-surface sm:w-3/5" />
+        <div className="flex min-w-0 flex-col gap-6 sm:w-2/5">
+          <div className="flex flex-col gap-2">
+            <DialogTitle className="wrap-anywhere">{file.name}</DialogTitle>
+            <DialogDescription>{file.meta}</DialogDescription>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button size="lg" onClick={() => toast.success("Saved to the board")}>
+              <Icon icon={Bookmark02Icon} />
+              Save to board
+            </Button>
+            <Button variant="frost" size="icon-lg" aria-label="Copy link" onClick={() => toast("Link copied")}>
+              <Icon icon={Link04Icon} />
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 /** Files screen body: upload zone (gather at 100 %), filterable grid, undoable delete. */
 export function FilesView() {
@@ -45,7 +78,7 @@ export function FilesView() {
               <div className="group flex flex-col gap-1 rounded-surface bg-background-muted p-1">
                 <div className="relative aspect-[16/10] overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface">
                   {f.kind === "image" && f.preset ? (
-                    <DitherImage preset={f.preset} animated={false} className="absolute inset-0" />
+                    <FileViewer file={f} preset={f.preset} />
                   ) : (
                     <span className="absolute inset-0 flex items-center justify-center text-muted-foreground">
                       <Icon icon={File02Icon} size={28} />

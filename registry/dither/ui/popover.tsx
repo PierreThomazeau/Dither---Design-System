@@ -19,7 +19,7 @@ function PopoverAnchor(props: React.ComponentProps<typeof PopoverPrimitive.Ancho
 }
 
 /**
- * default: a surface panel. inset (grammar 2): a muted shell with p-1 around an inner panel;
+ * default: a frosted panel. inset (grammar 2): a frosted shell with p-1 around a solid inner panel;
  * put the header in <PopoverHeader> and the body in <PopoverInset>.
  */
 function PopoverContent({
@@ -43,7 +43,7 @@ function PopoverContent({
         className={cn(
           "group/popover z-50 flex w-72 origin-(--radix-popover-content-transform-origin) flex-col text-sm text-foreground outline-none",
           "pixel-overlay",
-          variant === "default" ? "gap-3 rounded-field border bg-surface p-4 shadow-popover" : "gap-1 rounded-surface bg-background-muted p-1 shadow-popover",
+          variant === "default" ? "frost gap-3 rounded-field border p-4 shadow-popover" : "frost gap-1 rounded-surface p-1 shadow-popover",
           className,
         )}
         {...props}

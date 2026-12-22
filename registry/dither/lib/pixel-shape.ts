@@ -117,7 +117,7 @@ export function animClock() {
 /* ---------------- colour ---------------- */
 
 export type RGB = [number, number, number];
-const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
+const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d", { willReadFrequently: true }) : null;
 
 /** Any CSS colour, `var(--x)` or `--x` (read on `host`) → rgb. */
 export function toRgb(value: string, host: Element = typeof document !== "undefined" ? document.documentElement : (null as never)): RGB {
@@ -127,17 +127,26 @@ export function toRgb(value: string, host: Element = typeof document !== "undefi
     const name = v.slice(4, -1).split(",")[0].trim();
     v = getComputedStyle(host).getPropertyValue(name).trim() || "#808080";
   }
-  if (!probe) return [128, 128, 128];
+  const [r, g, b] = toRgba(v);
+  return [r, g, b];
+}
+
+export type RGBA = [number, number, number, number];
+const parsed = new Map<string, RGBA>();
+/** Any CSS colour (oklab, color-mix results, translucent…) as r, g, b (0–255) and alpha (0–1), by painting it. */
+export function toRgba(css: string): RGBA {
+  if (!probe) return [128, 128, 128, 1];
+  const known = parsed.get(css);
+  if (known) return known;
+  probe.clearRect(0, 0, 1, 1);
   probe.fillStyle = "#808080";
-  probe.fillStyle = v;
-  const s = String(probe.fillStyle);
-  const hex = /^#([0-9a-f]{6})$/i.exec(s);
-  if (hex) {
-    const n = parseInt(hex[1], 16);
-    return [n >> 16, (n >> 8) & 255, n & 255];
-  }
-  const m = /rgba?\(([^)]+)\)/.exec(s);
-  return m ? (m[1].split(",").slice(0, 3).map(Number) as RGB) : [128, 128, 128];
+  probe.fillStyle = css;
+  probe.fillRect(0, 0, 1, 1);
+  const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+  const out: RGBA = [r, g, b, a / 255];
+  if (parsed.size > 500) parsed.clear();
+  parsed.set(css, out);
+  return out;
 }
 
 export const mixRgb = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];

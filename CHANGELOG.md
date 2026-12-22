@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 · 2026-12-22
+
+Frost, and the rules of materials put back in order: solid rests, frost floats, dither tells a state (docs: foundations/materials).
+
+- **Update the theme with the components** (`npx shadcn add @dither/theme`), then import `styles/dither/frost.css` last. Without it, menus and popovers have no background.
+- Popover, Dropdown Menu, Select, Combobox, Date Picker and Toast are frosted: what is behind shows through, blurred.
+- Dialog, Sheet and Drawer: the panel stays solid, the page behind is frosted much more (32px instead of 2px, none on Drawer before) and keeps its colours.
+- Button and Button Group `variant="frost"`, for actions on an image, the veil or a frosted panel.
+- `<DialogContent variant="bare">`: an image viewer without a panel, straight on a deeper veil. In the showcase, Files opens its images in it.
+- Text on frost keeps 4.5:1 over any colour. Everything turns solid under the system's "Reduce transparency".
+- Proximity hover: translucent buttons (frost, destructive) swell in their own colour and opacity; they fell back to grey.
+- New check: `pnpm qa:frost`.
+
 ## 0.3.4 · 2026-12-22
 
 Closing fixes on Popover, Dropdown Menu, Select, Dialog, Sheet, Drawer and Tooltip.

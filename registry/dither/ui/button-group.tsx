@@ -19,6 +19,7 @@ const buttonGroupVariants = cva(
       variant: {
         outline: "rounded-control border bg-surface *:data-[slot=button]:hover:bg-hover",
         secondary: "rounded-control bg-background-muted *:data-[slot=button]:hover:bg-surface",
+        frost: "frost-control rounded-control *:data-[slot=button]:hover:bg-foreground/10",
         default: [
           "rounded-control bg-primary text-primary-foreground",
           "*:data-[slot=button]:hover:bg-primary-foreground/10",
@@ -67,6 +68,7 @@ function ButtonGroupSeparator({ className, ...props }: React.ComponentProps<"div
       className={cn(
         "h-4 w-px shrink-0 bg-border",
         "group-data-[variant=default]/button-group:bg-primary-foreground/20",
+        "group-data-[variant=frost]/button-group:bg-foreground/20",
         "group-data-[orientation=vertical]/button-group:my-0.5 group-data-[orientation=vertical]/button-group:h-px group-data-[orientation=vertical]/button-group:w-[calc(100%-16px)] group-data-[orientation=vertical]/button-group:self-center",
         className,
       )}
