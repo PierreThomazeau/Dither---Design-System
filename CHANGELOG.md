@@ -1,10 +1,19 @@
 # Changelog
 
-## 0.6.0 · 2026-12-22
+## 0.8.0 · 2026-12-22
 
 - New block **Lens Gate**: the opening of a sign-in screen. A glass lens rests on a dither horizon; pull it up (or press it, or Enter) and it magnifies what it passes over, the wordmark thins out to dots, then the lens turns solid and grows into the card. Let go too early and it falls back. Nothing renders at rest or once open; "Reduce motion" and browsers without WebGL2 get the card directly.
 - Its horizon takes a photo (`image`): seen through a light dither grain, clean inside the lens. Without one it is drawn in the chart colours.
 - Showcase, Sign in: one screen instead of two columns, opened by the Lens Gate over a photo of anemones (Eugene Golovesov, Unsplash). The dither image and the quote on the left are gone.
+
+## 0.7.0 · 2026-12-22
+
+Nature and dither: photos join the system, made abstract, with a light grain (docs: foundations/photos).
+
+- `GrainImage`: an abstract image made from a photo. Its shapes melt, its colours are replaced by one of six palettes mixed from the tokens, the 1px dots give the grain and set the shape in dither. One edge can dissolve into the page, and the image can develop out of its dots. `renderGrainImage` exports a still.
+- Showcase, Files, and the image examples of the docs: every image is made this way.
+- Materials: an image made from a photo is the fourth material. It stays in image frames, the one place where dither is a texture.
+- Photo credits on `/license`. The photos are not in the registry.
 
 ## 0.4.1 · 2026-12-22
 

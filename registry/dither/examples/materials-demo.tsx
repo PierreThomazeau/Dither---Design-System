@@ -1,14 +1,14 @@
 import { Copy01Icon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 
-import { DitherImage } from "@/registry/dither/lib/dither-image";
+import { GrainImage } from "@/registry/dither/lib/grain-image";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Button } from "@/registry/dither/ui/button";
 
-/** The three materials on one image: solid rests, frost floats, dither is the picture's own state. */
+/** The three materials on one image: solid rests, frost floats, dither prints the picture. */
 export default function MaterialsDemo() {
   return (
     <div className="relative isolate grid w-full max-w-lg gap-4 overflow-hidden rounded-surface p-6 sm:grid-cols-2">
-      <DitherImage preset="prism" className="absolute inset-0 -z-10" />
+      <GrainImage src="/nature/leaves.webp" alt="" palette="moss" zoom={2.2} focus={[0.8, 0.6]} className="absolute inset-0 -z-10" />
       <div className="flex flex-col gap-3 rounded-field border bg-surface p-4 text-sm">
         <span className="font-medium">Solid</span>
         <span className="text-muted-foreground">Cards, fields, dialogs and the main action.</span>
