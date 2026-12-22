@@ -1,9 +1,9 @@
 ---
 title: Response Curve
-description: "Diminishing-returns curve with a saturation zone in dither and the current point."
+description: "Diminishing returns: the density under the curve is what one more unit still brings. Drag the current point."
 status: stable
 variants: 1
-props: 4
+props: 7
 registry: response-curve
 ---
 
@@ -26,6 +26,6 @@ import { ResponseCurve } from "@/components/charts/response-curve";
 
 ## Props
 
-<TypeTable type={{"data": {"type": "{ x; y }[]"}, "saturation": {"type": "number", "description": "x where the dither zone starts."}, "current": {"type": "{ x; label? }"}, "formatX / formatY": {"type": "(n) => string"}}} />
+<TypeTable type={{"data": {"type": "{ x; y }[]"}, "saturation": {"type": "number", "description": "x where saturation starts: a line and a tag."}, "current": {"type": "{ x; label? }"}, "onCurrentChange": {"type": "(x) => void", "description": "Makes the current point draggable, on a rail under the plot."}, "step": {"type": "number", "default": "1"}, "currentLabel": {"type": "string", "description": "Accessible name of the handle."}, "formatX / formatY": {"type": "(n) => string"}}} />
 
 The chart renders the plot only; wrap it in `ChartCard` and add a `ChartLegend` (see [Chart kit](/docs/charts)).

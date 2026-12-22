@@ -5,6 +5,7 @@
     "---Actions---",
     "button",
     "action-button",
+    "lift-action",
     "button-group",
     "toggle",
     "---Inputs---",

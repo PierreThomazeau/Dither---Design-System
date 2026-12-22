@@ -3,6 +3,7 @@
   "pages": [
     "file-drop",
     "lens-gate",
+    "flow-map",
     "stat-card",
     "gauge",
     "usage-meter",

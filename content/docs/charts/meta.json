@@ -18,6 +18,7 @@
     "histogram",
     "scatter-chart",
     "response-curve",
+    "carryover-chart",
     "heatmap-chart",
     "treemap-chart"
   ]

@@ -1,9 +1,24 @@
 # Changelog
 
-## 0.8.0 · 2026-12-22
+## 0.9.0 · 2026-12-22
 
 - New block **Lens Gate**: the opening of a sign-in screen. A glass lens rests on a dither horizon; pull it up (or press it, or Enter) and it magnifies what it passes over, the wordmark thins out to dots, then the lens turns solid and grows into the card. Let go too early and it falls back. Nothing renders at rest or once open; "Reduce motion" and browsers without WebGL2 get the card directly.
 - Showcase: new screen Lens sign in, the Sign in card behind a Lens Gate.
+
+## 0.8.0 · 2026-12-22
+
+One scale of density for curves, links and gestures: solid is all there, dots are what remains.
+
+- New chart **Carryover**: what each event leaves behind. It lands solid and dissolves as it fades; drag the events to see what is left at the marker.
+- New component **Lift Action**: lift the handle out of its pool until the neck snaps, let go to confirm. Works by holding, with the keyboard and with a screen reader.
+- New block **Flow Map**: movable cards joined by dither links. Density is the traffic; a blocked link dissolves half way.
+- New `lib/density-plot` (`DensityPlot`) and `ChartRail` in the chart kit (draggable, keyboard-operable handles).
+- Forecast Line: the density of the confidence band is the confidence, instead of an even texture. No longer needs Recharts.
+- Response Curve: the density under the curve is what one more unit still brings, instead of a saturation block. The current point can be dragged (`onCurrentChange`). No longer needs Recharts.
+- Sparkline (and Stat Card): dither under the line, denser towards now, instead of a gradient.
+- Agent Step: a dither thread joins the steps.
+- HTML charts: axis values sit on their gridline (they were drawn about 15px too high).
+- Showcase: Release planner, Pay suppliers, Connections.
 
 ## 0.7.2 · 2026-12-22
 
