@@ -18,7 +18,7 @@ registry: grain-image
 import { GrainImage } from "@/lib/grain-image";
 
 <GrainImage src="/meadow.webp" alt="Flowers, abstract" palette="petal" zoom={3} focus={[0.55, 0.4]} className="aspect-[4/5]" />
-<GrainImage src="/meadow.webp" alt="Flowers, abstract" palette="night" weave={[0.1, 0.5]} develop className="aspect-[4/3] rounded-field" />
+<GrainImage src="/meadow.webp" alt="Flowers, abstract" palette="night" develop className="aspect-[4/3] rounded-field" />
 ```
 
 It fills its box: give it a size or an aspect ratio. The image must be on the same origin, or served with CORS.
@@ -29,7 +29,7 @@ It fills its box: give it a size or an aspect ratio. The image must be on the sa
 2. **Melt.** The details go, the outline moves a little. You should feel the plant, not read the photo.
 3. **Palette.** Every colour of the photo is replaced by five inks: two for the ground, three for the shape. They are mixed from the tokens only, so they follow the theme.
 4. **Grain.** The system dot, 1px on a 2px grid, light, over the whole image.
-5. **Weave.** On part of the shape, light pixel glyphs (dot, plus, ring, cross) follow its brightness.
+5. **Dither.** On the same grid, dots of the next ink cover the shape: many where it is strong, fewer and fewer over its edge.
 
 `density` goes from 0 to 2. From 0 to 1, more and more dots appear. From 1 to 2, the gaps between them fill, until the image is whole.
 
@@ -39,7 +39,7 @@ It fills its box: give it a size or an aspect ratio. The image must be on the sa
 2. **Nature, in movement.** Plants, sky, water, light. No people, no offices, no logo, no stock scene.
 3. **An image stays in an image frame.** A thumbnail, a cover in a card, a preview, a viewer. Never the background of a page, a hero or a footer, nor behind a table, a form or a chart.
 4. **One palette per image**, and different palettes side by side.
-5. **The weave covers half of the image at most**, never all of it.
+5. **The dots follow the shape.** The ground stays calm, with its grain only.
 6. **No text on the image.** The caption sits under the frame. A button on it is `variant="frost"`.
 7. **Name the photographer**, on the page or on a credits page.
 
@@ -61,4 +61,4 @@ const canvas = await renderGrainImage(document.body, "/meadow.webp", 1600, 2000,
 
 ## Props
 
-<TypeTable type={{"src": {"type": "string"}, "alt": {"type": "string", "description": "Empty for a decorative image."}, "palette": {"type": "\"petal\" | \"dawn\" | \"moss\" | \"reef\" | \"night\" | \"mist\"", "default": "\"petal\"", "description": "The colours that replace those of the photo."}, "zoom": {"type": "number", "default": "1", "description": "1 covers the box, 2 shows half of that, around the focus."}, "melt": {"type": "number", "default": "0.3", "description": "How far the photo is melted into soft shapes, 0 to 1."}, "weave": {"type": "[from, to] | null", "default": "null", "description": "Part of the width where the shape is woven in glyphs, 0 to 1."}, "grain": {"type": "number", "default": "0.5", "description": "Strength of the grain, 0 to 1."}, "density": {"type": "number", "default": "2", "description": "How much of the image has arrived, 0 to 2."}, "dissolve": {"type": "\"none\" | \"top\" | \"right\" | \"bottom\" | \"left\"", "default": "\"none\"", "description": "The edge that dissolves into the page."}, "reach": {"type": "number", "default": "0.5", "description": "Share of the box that edge takes."}, "focus": {"type": "[x, y]", "default": "[0.5, 0.5]", "description": "Point kept in view when the photo is cropped, 0 to 1."}, "develop": {"type": "boolean", "default": "false", "description": "Develops out of its dots the first time it is seen (900ms)."}, "animated": {"type": "boolean", "default": "true", "description": "The dissolving edge drifts slowly."}, "priority": {"type": "boolean", "default": "false", "description": "Load at once, for a frame that shows without scrolling."}}} />
+<TypeTable type={{"src": {"type": "string"}, "alt": {"type": "string", "description": "Empty for a decorative image."}, "palette": {"type": "\"petal\" | \"dawn\" | \"moss\" | \"reef\" | \"night\" | \"mist\"", "default": "\"petal\"", "description": "The colours that replace those of the photo."}, "zoom": {"type": "number", "default": "1", "description": "1 covers the box, 2 shows half of that, around the focus."}, "melt": {"type": "number", "default": "0.3", "description": "How far the photo is melted into soft shapes, 0 to 1."}, "dither": {"type": "number", "default": "0.8", "description": "How much of the shape is set in dots, 0 to 1."}, "grain": {"type": "number", "default": "0.5", "description": "Strength of the grain, 0 to 1."}, "density": {"type": "number", "default": "2", "description": "How much of the image has arrived, 0 to 2."}, "dissolve": {"type": "\"none\" | \"top\" | \"right\" | \"bottom\" | \"left\"", "default": "\"none\"", "description": "The edge that dissolves into the page."}, "reach": {"type": "number", "default": "0.5", "description": "Share of the box that edge takes."}, "focus": {"type": "[x, y]", "default": "[0.5, 0.5]", "description": "Point kept in view when the photo is cropped, 0 to 1."}, "develop": {"type": "boolean", "default": "false", "description": "Develops out of its dots the first time it is seen (900ms)."}, "animated": {"type": "boolean", "default": "true", "description": "The dissolving edge drifts slowly."}, "priority": {"type": "boolean", "default": "false", "description": "Load at once, for a frame that shows without scrolling."}}} />

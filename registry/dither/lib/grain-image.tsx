@@ -10,8 +10,8 @@ import { cn } from "@/registry/dither/lib/utils";
 
 /* ------------------------------------------------------------------ *
  * An abstract image made from a photo. The photo gives the shapes, a
- * palette gives the colours, the system dots give the grain, and part of
- * the shape can be woven in pixel glyphs. One edge can dissolve into the
+ * palette gives the colours, the system dots give the grain and set the
+ * shape. One edge can dissolve into the
  * page, and the image can develop out of its dots when first seen.
  *
  * The <img> stays in the page for its alt text and lazy loading. It only
@@ -25,8 +25,8 @@ export interface GrainOptions {
   zoom?: number;
   /** How far the photo is melted into soft shapes, 0 to 1. */
   melt?: number;
-  /** Part of the width where the shape is woven in glyphs, 0–1. `null` for none. */
-  weave?: [number, number] | null;
+  /** How much of the shape is set in dots, 0 to 1. */
+  dither?: number;
   /** Strength of the grain, 0 to 1. */
   grain?: number;
   /** How much of the image has arrived: 0 nothing, 1 every dot, 2 the whole image. */
@@ -76,7 +76,7 @@ function readTheme(el: Element, palette: GrainPaletteName) {
 }
 
 const defaults = {
-  palette: "petal", zoom: 1, melt: 0.3, weave: null, grain: 0.5, density: 2, dissolve: "none", reach: 0.5, focus: [0.5, 0.5],
+  palette: "petal", zoom: 1, melt: 0.3, dither: 0.8, grain: 0.5, density: 2, dissolve: "none", reach: 0.5, focus: [0.5, 0.5],
 } satisfies Required<GrainOptions>;
 
 function GrainImage({
@@ -85,7 +85,7 @@ function GrainImage({
   palette = defaults.palette,
   zoom = defaults.zoom,
   melt = defaults.melt,
-  weave = defaults.weave,
+  dither = defaults.dither,
   grain = defaults.grain,
   density = defaults.density,
   dissolve = defaults.dissolve,
@@ -103,14 +103,13 @@ function GrainImage({
   // "wait": nothing drawn yet · "canvas": the canvas shows · "plain": no WebGL2, the <img> shows.
   const [shown, setShown] = React.useState<"wait" | "canvas" | "plain">("wait");
   const [fx, fy] = focus;
-  const [from, to] = weave ?? [0, 0];
-  const options = React.useRef({ palette, zoom, melt, weave, grain, density, dissolve, reach, focus, animated, develop });
+  const options = React.useRef({ palette, zoom, melt, dither, grain, density, dissolve, reach, focus, animated, develop });
   const redraw = React.useRef<() => void>(() => {});
 
   React.useEffect(() => {
-    options.current = { palette, zoom, melt, weave: [from, to], grain, density, dissolve, reach, focus: [fx, fy], animated, develop };
+    options.current = { palette, zoom, melt, dither, grain, density, dissolve, reach, focus: [fx, fy], animated, develop };
     redraw.current();
-  }, [palette, zoom, melt, from, to, grain, density, dissolve, reach, fx, fy, animated, develop]);
+  }, [palette, zoom, melt, dither, grain, density, dissolve, reach, fx, fy, animated, develop]);
 
   React.useEffect(() => {
     const img = imgRef.current, canvas = canvasRef.current;
@@ -137,7 +136,7 @@ function GrainImage({
       }
       const ok = renderGrain(ctx, {
         img, w, h, dpr, cell: DITHER_CELL, dot: DITHER_DOT,
-        zoom: o.zoom, melt: o.melt, weave: o.weave, grain: o.grain, density: arrived, dissolve: o.dissolve, reach: o.reach, focus: o.focus,
+        zoom: o.zoom, melt: o.melt, dither: o.dither, grain: o.grain, density: arrived, dissolve: o.dissolve, reach: o.reach, focus: o.focus,
         ...theme, t: o.animated && !reduced ? now / 1000 : 0,
       });
       setShown(ok ? "canvas" : "plain");

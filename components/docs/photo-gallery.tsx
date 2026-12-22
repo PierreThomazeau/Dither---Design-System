@@ -11,7 +11,6 @@ import { Icon } from "@/registry/dither/lib/icon";
 import { Button } from "@/registry/dither/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/dither/ui/select";
 import { Slider } from "@/registry/dither/ui/slider";
-import { Switch } from "@/registry/dither/ui/switch";
 import { toast } from "@/registry/dither/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/dither/ui/toggle-group";
 
@@ -21,14 +20,14 @@ const EDGES: GrainEdge[] = ["none", "top", "right", "bottom", "left"];
 export function PhotoGallery() {
   const [palette, setPalette] = React.useState<GrainPaletteName | "own">("own");
   const [melt, setMelt] = React.useState(0.3);
-  const [weave, setWeave] = React.useState(true);
+  const [dither, setDither] = React.useState(0.8);
   const [grain, setGrain] = React.useState(0.5);
   const [density, setDensity] = React.useState(2);
   const [edge, setEdge] = React.useState<GrainEdge>("none");
 
   const options = (photo: (typeof photos)[number]): GrainOptions => {
     const look = photoLook(photo.name);
-    return { ...look, palette: palette === "own" ? look.palette : palette, weave: weave ? look.weave : null, melt, grain, density, dissolve: edge };
+    return { ...look, palette: palette === "own" ? look.palette : palette, dither, melt, grain, density, dissolve: edge };
   };
 
   const download = async (el: Element, photo: (typeof photos)[number]) => {
@@ -49,6 +48,7 @@ export function PhotoGallery() {
         {(
           [
             ["Melt", melt, setMelt, 1],
+            ["Dither", dither, setDither, 1],
             ["Grain", grain, setGrain, 1],
             ["Density", density, setDensity, 2],
           ] as const
@@ -59,22 +59,19 @@ export function PhotoGallery() {
             <span className="w-10 text-right font-mono tabular text-muted-foreground">{value.toFixed(2)}</span>
           </div>
         ))}
-        <div className="flex items-center gap-6">
-          <Select value={palette} onValueChange={(v) => setPalette(v as GrainPaletteName | "own")}>
-            <SelectTrigger size="sm" className="w-44" aria-label="Palette">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="own">One per image</SelectItem>
-              {grainPaletteNames.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {grainPalettes[name].label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Switch label="Weave" checked={weave} onCheckedChange={setWeave} />
-        </div>
+        <Select value={palette} onValueChange={(v) => setPalette(v as GrainPaletteName | "own")}>
+          <SelectTrigger size="sm" className="w-44" aria-label="Palette">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="own">One per image</SelectItem>
+            {grainPaletteNames.map((name) => (
+              <SelectItem key={name} value={name}>
+                {grainPalettes[name].label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <ToggleGroup type="single" variant="outline" size="sm" value={edge} onValueChange={(v) => v && setEdge(v as GrainEdge)} aria-label="Edge that dissolves">
           {EDGES.map((e) => (
             <ToggleGroupItem key={e} value={e} className="capitalize">

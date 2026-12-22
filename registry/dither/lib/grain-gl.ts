@@ -11,8 +11,8 @@
  *  3. The grain sits on the system grid (1px dots on a 2px grid, Bayer
  *     8×8): dots read a little further or shorter in the palette, so the
  *     colours meet in dots.
- *  4. The weave: part of the shape is set in small pixel glyphs, on an
- *     8px grid, heavier where the shape is stronger.
+ *  4. The dither: on the same grid, dots of the next ink cover the shape,
+ *     more of them where it is stronger, and thin out over its edge.
  *
  * Density, 0 to 2: from 0 to 1 more and more dots appear, from 1 to 2
  * the gaps between them fill until the image is whole. An edge that
@@ -51,15 +51,12 @@ uniform vec3 uAxis2;
 uniform vec3 uRange;   // where the axis starts, crosses into the shape, ends
 uniform float uSpread;
 uniform vec3 uInks[5]; // ground, second ground, edge, core, light
-uniform vec2 uWeave;   // from, to: share of the width
+uniform float uDither;
 uniform float uT;
 out vec4 outColor;
 
 const int B4[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
 const int Q[4] = int[4](0, 2, 3, 1);
-const float WEAVE = 8.0;
-// Pixel glyphs, 5×5, from light to heavy: dot, plus, ring, cross with an open centre, block.
-const int GLYPHS[5] = int[5](4096, 145536, 469440, 4353156, 33408895);
 
 float bayer8(ivec2 c) {
   int x = c.x & 7, y = c.y & 7;
@@ -147,19 +144,12 @@ void main() {
   vec3 col = ink(f + vec2(shift + fine * 0.12, shift * 1.4 + fine * 0.3) * uGrain);
   col *= 1.0 + (isDot ? (b - 0.5) * 0.16 : 0.0) * uGrain + fine * 0.14 * uGrain;
 
-  if (uWeave.y > uWeave.x) {
-    vec2 box = floor(px / WEAVE);
-    vec2 at = (box + 0.5) * WEAVE;
-    // Straight sides on the grid, a ragged top and bottom.
-    float across = at.x / uSize.x;
-    vec2 g = read(at);
-    float weight = (g.x - 0.44) * 2.3 + (hash(ivec2(box) + 77) - 0.5) * 0.5 + (fbm(box * 0.16) - 0.5) * 1.3;
-    if (across > uWeave.x && across < uWeave.y && g.x > 0.42 && weight > 0.0) {
-      ivec2 bit = ivec2(floor(px - box * WEAVE)) - 1;
-      int glyph = GLYPHS[clamp(int(weight * 5.0), 0, 4)];
-      if (all(greaterThanEqual(bit, ivec2(0))) && all(lessThan(bit, ivec2(5))) && ((glyph >> (bit.y * 5 + bit.x)) & 1) == 1)
-        col = blend(col, uInks[4], 0.9);
-    }
+  // The dither: dots one ink further, more of them as the shape gets stronger. Past 1, the gaps fill too.
+  if (uDither > 0.0) {
+    float weight = (smoothstep(0.16, 1.05, f.x) * 1.5 + (fbm(mid * 0.012 + 23.0) - 0.5) * 1.1) * smoothstep(0.14, 0.36, f.x) * uDither;
+    ivec2 sub = ivec2(floor(inside / uDot));
+    bool on = isDot ? b < weight : bayer8(cell + sub * ivec2(3, 5)) < weight - 1.0;
+    if (on) col = ink(vec2(f.x + 0.42, f.y));
   }
   // Dots on their own lose their colour: it is raised, and on a light page near-black ones take the hue they hide.
   float alone = 1.0 - smoothstep(0.6, 1.9, density);
@@ -178,7 +168,7 @@ void main() {
 const UNIFORMS = [
   "uPhoto", "uSize", "uOrigin", "uH", "uDpr", "uCell", "uDot", "uCover", "uFocus", "uLod",
   "uGrain", "uDensity", "uDir", "uReach", "uGround", "uT",
-  "uMelt", "uWarp", "uMean", "uAxis", "uAxis2", "uRange", "uSpread", "uInks", "uWeave",
+  "uMelt", "uWarp", "uMean", "uAxis", "uAxis2", "uRange", "uSpread", "uInks", "uDither",
 ] as const;
 
 type Loc = Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
@@ -272,8 +262,8 @@ export interface GrainFrame {
   melt: number;
   /** Ground, second ground, edge, core, light: 0–1 RGB. */
   inks: readonly RGB[];
-  /** Part of the width where the shape is set in glyphs. */
-  weave: readonly [number, number] | null;
+  /** How much of the shape is set in dots, 0–1. */
+  dither: number;
   /** Luminance of the page behind, 0–1. */
   ground: number;
   t: number;
@@ -318,7 +308,7 @@ export function renderGrain(ctx: CanvasRenderingContext2D, f: GrainFrame): boole
   gl.uniform3f(loc.uRange, ...stats.range);
   gl.uniform1f(loc.uSpread, stats.spread);
   gl.uniform3fv(loc.uInks, f.inks.flat());
-  gl.uniform2f(loc.uWeave, ...(f.weave ?? ([0, 0] as const)));
+  gl.uniform1f(loc.uDither, f.dither);
   gl.uniform1f(loc.uGround, f.ground);
   gl.uniform1f(loc.uT, f.t);
   gl.drawArrays(gl.TRIANGLES, 0, 3);

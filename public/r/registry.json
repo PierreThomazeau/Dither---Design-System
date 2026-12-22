@@ -105,7 +105,7 @@
       "name": "grain-image",
       "type": "registry:lib",
       "title": "Grain image",
-      "description": "An abstract image made from a photo: melted shapes, token colours, a light dither grain, part of it woven in pixel glyphs.",
+      "description": "An abstract image made from a photo: melted shapes, token colours, a light grain, and a shape set in dither.",
       "registryDependencies": [
         "utils",
         "@dither/dither"

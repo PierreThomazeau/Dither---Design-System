@@ -6,7 +6,6 @@ import { Bookmark02Icon, Delete02Icon, File02Icon, Link04Icon, MaximizeScreenIco
 import { photoLook, photoSrc, type PhotoName } from "@/components/site/photos";
 import { FileDrop } from "@/registry/dither/blocks/file-drop";
 import { Disintegrate } from "@/registry/dither/lib/disintegrate";
-import { DitherImage, type AbstractPresetName } from "@/registry/dither/lib/dither-image";
 import { GrainImage } from "@/registry/dither/lib/grain-image";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Button } from "@/registry/dither/ui/button";
@@ -14,21 +13,21 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { toast } from "@/registry/dither/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/registry/dither/ui/toggle-group";
 
-type F = { id: string; name: string; meta: string; kind: "image" | "doc"; preset?: AbstractPresetName; photo?: PhotoName; gone?: boolean; back?: boolean };
+type F = { id: string; name: string; meta: string; kind: "image" | "doc"; photo?: PhotoName; gone?: boolean; back?: boolean };
 
 const FILES: F[] = [
   { id: "f1", name: "Hero — Q4 launch.png", meta: "2.4 MB · Léa", kind: "image", photo: "anemones-meadow" },
-  { id: "f2", name: "Checkout flows.png", meta: "1.1 MB · Marc", kind: "image", preset: "lagoon" },
-  { id: "f3", name: "Brand palette.png", meta: "640 KB · Léa", kind: "image", preset: "prism" },
+  { id: "f2", name: "Checkout flows.png", meta: "1.1 MB · Marc", kind: "image", photo: "breeze" },
+  { id: "f3", name: "Brand palette.png", meta: "640 KB · Léa", kind: "image", photo: "leaves" },
   { id: "f4", name: "Sprint 24 retro.pdf", meta: "380 KB · Inès", kind: "doc" },
   { id: "f5", name: "Onboarding mood.png", meta: "3.0 MB · Tom", kind: "image", photo: "blossom" },
   { id: "f6", name: "Pricing research.pdf", meta: "1.8 MB · Marc", kind: "doc" },
 ];
 
-/** The picture of a file: an abstract image, from a photo or from the tokens alone. */
-function FileImage({ file, animated = false, className }: { file: F; animated?: boolean; className?: string }) {
-  if (file.photo) return <GrainImage src={photoSrc(file.photo)} alt={file.name} {...photoLook(file.photo)} className={className} />;
-  return <DitherImage preset={file.preset} animated={animated} className={className} />;
+/** The picture of a file: an abstract image made from a photo. */
+function FileImage({ file, className }: { file: F; className?: string }) {
+  if (!file.photo) return null;
+  return <GrainImage src={photoSrc(file.photo)} alt={file.name} {...photoLook(file.photo)} className={className} />;
 }
 
 /** An image and its viewer: no panel, the picture sits on the frosted page. */
@@ -42,7 +41,7 @@ function FileViewer({ file }: { file: F }) {
         </Button>
       </DialogTrigger>
       <DialogContent variant="bare" className="max-w-5xl sm:flex-row sm:items-center sm:gap-10">
-        <FileImage file={file} animated className="aspect-[4/5] max-h-[80dvh] w-full rounded-surface sm:w-3/5" />
+        <FileImage file={file} className="aspect-[4/5] max-h-[80dvh] w-full rounded-surface sm:w-3/5" />
         <div className="flex min-w-0 flex-col gap-6 sm:w-2/5">
           <div className="flex flex-col gap-2">
             <DialogTitle className="wrap-anywhere">{file.name}</DialogTitle>
