@@ -23,6 +23,7 @@ import CardInset from "./card-inset";
 import CardSizes from "./card-sizes";
 import ChartBullet from "./chart-bullet";
 import ChartCapacityBar from "./chart-capacity-bar";
+import ChartCarryover from "./chart-carryover";
 import ChartColumn from "./chart-column";
 import ChartCombo from "./chart-combo";
 import ChartDonut from "./chart-donut";
@@ -42,6 +43,7 @@ import ChartWaterfall from "./chart-waterfall";
 import ToastDemo from "./toast-demo";
 import ProgressDemo from "./progress-demo";
 import FileDropDemo from "./file-drop-demo";
+import FlowMapDemo from "./flow-map-demo";
 import MomentsDemo from "./moments-demo";
 import DevelopDemo from "./develop-demo";
 import DitherTextDemo from "./dither-text-demo";
@@ -82,6 +84,7 @@ import InputStates from "./input-states";
 import MaterialsDemo from "./materials-demo";
 import KanbanCardDemo from "./kanban-card-demo";
 import KbdDemo from "./kbd-demo";
+import LiftActionDemo from "./lift-action-demo";
 import MessageDemo from "./message-demo";
 import MessageVariants from "./message-variants";
 import MotionLiquid from "./motion-liquid";
@@ -149,6 +152,7 @@ export const examples: Record<string, ComponentType> = {
   "card-sizes": CardSizes,
   "chart-bullet": ChartBullet,
   "chart-capacity-bar": ChartCapacityBar,
+  "chart-carryover": ChartCarryover,
   "chart-column": ChartColumn,
   "chart-combo": ChartCombo,
   "chart-donut": ChartDonut,
@@ -168,6 +172,7 @@ export const examples: Record<string, ComponentType> = {
   "toast-demo": ToastDemo,
   "progress-demo": ProgressDemo,
   "file-drop-demo": FileDropDemo,
+  "flow-map-demo": FlowMapDemo,
   "moments-demo": MomentsDemo,
   "develop-demo": DevelopDemo,
   "dither-text-demo": DitherTextDemo,
@@ -208,6 +213,7 @@ export const examples: Record<string, ComponentType> = {
   "input-states": InputStates,
   "kanban-card-demo": KanbanCardDemo,
   "kbd-demo": KbdDemo,
+  "lift-action-demo": LiftActionDemo,
   "message-demo": MessageDemo,
   "message-variants": MessageVariants,
   "motion-liquid": MotionLiquid,

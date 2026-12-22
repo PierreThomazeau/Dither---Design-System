@@ -16,7 +16,20 @@ Every Dither chart follows the same grammar:
 
 <InstallCommand name="chart-kit" />
 
-Five charts use [Recharts](https://recharts.org) (Forecast Line, Stacked Area, Combo, Scatter, Response Curve); the others are plain HTML and SVG, so they render on the server.
+Three charts use [Recharts](https://recharts.org) (Stacked Area, Combo, Scatter); the others are plain HTML and SVG.
+
+## Density is a scale
+
+Carryover, Forecast Line, Response Curve and Sparkline share one scale, drawn by `DensityPlot`: from nothing, to more and more dots, to dots that join until the surface is solid. **Solid is all there, dots are what remains.**
+
+| Chart | Density says |
+|---|---|
+| [Carryover](/docs/charts/carryover-chart) | how much of the event is still there |
+| [Forecast Line](/docs/charts/forecast-chart) | how sure the forecast is |
+| [Response Curve](/docs/charts/response-curve) | what one more unit still brings |
+| Sparkline | how recent the value is |
+
+`ChartRail` puts draggable handles under a plot. Each one is a real slider, so the keyboard works too.
 
 ```tsx
 import { ChartCard, ChartLegend } from "@/components/charts/chart-kit";
