@@ -18,7 +18,7 @@ registry: grain-image
 import { GrainImage } from "@/lib/grain-image";
 
 <GrainImage src="/meadow.webp" alt="A meadow in the wind" className="aspect-[4/5]" />
-<GrainImage src="/meadow.webp" alt="" dissolve="left" reach={0.6} develop className="absolute inset-y-0 right-0 w-2/3" />
+<GrainImage src="/meadow.webp" alt="A meadow in the wind" dissolve="bottom" develop className="aspect-[4/3] rounded-field" />
 ```
 
 It fills its box: give it a size or an aspect ratio. The image must be on the same origin, or served with CORS.
@@ -33,9 +33,9 @@ It fills its box: give it a size or an aspect ratio. The image must be on the sa
 
 1. **The grain is the print, the density is the message.** The grain is light and the same on every photo. What tells something is the density: a photo that arrives, or an edge where it ends.
 2. **Nature, in movement.** Plants, sky, water, light, blurred by wind or by the camera. No people, no offices, no logo, no stock scene.
-3. **A photo opens or closes a page.** Hero, cover, sign-in, end of page, a file to look at. Never behind a table, a form or a chart.
-4. **Text sits on the page, not on the photo.** Let the edge dissolve before the text starts. A button on a photo is `variant="frost"`.
-5. **One edge dissolves**, the one next to the content. Inside a card, usually none.
+3. **A photo stays in an image frame.** A thumbnail, a cover in a card, a preview, a viewer. Never the background of a page, a hero or a footer, nor behind a table, a form or a chart.
+4. **No text on the photo.** The caption sits under the frame. A button on a photo is `variant="frost"`.
+5. **At most one edge dissolves**, inside the frame. Usually none.
 6. **Name the photographer**, on the page or on a credits page.
 
 ## Choose a photo
@@ -56,4 +56,4 @@ const canvas = await renderGrainImage(document.body, "/meadow.webp", 1600, 2000,
 
 ## Props
 
-<TypeTable type={{"src": {"type": "string"}, "alt": {"type": "string", "description": "Empty for a decorative photo."}, "grain": {"type": "number", "default": "0.5", "description": "Strength of the grain, 0 to 1."}, "density": {"type": "number", "default": "2", "description": "How much of the photo has arrived, 0 to 2."}, "dissolve": {"type": "\"none\" | \"top\" | \"right\" | \"bottom\" | \"left\"", "default": "\"none\"", "description": "The edge that dissolves into the page."}, "reach": {"type": "number", "default": "0.5", "description": "Share of the box that edge takes."}, "focus": {"type": "[x, y]", "default": "[0.5, 0.5]", "description": "Point kept in view when the photo is cropped, 0 to 1."}, "develop": {"type": "boolean", "default": "false", "description": "Develops out of its dots the first time it is seen (900ms)."}, "animated": {"type": "boolean", "default": "true", "description": "The dissolving edge drifts slowly."}, "priority": {"type": "boolean", "default": "false", "description": "Load at once, above the fold."}}} />
+<TypeTable type={{"src": {"type": "string"}, "alt": {"type": "string", "description": "Empty for a decorative photo."}, "grain": {"type": "number", "default": "0.5", "description": "Strength of the grain, 0 to 1."}, "density": {"type": "number", "default": "2", "description": "How much of the photo has arrived, 0 to 2."}, "dissolve": {"type": "\"none\" | \"top\" | \"right\" | \"bottom\" | \"left\"", "default": "\"none\"", "description": "The edge that dissolves into the page."}, "reach": {"type": "number", "default": "0.5", "description": "Share of the box that edge takes."}, "focus": {"type": "[x, y]", "default": "[0.5, 0.5]", "description": "Point kept in view when the photo is cropped, 0 to 1."}, "develop": {"type": "boolean", "default": "false", "description": "Develops out of its dots the first time it is seen (900ms)."}, "animated": {"type": "boolean", "default": "true", "description": "The dissolving edge drifts slowly."}, "priority": {"type": "boolean", "default": "false", "description": "Load at once, for a frame that shows without scrolling."}}} />

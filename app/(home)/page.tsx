@@ -2,10 +2,8 @@ import Link from "next/link";
 import { ArrowDown01Icon, ArrowRight01Icon, DollarCircleIcon, Share08Icon, Copy01Icon, Archive02Icon } from "@hugeicons/core-free-icons";
 
 import { Dither3D } from "@/components/site/dither-3d";
-import { DensityPhoto } from "@/components/site/density-photo";
 import { faqs } from "@/components/site/faq";
 import { LogoMark } from "@/components/site/logo";
-import { photoSrc } from "@/components/site/photos";
 import { appDescription } from "@/lib/shared";
 import registry from "@/registry.json";
 import { StatCard } from "@/registry/dither/blocks/stat-card";
@@ -15,7 +13,6 @@ import { ChartCard, ChartLegend } from "@/registry/dither/charts/chart-kit";
 import { ProgressBars } from "@/registry/dither/charts/progress-bars";
 import { AiGlow } from "@/registry/dither/lib/ai-glow";
 import { DitherFill } from "@/registry/dither/lib/dither";
-import { GrainImage } from "@/registry/dither/lib/grain-image";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Badge } from "@/registry/dither/ui/badge";
 import { Button } from "@/registry/dither/ui/button";
@@ -47,15 +44,14 @@ export default function HomePage() {
     <main className="flex flex-1 flex-col">
       {/* Hero */}
       <section className="relative isolate overflow-hidden">
-        {/* The photo dissolves before it reaches the text, which always sits on the page itself. */}
-        <GrainImage src={photoSrc("lilies")} alt="" focus={[0.5, 0.35]} dissolve="left" reach={0.6} develop priority className="absolute inset-y-0 right-0 -z-10 hidden w-[54%] lg:block xl:w-[62%]" />
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 pt-20 pb-12 md:pt-28 lg:pb-32">
+        <DitherFill shape="scatter" fade="bottom" className="inset-auto top-0 left-0 -z-10 h-[480px] w-full" />
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-4 pt-20 pb-16 md:pt-28">
           <Badge variant="tag">v0.2 · {counts.primitives + counts.blocks + counts.charts} components</Badge>
-          <h1 className="max-w-3xl font-heading text-5xl leading-[1.05] font-semibold tracking-tight md:text-7xl lg:max-w-xl">
-            <LogoMark className="mb-6 size-10 md:size-14" />
+          <h1 className="flex max-w-3xl flex-wrap items-center gap-x-4 font-heading text-5xl leading-[1.05] font-semibold tracking-tight md:text-7xl">
+            <LogoMark className="size-10 md:size-14" />
             The design system with a texture.
           </h1>
-          <p className="max-w-2xl text-lg text-muted-foreground lg:max-w-md">{appDescription} Free to use, by access code: copy the components, adapt them, ship them.</p>
+          <p className="max-w-2xl text-lg text-muted-foreground">{appDescription} Free to use, by access code: copy the components, adapt them, ship them.</p>
           <div className="flex flex-wrap items-center gap-2">
             <Button asChild size="lg">
               <Link href="/docs">
@@ -72,11 +68,10 @@ export default function HomePage() {
             npx shadcn add @dither/button
           </code>
         </div>
-        <GrainImage src={photoSrc("lilies")} alt="" focus={[0.5, 0.3]} dissolve="top" reach={0.55} develop priority className="h-96 w-full lg:hidden" />
       </section>
 
       {/* Bento of live components */}
-      <section aria-label="Live components" className="mx-auto mt-16 grid w-full max-w-6xl gap-4 px-4 md:grid-cols-6">
+      <section aria-label="Live components" className="mx-auto grid w-full max-w-6xl gap-4 px-4 md:grid-cols-6">
         <div className="md:col-span-4">
           <ChartCard
             title="Lead performance"
@@ -149,35 +144,6 @@ export default function HomePage() {
             <span className="text-sm text-muted-foreground">{label}</span>
           </div>
         ))}
-      </section>
-
-      {/* Nature and dither */}
-      <section className="mx-auto mt-20 flex w-full max-w-6xl flex-col gap-8 px-4">
-        <div className="flex flex-col gap-2">
-          <Eyebrow>Nature and dither</Eyebrow>
-          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">From the first dot to the whole photo.</h2>
-          <p className="max-w-2xl text-muted-foreground">Density says how much has arrived, for a photo as for data. Move the slider to let this meadow in.</p>
-        </div>
-        <DensityPhoto />
-        <div className="grid gap-4 md:grid-cols-3">
-          {(
-            [
-              { name: "blossom", title: "Printed", text: "A light grain of system dots. Between them, the photo stays sharp.", alt: "Pink blossom moving in front of a teal sky", dissolve: "none", focus: [0.5, 0.45] },
-              { name: "willow", title: "Dissolved", text: "One edge breaks into dots and becomes the page.", alt: "Willow branches in the wind under a blue sky", dissolve: "bottom", focus: [0.6, 0.15] },
-              { name: "leaves", title: "Developed", text: "The photo grows out of its dots the first time you see it.", alt: "Green and yellow leaves, blurred by movement", dissolve: "none", focus: [0.5, 0.5] },
-            ] as const
-          ).map((p) => (
-            <div key={p.name} className="flex flex-col gap-1 rounded-surface bg-background-muted p-1">
-              <div className="overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-background shadow-xs">
-                <GrainImage src={photoSrc(p.name)} alt={p.alt} focus={[...p.focus]} dissolve={p.dissolve} reach={0.6} develop={p.title === "Developed"} className="aspect-[4/5] w-full" />
-              </div>
-              <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
-                <h3 className="text-sm font-semibold">{p.title}</h3>
-                <p className="text-sm text-muted-foreground">{p.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* Dither in 3D */}
