@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/site/logo";
-import { DitherFill } from "@/registry/dither/lib/dither";
+import { photoSrc } from "@/components/site/photos";
+import { GrainImage } from "@/registry/dither/lib/grain-image";
 import { gitConfig, version } from "@/lib/shared";
 
 const columns = [
@@ -34,10 +35,7 @@ const columns = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative isolate mt-16 overflow-hidden border-t">
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-24 opacity-70">
-        <DitherFill shape="cloud" seed={11} fade="top" />
-      </div>
+    <footer className="mt-16 border-t">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 md:grid-cols-[1.5fr_repeat(3,1fr)]">
         <div className="flex flex-col gap-3">
           <Logo />
@@ -55,6 +53,8 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
+      {/* The page ends in the leaves. */}
+      <GrainImage src={photoSrc("leaves")} alt="" focus={[0.5, 0.3]} dissolve="top" reach={0.8} className="h-56 w-full md:h-80" />
     </footer>
   );
 }

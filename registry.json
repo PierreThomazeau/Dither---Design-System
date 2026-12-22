@@ -102,6 +102,26 @@
       ]
     },
     {
+      "name": "grain-image",
+      "type": "registry:lib",
+      "title": "Grain image",
+      "description": "A photo with a light dither grain: 1px dots print it, one edge dissolves into the page, and it can develop out of its dots.",
+      "registryDependencies": [
+        "utils",
+        "@dither/dither"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/lib/grain-image.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-gl.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "voice-glow",
       "type": "registry:lib",
       "title": "Voice glow",

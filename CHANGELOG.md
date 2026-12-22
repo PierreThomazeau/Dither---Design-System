@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 · 2026-12-22
+
+Nature and dither: photos join the system, with a light grain (docs: foundations/photos).
+
+- `GrainImage`: a photo printed in 1px dots on the 2px grid, the photo left sharp between them. One edge can dissolve into the page, and the photo can develop out of its dots. `renderGrainImage` exports a still.
+- The landing opens on a photo that dissolves into the page and shows the density scale on another. The footer ends in leaves.
+- Showcase, Files: two of the images are photos.
+- Materials: photo is the fourth material, and the one place where dither is a texture.
+- Photo credits on `/license`. The photos are not in the registry.
+
 ## 0.4.1 · 2026-12-22
 
 - The accent (`brand`) goes from indigo to violet: `#7c3aed` in light mode, `#a78bfa` in dark mode. Checked Checkbox, Radio Group and Switch, the brand Badge and Alert, the drop zone and the AI glow follow. Chart colours don't change.

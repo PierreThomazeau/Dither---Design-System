@@ -6,13 +6,14 @@ status: stable
 
 <ComponentPreview name="materials-demo" stacked />
 
-## Three materials, three jobs
+## Four materials, four jobs
 
 | Material | Means | Where |
 |---|---|---|
 | **Solid** | It rests on the page, or it is the main thing to look at | Cards, fields, tables, Side Panel, Dialog / Sheet / Drawer panels, every primary button |
 | **Frost** | It floats, and what is behind still matters | Popover, Dropdown Menu, Select, Combobox, Date Picker, Toast, the page behind a modal, buttons on an image |
 | **Dither** | A state: remaining, loading, uncertain | Tracks, skeletons, forecasts, uploads. Never a background material |
+| **Photo** | Nature: it opens or closes a page | Hero, cover, sign-in, end of page, a file to look at. Always with its grain, see [Photos](/docs/foundations/photos) |
 
 Pixels are not a material: they are how a surface arrives, leaves or reacts to the pointer. Solid and frost use the same ones.
 
@@ -25,6 +26,8 @@ Pixels are not a material: they are how a surface arrives, leaves or reacts to t
 5. **Fields and tags stay solid.** You read and type in them. Tooltips and tags are too small for a blur to show.
 6. **Readable over anything.** Text on frost keeps 4.5:1 with black, white or any colour behind. The tint does that work, not the blur: don't lower it.
 7. **The veil is dark in both modes.** It steps the page back and keeps its colours.
+
+8. **On a photo, the grain is the print.** It is the one place where dither is a texture: light, and the same on every photo. Its density still tells a state: a photo that arrives, or an edge where it ends.
 
 ## Which one?
 
