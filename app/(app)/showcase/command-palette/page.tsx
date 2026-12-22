@@ -27,7 +27,7 @@ export default function CommandPaletteScreen() {
           </div>
           <div className="h-72 rounded-surface border bg-surface" />
         </div>
-        <div className="absolute inset-0 flex items-start justify-center rounded-b-body bg-woodsmoke-950/40 px-4 pt-[12vh] backdrop-blur-[2px]">
+        <div className="absolute inset-0 flex items-start justify-center rounded-b-body frost-veil px-4 pt-[12vh]">
           <div className="w-full max-w-lg overflow-hidden rounded-body border bg-surface shadow-xl">
             <Command className="rounded-none border-0 shadow-none">
               <CommandInput placeholder="Search or jump to…" />

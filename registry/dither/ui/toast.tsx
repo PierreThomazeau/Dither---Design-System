@@ -126,7 +126,7 @@ function ToastCard({ item }: { item: ToastItem }) {
       duration={duration}
       onOpenChange={(open) => !open && dismiss(item.id)}
       className={cn(
-        "group/toast relative isolate flex w-full items-start gap-3 overflow-hidden rounded-field border bg-surface p-4 pr-10 shadow-popover outline-none focus-visible:shadow-focus",
+        "group/toast relative isolate flex w-full items-start gap-3 overflow-hidden frost rounded-field border p-4 pr-10 shadow-popover outline-none focus-visible:shadow-focus",
         // Enter / exit as transitions (not keyframes): toasts come in bursts, and a transition retargets mid-way.
         // It appears / goes through its real shape (shape-erode); the slide stays a transition.
         "transition-[translate,scale] duration-300 ease-(--motion-open-ease) starting:translate-y-3 starting:scale-95",

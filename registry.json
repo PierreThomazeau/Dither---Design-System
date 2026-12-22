@@ -46,6 +46,11 @@
           "path": "styles/inks.css",
           "type": "registry:file",
           "target": "styles/dither/inks.css"
+        },
+        {
+          "path": "styles/frost.css",
+          "type": "registry:file",
+          "target": "styles/dither/frost.css"
         }
       ]
     },

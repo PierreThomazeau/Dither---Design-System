@@ -1,0 +1,63 @@
+---
+title: Materials
+description: "Solid holds the content, frost floats above it, dither tells its state. One question picks the material: does it rest on the page, or float over it?"
+status: stable
+---
+
+<ComponentPreview name="materials-demo" stacked />
+
+## Three materials, three jobs
+
+| Material | Means | Where |
+|---|---|---|
+| **Solid** | It rests on the page, or it is the main thing to look at | Cards, fields, tables, Side Panel, Dialog / Sheet / Drawer panels, every primary button |
+| **Frost** | It floats, and what is behind still matters | Popover, Dropdown Menu, Select, Combobox, Date Picker, Toast, the page behind a modal, buttons on an image |
+| **Dither** | A state: remaining, loading, uncertain | Tracks, skeletons, forecasts, uploads. Never a background material |
+
+Pixels are not a material: they are how a surface arrives, leaves or reacts to the pointer. Solid and frost use the same ones.
+
+## The rules
+
+1. **Frost only floats.** Nothing that rests on the page is frosted. With nothing behind it, frost is only a grey surface.
+2. **One layer of frost.** Either the panel is frosted, or the page behind it, never both. A menu is frost on a sharp page; a dialog is solid on a frosted page.
+3. **No frost on frost.** A button inside a frosted panel gets a tint, not a second blur. The classes do it by themselves.
+4. **The main action stays solid.** On frost, the primary button is the only opaque shape, so it is found first. The others are `variant="frost"`.
+5. **Fields and tags stay solid.** You read and type in them. Tooltips and tags are too small for a blur to show.
+6. **Readable over anything.** Text on frost keeps 4.5:1 with black, white or any colour behind. The tint does that work, not the blur: don't lower it.
+7. **The veil is dark in both modes.** It steps the page back and keeps its colours.
+
+## Which one?
+
+| You are making… | Use |
+|---|---|
+| A small panel attached to a trigger | `frost` (Popover, menus and Select have it) |
+| A focused task over the page | Dialog, Sheet or Drawer: solid panel, frosted page |
+| An image or a file to look at | `<DialogContent variant="bare">`: no panel, the content on a deeper veil |
+| A secondary action on an image or on the veil | `<Button variant="frost">` |
+| A secondary action on the page | `outline`, `secondary` or `ghost`, not frost |
+| Several actions floating on an image | `<ButtonGroup variant="frost">` |
+
+## On an image
+
+<ComponentPreview name="button-frost" stacked />
+
+## On the veil
+
+<ComponentPreview name="dialog-bare" />
+
+## Classes and tokens
+
+`styles/frost.css` ships with the theme.
+
+| Class | Tint | Blur |
+|---|---|---|
+| `frost` | `--frost`, surface at 78 % | `--frost-blur` 24px |
+| `frost-control` | `--frost-control`, surface at 64 %; on frost or on the veil, 12 % of the text colour | `--frost-blur-control` 12px, none on frost |
+| `frost-veil` | `--frost-veil`, near-black at 48 % | `--frost-blur-veil` 32px |
+| `frost-veil-deep` | `--frost-veil-deep`, near-black at 72 % | `--frost-blur-veil` 32px |
+
+Inside `frost`, `border`, `hover`, `background-muted` and `muted-foreground` switch to values made for it: menu hovers, separators and secondary text need nothing special. Content placed straight on the veil takes `dark on-veil`.
+
+## Less transparency
+
+With the system's "Reduce transparency", or in a browser without `backdrop-filter`, panels and buttons turn solid and the deep veil turns almost opaque. `pnpm qa:frost` checks the contrast and this fallback.

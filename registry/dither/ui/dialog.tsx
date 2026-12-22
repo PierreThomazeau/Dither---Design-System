@@ -24,12 +24,15 @@ function DialogClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) 
   return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
 }
 
-function DialogOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+/** The page behind, frosted. `deep` is darker: for content that sits on it without a panel. */
+function DialogOverlay({ className, deep = false, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay> & { deep?: boolean }) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-woodsmoke-950/40 backdrop-blur-[2px]",
+        "fixed inset-0 z-50",
+        // Deep: stays until the content has eroded, its text is only readable on the veil.
+        deep ? "frost-veil-deep data-[state=closed]:[--tw-animation-duration:calc(340ms*var(--pixel-slow,1))]!" : "frost-veil",
         "motion-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
         className,
       )}
@@ -55,31 +58,39 @@ function OverlayCloseButton({ className }: { className?: string }) {
   );
 }
 
+/**
+ * default: a solid panel on the frosted page. bare: no panel, the content sits on the veil itself
+ * (image viewer); it is always dark, whatever the theme. Use <Button variant="frost"> for its secondary actions.
+ */
 function DialogContent({
   className,
   children,
+  variant = "default",
   showCloseButton = true,
   ref,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean }) {
+}: React.ComponentProps<typeof DialogPrimitive.Content> & { showCloseButton?: boolean; variant?: "default" | "bare" }) {
+  const bare = variant === "bare";
   // Born from its trigger as a spray of pixels, back into it when it closes.
   const burst = usePixelBurst(ref);
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay deep={bare} />
       <DialogPrimitive.Content
         ref={burst}
         data-slot="dialog-content"
+        data-variant={variant}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto",
-          "rounded-body border bg-surface p-6 text-foreground shadow-xl outline-none",
+          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto",
+          "rounded-body text-foreground outline-none",
+          bare ? "dark on-veil max-w-4xl p-2 max-sm:pt-14" : "max-w-md border bg-surface p-6 shadow-xl",
           "pixel-overlay",
           className,
         )}
         {...props}
       >
         {children}
-        {showCloseButton ? <OverlayCloseButton /> : null}
+        {showCloseButton ? <OverlayCloseButton className={bare ? "frost-control text-foreground" : undefined} /> : null}
       </DialogPrimitive.Content>
     </DialogPortal>
   );

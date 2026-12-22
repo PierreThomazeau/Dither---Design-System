@@ -71,13 +71,13 @@ export default async function ShowcaseIndex() {
                 />
                 {s.moments ? <Badge variant="tag" className="absolute top-3 left-3">Moments</Badge> : null}
                 {locked ? (
-                  <span className="absolute top-2.5 right-2.5 flex h-7 items-center gap-1.5 rounded-full border bg-surface px-2.5 text-xs font-medium text-muted-foreground">
+                  <span className="absolute top-2.5 right-2.5 flex h-7 items-center gap-1.5 frost-control rounded-full px-2.5 text-xs font-medium">
                     <Icon icon={SquareLock02Icon} className="size-3.5" />
                     Access code
                   </span>
                 ) : (
-                  <span className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-full border bg-surface">
-                    <Icon icon={ArrowUpRight01Icon} className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <span className="absolute top-2.5 right-2.5 flex size-7 items-center justify-center rounded-full frost-control">
+                    <Icon icon={ArrowUpRight01Icon} className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 )}
               </div>
