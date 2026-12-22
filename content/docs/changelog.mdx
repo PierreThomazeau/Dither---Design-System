@@ -18,6 +18,20 @@ One scale of density for curves, links and gestures: solid is all there, dots ar
 - HTML charts: axis values sit on their gridline (they were drawn about 15px too high).
 - Showcase: Release planner, Pay suppliers, Connections.
 
+## 0.7.2 · 2026-12-22
+
+The accent and the chart colours come from the images of the system: periwinkle, orange, lilac, mint, teal.
+
+- Accent (`brand`): periwinkle, `#3a6bcf` in light mode and `#7da7f2` in dark mode, instead of violet. It is no longer the same colour as `informative`.
+- Charts: `chart-1` is the accent, `chart-2` mint, `chart-3` lilac, `chart-4` orange, `chart-5` teal. Dark mode takes the tones of the images; light mode takes deeper ones. The five stay apart for red- and green-blind readers.
+- Images keep their look: `GrainImage` and `DitherImage` read their own inks, `--image-*`.
+- The success signature runs through the five chart colours.
+- **Update the theme with the components** (`npx shadcn add @dither/theme`): both need the new `--image-*` variables.
+
+## 0.7.1 · 2026-12-22
+
+- Showcase, Sign in: the picture is made from a photo, like the others.
+
 ## 0.7.0 · 2026-12-22
 
 Nature and dither: photos join the system, made abstract, with a light grain ([Photos](/docs/foundations/photos)).

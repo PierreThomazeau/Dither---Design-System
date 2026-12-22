@@ -27,7 +27,7 @@ const PREFS_KEY = "dither-moments";
 const DEFAULT_PREFS: MomentPrefs = { sound: false, haptics: true, motion: "normal", density: "comfortable" };
 
 /** The success signature: the chart colours, in order. Sweeps, toasts and the companion share it. */
-export const SIGNATURE_STOPS = ["--chart-1", "--chart-3", "--chart-4", "--positive", "--chart-2"] as const;
+export const SIGNATURE_STOPS = ["--chart-1", "--chart-3", "--chart-4", "--chart-2", "--chart-5"] as const;
 
 export function getMomentPrefs(): MomentPrefs {
   if (typeof window === "undefined") return DEFAULT_PREFS;
