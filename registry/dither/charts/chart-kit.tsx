@@ -195,7 +195,7 @@ export function HtmlPlot({
     <div className={cn("relative mt-6 flex gap-2", className)} style={{ height }}>
       <div className="relative w-8 shrink-0 font-mono text-[11px] text-muted-foreground tabular">
         {ticks.map((t) => (
-          <span key={t} className="absolute right-0 -translate-y-1/2" style={{ bottom: `${(t / max) * 100}%` }}>
+          <span key={t} className="absolute right-0 translate-y-1/2" style={{ bottom: `${(t / max) * 100}%` }}>
             {format(t)}
           </span>
         ))}

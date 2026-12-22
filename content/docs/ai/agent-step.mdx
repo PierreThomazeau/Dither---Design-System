@@ -24,6 +24,8 @@ import { AgentStep, AgentSteps } from "@/components/blocks/agent-step";
 </AgentSteps>
 ```
 
+A thread joins the steps: solid once a step is done, thinning ahead while it runs, a few dots while it waits.
+
 ## Props
 
 <TypeTable type={{"status": {"type": "\"done\" | \"running\" | \"queued\"", "default": "\"queued\""}, "title": {"type": "ReactNode", "required": true}, "detail": {"type": "ReactNode", "description": "Tool, query or file, in mono."}}} />

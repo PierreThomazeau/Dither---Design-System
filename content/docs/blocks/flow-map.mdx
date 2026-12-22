@@ -1,0 +1,59 @@
+---
+title: Flow Map
+description: "What goes where, and how much. Movable cards joined by dither links: the denser the link, the more goes through it."
+status: beta
+variants: 3
+props: 5
+registry: flow-map
+---
+
+<ComponentPreview name="flow-map-demo" stacked />
+
+## Installation
+
+<InstallCommand name="flow-map" />
+
+## Usage
+
+```tsx
+import { FlowMap, FlowNode, FlowPort } from "@/components/blocks/flow-map";
+
+<FlowMap
+  label="Data connections"
+  links={[
+    { id: "a", from: "payments", to: "agent/payments", volume: 0.9, label: "1,840 / h" },
+    { id: "b", from: "inbox", to: "agent/inbox", blocked: true, tone: "destructive", label: "Access expired" },
+  ]}
+>
+  <FlowNode id="payments" x={0} y={16} label="Payments">…</FlowNode>
+  <FlowNode id="inbox" x={0} y={140} label="Support inbox">…</FlowNode>
+  <FlowNode id="agent" x={1} y={60} label="Atlas agent">
+    <FlowPort id="payments">Payments</FlowPort>
+    <FlowPort id="inbox">Inbox</FlowPort>
+  </FlowNode>
+</FlowMap>
+```
+
+## How to read it
+
+- **Density is traffic.** More `volume`, more dots and more packets. They never go faster.
+- **Movement is real traffic.** A link with `volume={0}` or `blocked` stands still.
+- **Blocked** dissolves half way. Once fixed, the dots run through to the end.
+
+## Interaction
+
+Drag a card, or focus it and use the arrow keys. Buttons, switches and links inside keep working. Under `minWidth`, the map scrolls sideways.
+
+## Guidelines
+
+- Highlight one link at most; `destructive` only for a problem, with a `label` that names it.
+- Give each link a `description`: the drawing is hidden from screen readers.
+- Up to about ten links. Beyond that, a table reads better.
+
+## Props
+
+<TypeTable type={{"links": {"type": "FlowLink[]", "required": true, "description": "{ id; from; to; volume?; tone?; blocked?; label?; description? }. from / to: \"node\" or \"node/port\"."}, "label": {"type": "string", "required": true, "description": "Accessible name of the map."}, "height": {"type": "number", "default": "400"}, "minWidth": {"type": "number", "default": "640"}, "children": {"type": "FlowNode[]"}}} />
+
+### FlowNode
+
+<TypeTable type={{"id": {"type": "string", "required": true}, "x": {"type": "number", "required": true, "description": "Start position, share of the free width: 0 = left edge, 1 = right edge."}, "y": {"type": "number", "required": true, "description": "Start position, px."}, "label": {"type": "string", "required": true}, "fixed": {"type": "boolean", "default": "false"}}} />

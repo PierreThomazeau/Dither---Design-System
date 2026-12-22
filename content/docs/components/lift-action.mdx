@@ -1,0 +1,56 @@
+---
+title: Lift Action
+description: "A commitment made by hand. Lift the handle out of the pool until its neck snaps, let go to confirm. Let go earlier and nothing happened."
+status: beta
+variants: 1
+props: 9
+registry: lift-action
+---
+
+<ComponentPreview name="lift-action-demo" />
+
+## Installation
+
+<InstallCommand name="lift-action" />
+
+## Usage
+
+```tsx
+import { LiftAction } from "@/components/ui/lift-action";
+
+<LiftAction
+  label="Lift to pay"
+  armedLabel="Let go to pay"
+  pendingLabel="Sending €2,400 to Studio Kern"
+  onAction={pay}
+  success={<Receipt />}
+>
+  <Summary />
+</LiftAction>
+```
+
+It has no surface of its own: put it in a card, a Dialog or a Drawer.
+
+## How it moves
+
+1. **Lift**: a neck of pixels holds the handle to its pool, and a grey tide of dither rises with the hand.
+2. **Armed**: the neck snaps and the signature colours spread through the tide. Going back down disarms it.
+3. **Let go**: the handle leaves, then comes apart into dots while `onAction` runs.
+4. **Done**: the dots are solid again, the success wave crosses once, moment `success`.
+5. **Refused**: the handle falls back into the pool with `errorLabel`, moment `error`.
+
+## Without dragging
+
+- Press and hold, with the pointer, Enter or Space: the handle lifts by itself in about a second. Let go once it is armed. Escape cancels.
+- A screen reader's click confirms at once: the button's name says what it does.
+- Reduced motion: same steps, without the tide or the flight.
+
+## Guidelines
+
+- For the rare action that can't be undone: a payment, a signature, a publication. For the rest, use a [Button](/docs/components/button) or an [Action Button](/docs/components/action-button).
+- One per view. Show what is being confirmed above it, in full.
+- `onAction` returns a promise. Reject it to give the handle back.
+
+## Props
+
+<TypeTable type={{"children": {"type": "ReactNode", "required": true, "description": "What is being confirmed."}, "onAction": {"type": "() => Promise<unknown>", "required": true}, "label": {"type": "string", "required": true}, "armedLabel": {"type": "string", "required": true}, "pendingLabel": {"type": "string", "required": true, "description": "The sentence shown while the work runs."}, "success": {"type": "ReactNode", "required": true, "description": "Shown under the check."}, "errorLabel": {"type": "string", "default": "\"It didn’t go through. Lift to try again\""}, "icon": {"type": "ReactNode", "default": "arrow up"}, "resetKey": {"type": "unknown", "description": "Change it to start over."}}} />
