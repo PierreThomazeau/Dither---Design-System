@@ -3,7 +3,7 @@
 import * as React from "react";
 
 import { reducedMotion, sdRoundRect, shapeOf, type RoundRect } from "@/registry/dither/lib/pixel-shape";
-import { erodeElement } from "@/registry/dither/lib/shape-erode";
+import { erodeElement, isEroding } from "@/registry/dither/lib/shape-erode";
 
 
 /* ------------------------------------------------------------------ *
@@ -46,7 +46,6 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 
 type Particle = { sx: number; sy: number; tx: number; ty: number; cx: number; cy: number; delay: number; size: number; color: string };
 
-/** Plays one burst between two rects (viewport px). `open`: trigger → panel; `close`: panel → trigger. */
 /** Same scale as moments' motionFactor (reduced 0, calm 0.7, normal 1, expressive 1.35), kept local so
  *  overlays don't pull the whole moments lib. */
 function motionFactor(): number {
@@ -55,6 +54,7 @@ function motionFactor(): number {
   return m === "calm" ? 0.7 : m === "expressive" ? 1.35 : 1;
 }
 
+/** Plays one burst between two rects (viewport px). `open`: trigger → panel; `close`: panel → trigger. Returns a stop. */
 export function pixelBurst({ trigger, panel, shape, colors, mode, duration = mode === "open" ? 420 : 380 }: { trigger: DOMRect; panel: DOMRect; shape?: RoundRect; colors: string[]; mode: "open" | "close"; duration?: number }) {
   const factor = motionFactor();
   if (factor === 0 || typeof document === "undefined") return;
@@ -96,6 +96,7 @@ export function pixelBurst({ trigger, panel, shape, colors, mode, duration = mod
   }
   const total = duration * factor;
   const t0 = performance.now();
+  let raf = 0;
   const frame = (now: number) => {
     const k = (now - t0) / total;
     ctx.clearRect(left, top, W, H);
@@ -112,10 +113,14 @@ export function pixelBurst({ trigger, panel, shape, colors, mode, duration = mod
       ctx.fillRect(Math.round(x), Math.round(y), p.size, p.size);
     }
     ctx.globalAlpha = 1;
-    if (k < 1) requestAnimationFrame(frame);
+    if (k < 1) raf = requestAnimationFrame(frame);
     else canvas.remove();
   };
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
+  return () => {
+    cancelAnimationFrame(raf);
+    canvas.remove();
+  };
 }
 
 function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
@@ -125,56 +130,123 @@ function setRef<T>(ref: React.Ref<T> | undefined, value: T | null) {
 
 const HIDDEN = "linear-gradient(transparent, transparent)";
 
+interface Panel {
+  watch: () => void;
+  unwatch: () => void;
+}
+const panels = new WeakMap<HTMLElement, Panel>();
+
 /**
- * Watches one panel. Opening: hidden at once, then it grows out of the trigger's mouth through its
- * real shape (erodeElement "in", from that point) while the pixels jet out of the trigger onto it.
+ * One panel. Opening: hidden at once, then it grows out of the trigger's mouth through its real
+ * shape (erodeElement "in", from that point) while the pixels jet out of the trigger onto it.
  * Closing (Radix sets data-state="closed" and waits for the `pixel-overlay` hold): it erodes back
- * toward the mouth and the pixels fly home. No trigger (a tooltip with no link): from its contour.
+ * toward the mouth and the pixels fly home. No trigger: from its contour. Turned around half way
+ * (closed while opening, reopened while closing): the same erosion goes back from where it stands.
  */
-function attachBurst(el: HTMLElement): MutationObserver {
-  const triggerOf = () =>
-    el.id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(el.id)}"], [aria-describedby~="${CSS.escape(el.id)}"]`) : null;
+function panelOf(el: HTMLElement): Panel {
+  const known = panels.get(el);
+  if (known) return known;
+
+  // Radix links the trigger to the panel only while open: remember it for the way back.
+  let trigger: HTMLElement | null = null;
+  const triggerRect = () => {
+    const linked = el.id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(el.id)}"], [aria-describedby~="${CSS.escape(el.id)}"]`) : null;
+    trigger = linked ?? trigger;
+    const r = trigger?.isConnected ? trigger.getBoundingClientRect() : null;
+    return r && r.width && r.height ? r : null;
+  };
   const mouth = (t: DOMRect, r: DOMRect) => ({
     x: Math.min(r.right - 1, Math.max(r.left + 1, t.left + t.width / 2)),
     y: r.top >= t.top + t.height / 2 ? r.top : r.bottom,
   });
-  let last: DOMRect | null = null;
-  if (!reducedMotion()) {
-    el.style.maskImage = HIDDEN;
-    el.style.webkitMaskImage = HIDDEN;
-  }
-  requestAnimationFrame(() => {
-    if (el.getAttribute("data-state") === "closed") return;
-    const t = triggerOf()?.getBoundingClientRect();
-    last = el.getBoundingClientRect();
-    void erodeElement(el, { mode: "in", duration: 380, from: t ? mouth(t, last) : "contour", anchor: "grow", strays: 0, shape: el });
-    if (t) pixelBurst({ trigger: t, panel: last, shape: shapeOf(el), colors: shadesOf(el), mode: "open" });
-  });
-  const mo = new MutationObserver(() => {
-    if (el.getAttribute("data-state") !== "closed") return;
-    const t = triggerOf()?.getBoundingClientRect();
+  const isOpen = () => el.getAttribute("data-state") !== "closed";
+
+  let open = false; // the last state played
+  let entering = 0; // hidden, waiting for the frame that starts the entrance
+  let stopBurst: (() => void) | undefined;
+
+  const play = (mode: "in" | "out") => {
+    const turned = isEroding(el);
+    const t = triggerRect();
     const r = el.getBoundingClientRect();
-    void erodeElement(el, { mode: "out", duration: 340, from: t ? mouth(t, r) : "contour", anchor: "grow", strays: 0, shape: el });
-    if (t) pixelBurst({ trigger: t, panel: last ?? r, shape: shapeOf(el), colors: shadesOf(el), mode: "close" });
-  });
-  mo.observe(el, { attributes: true, attributeFilter: ["data-state"] });
-  return mo;
+    stopBurst?.();
+    stopBurst = undefined;
+    void erodeElement(el, { mode, duration: mode === "in" ? 380 : 340, from: t ? mouth(t, r) : "contour", anchor: "grow", strays: 0, shape: el });
+    if (t && !turned) stopBurst = pixelBurst({ trigger: t, panel: r, shape: shapeOf(el), colors: shadesOf(el), mode: mode === "in" ? "open" : "close" });
+  };
+
+  const sync = () => {
+    if (isOpen() === open) return;
+    open = !open;
+    if (!open) {
+      // Closed before its first frame: it was never seen, it stays hidden.
+      if (entering) {
+        cancelAnimationFrame(entering);
+        entering = 0;
+      } else play("out");
+      return;
+    }
+    triggerRect();
+    if (isEroding(el)) return play("in");
+    if (!reducedMotion()) {
+      el.style.maskImage = HIDDEN;
+      el.style.webkitMaskImage = HIDDEN;
+    }
+    entering = requestAnimationFrame(() => {
+      entering = 0;
+      play("in");
+    });
+  };
+
+  // A closing panel is still on screen but no longer answers: a double click must not choose twice.
+  const swallow = (e: Event) => {
+    if (isOpen()) return;
+    if (e instanceof KeyboardEvent && e.key !== "Enter" && e.key !== " ") return;
+    if (e.type === "pointerup" && !(e.target as Element).closest("[role^=menuitem], [role=option]")) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  for (const type of ["click", "pointerup", "keydown"]) el.addEventListener(type, swallow, true);
+
+  const mo = new MutationObserver(sync);
+  const panel: Panel = {
+    // Refs can detach and attach again on a render: nothing replays unless the state changed.
+    watch: () => {
+      mo.observe(el, { attributes: true, attributeFilter: ["data-state"] });
+      sync();
+    },
+    unwatch: () => mo.disconnect(),
+  };
+  panels.set(el, panel);
+  return panel;
 }
 
 /**
  * Ref for a Radix overlay panel (Select, Dropdown Menu, Popover content): bursts out of its trigger
  * when it opens, back into it when it closes. The panel grows / erodes through its real shape (lib
  * shape-erode); the `pixel-overlay` class only holds it on screen while it erodes, so Radix waits.
+ * `own`: a second ref to the panel, for the component itself.
  */
-export function usePixelBurst<T extends HTMLElement>(forwarded?: React.Ref<T>) {
-  const observer = React.useRef<MutationObserver | null>(null);
+export function usePixelBurst<T extends HTMLElement>(forwarded?: React.Ref<T>, own?: React.RefObject<T | null>) {
+  const watched = React.useRef<Panel | null>(null);
   return React.useCallback(
     (el: T | null) => {
       setRef(forwarded, el);
-      observer.current?.disconnect();
-      observer.current = null;
-      if (el) observer.current = attachBurst(el);
+      setRef(own, el);
+      watched.current?.unwatch();
+      watched.current = el ? panelOf(el) : null;
+      watched.current?.watch();
     },
-    [forwarded],
+    [forwarded, own],
   );
+}
+
+/**
+ * For onPointerDownOutside of a menu that opens on pointerdown (Dropdown Menu, Select). Pressing the
+ * trigger while the panel is still closing reopens it, then the same press reaches the panel as a
+ * press outside and would close it again: keep it open.
+ */
+export function keepReopened(event: { target: EventTarget | null; preventDefault: () => void }, panel: HTMLElement | null) {
+  const trigger = event.target instanceof Element ? event.target.closest("[aria-controls]") : null;
+  if (panel?.id && trigger?.getAttribute("aria-controls") === panel.id) event.preventDefault();
 }
