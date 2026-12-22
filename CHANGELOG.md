@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 · 2026-12-22
+
+- New block **Lens Gate**: the opening of a sign-in screen. A glass lens rests on a dither horizon; pull it up (or press it, or Enter) and it magnifies what it passes over, the wordmark thins out to dots, then the lens turns solid and grows into the card. Let go too early and it falls back. Nothing renders at rest or once open; "Reduce motion" and browsers without WebGL2 get the card directly.
+- Its horizon takes a photo (`image`): seen through a light dither grain, clean inside the lens. Without one it is drawn in the chart colours.
+- Showcase, Sign in: one screen instead of two columns, opened by the Lens Gate over a photo of anemones (Eugene Golovesov, Unsplash). The dither image and the quote on the left are gone.
+
 ## 0.4.1 · 2026-12-22
 
 - The accent (`brand`) goes from indigo to violet: `#7c3aed` in light mode, `#a78bfa` in dark mode. Checked Checkbox, Radio Group and Switch, the brand Badge and Alert, the drop zone and the AI glow follow. Chart colours don't change.

@@ -2,6 +2,7 @@
   "title": "Blocks",
   "pages": [
     "file-drop",
+    "lens-gate",
     "stat-card",
     "gauge",
     "usage-meter",

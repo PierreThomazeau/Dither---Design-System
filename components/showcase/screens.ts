@@ -23,7 +23,7 @@ export const screens: { slug: string; title: string; description: string; worksp
   { slug: "planning", title: "Planning", description: "Week calendar of rituals and time in meetings.", workspace: "Northwind Studio", category: "workflows" },
   { slug: "copilot-chat", title: "Copilot chat", description: "Agent run with reasoning, steps, sources and the companion.", workspace: "Atlas Copilot", category: "ai" },
   { slug: "command-palette", title: "Command palette", description: "The ⌘K palette open over the dashboard.", workspace: "Northwind Studio", category: "ai" },
-  { slug: "sign-in", title: "Sign in", description: "Email, one-time code, then the welcome develops in the signature.", workspace: "Northwind Studio", category: "account", moments: true },
+  { slug: "sign-in", title: "Sign in", description: "Pull the lens up from the horizon: it becomes the sign-in card. Then a one-time code and the welcome.", workspace: "Northwind Studio", category: "account", moments: true },
   { slug: "upgrade", title: "Upgrade", description: "Plan, seats and payment; paying sweeps the button, the receipt develops.", workspace: "Northwind Studio", category: "account", moments: true },
   { slug: "settings", title: "Settings", description: "Brand files, revocable API keys, workspace form and save moment.", workspace: "Northwind Studio", category: "account", moments: true },
   { slug: "onboarding", title: "Onboarding", description: "Setup wizard with box choices and a checklist.", workspace: "Northwind Studio", category: "account" },
