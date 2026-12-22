@@ -12,6 +12,8 @@ Closing fixes on Popover, Dropdown Menu, Select, Dialog, Sheet, Drawer and Toolt
 - A closing panel no longer takes clicks: a double click on a menu item chooses once.
 - Drawer: its slide follows slow motion, like the erosion.
 - New check: `pnpm qa:overlays`.
+- Proximity hover: a button's pixels no longer show over what covers it. With a Dialog, Sheet, Drawer or menu open, they stayed sharp on top of the blurred page. They now sit at the button's own level, stop when something covers it or the pointer is on a panel above, and leave with a closing panel.
+- New check: `pnpm qa:hover` (overlays, landing and every showcase screen).
 
 ## 0.3.3 · 2026-12-21
 

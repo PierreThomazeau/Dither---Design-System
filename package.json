@@ -16,6 +16,7 @@
     "qa:a11y": "node scripts/qa/a11y.mjs",
     "qa:visual": "node scripts/qa/visual.mjs",
     "qa:overlays": "node scripts/qa/overlays.mjs",
+    "qa:hover": "node scripts/qa/hover.mjs",
     "qa:perf": "node scripts/qa/perf.mjs"
   },
   "dependencies": {
