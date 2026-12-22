@@ -42,8 +42,6 @@ uniform float uSolid;   // the lens turns into the card
 uniform float uText;    // how much of the wordmark is left
 uniform vec4 uTextBox;
 uniform sampler2D uTextTex;
-uniform sampler2D uPhotoTex;
-uniform float uPhoto;    // width / height of the photo, 0 without one
 uniform float uBayer[16];
 uniform vec3 uInk, uSurface, uShell;
 uniform vec3 uC1, uC2, uC3, uC4;
@@ -77,32 +75,11 @@ vec3 edgeColor(float x, float th) {
 }
 
 // What is on the page at \`s\`. \`cell\` / \`isDot\` belong to the screen, so magnified content keeps the system dot.
-// \`grain\` 1 = through the dither, 0 = clean (what the lens shows of a photo).
-vec4 scene(vec2 s, vec2 cell, bool isDot, float th, float grain) {
+vec4 scene(vec2 s, vec2 cell, bool isDot, float th) {
   vec2 q = s - uDome.xy;
   float d = length(q) - uDome.z;
   float side = 0.5 + 0.5 * q.x / min(uDome.z, uSize.x * 0.5);
   if (d < 0.0) {
-    if (uPhoto > 0.0) {
-      // The photo wraps around the horizon: across along the curve, down from the crest.
-      // On wide screens it stops growing and continues mirrored, or the subject loses its scale.
-      float span = min(uSize.x * 1.04, 820.0);
-      float along = atan(q.x, -q.y) * uDome.z + uTurn * 40.0;
-      vec3 c = texture(uPhotoTex, vec2(0.5 + along / span, (-d) / span * uPhoto)).rgb;
-      float deep = clamp(-d / uDome.w, 0.0, 1.0);
-      c *= mix(1.12 + 0.2 * uPull, 0.2, smoothstep(0.25, 1.0, deep));
-      // A shade under the hint, so white text reads on any photo.
-      vec2 hint = (s - vec2(uSize.x * 0.5, uSize.y - 42.0)) / vec2(170.0, 58.0);
-      c *= 1.0 - 0.72 * exp(-dot(hint, hint)) * (1.0 - uSolid) * uLensOn;
-      c *= 1.0 - 0.3 * pow(abs(side * 2.0 - 1.0), 3.0);
-      float lit = exp(d / (9.0 + 20.0 * uPull)) * (0.5 + 0.4 * uPull);
-      if (lit > th * 1.05) return vec4(edgeColor(side, bayer(cell.yx + 1.0)), 1.0);
-      // The grain (same recipe as every photo of the system): only the dot of each cell prints the
-      // colour in five steps, half mixed; between the dots the photo stays as it is.
-      vec3 steps = floor(clamp(c, 0.0, 1.0) * 5.0 + th) / 5.0;
-      steps += 0.1 * step(th, dot(c, vec3(0.3, 0.6, 0.1)) * 1.4);
-      return vec4(clamp(mix(c, steps, isDot ? 0.5 * grain : 0.0), 0.0, 1.0), 1.0);
-    }
     vec3 n = vec3(q / uDome.z, 0.0);
     n.z = sqrt(max(0.0, 1.0 - dot(n.xy, n.xy)));
     vec2 t = n.xy / (1.0 + n.z) * uDome.z / 7.0 + vec2(uTurn, 0.0);
@@ -143,7 +120,7 @@ void main() {
   bool isDot = mod(px.x, 2.0) < 0.5 && mod(px.y, 2.0) < 0.5;
   float th = bayer(cell);
 
-  if (uLensOn < 0.5) { outColor = scene(p, cell, isDot, th, 1.0); return; }
+  if (uLensOn < 0.5) { outColor = scene(p, cell, isDot, th); return; }
 
   vec2 lp = p - uLens.xy;
   float sd = sdBox(lp, uLens.zw, uCorner);
@@ -160,7 +137,7 @@ void main() {
   vec2 dir = lp / max(1.0, length(lp));
   float turn = 0.5 + 0.5 * dir.x;
   if (inside < 1.0) {
-    page = scene(p, cell, isDot, th, 1.0);
+    page = scene(p, cell, isDot, th);
     float halo = exp(-max(sd, 0.0) / (5.0 + 13.0 * uPull)) * (0.25 + 0.6 * uPull) * (1.0 - uSolid);
     if (isDot && halo > th) page = vec4(edgeColor(turn, bayer(cell.yx + 1.0)), 1.0);
   }
@@ -169,7 +146,7 @@ void main() {
   // Inside: a glass ball. Magnified in the middle, the surroundings folded in at the rim.
   float u = clamp(1.0 + sd / min(uLens.z, uLens.w), 0.0, 1.0);
   float bend = mix(0.52 + 1.75 * pow(u, 5.0), 1.0, uSolid);
-  vec4 seen = scene(uLens.xy + lp * bend, cell, isDot, th, 0.0);
+  vec4 seen = scene(uLens.xy + lp * bend, cell, isDot, th);
   vec3 glass = mix(uSurface, seen.rgb, seen.a);
   // Light caught by the edge, up and to the left, and the chart colours opposite it.
   float catchLight = pow(u, 9.0) * clamp(-0.2 - dir.x * 0.55 - dir.y * 0.85, 0.0, 1.0);
@@ -221,28 +198,21 @@ function createRenderer(canvas: HTMLCanvasElement) {
   gl.enableVertexAttribArray(at);
   gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  // Unit 0: the wordmark. Unit 1: the photo.
-  const textures = [0, 1].map((unit) => {
-    const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    for (const [k, v] of [
-      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-      [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT],
-      [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT],
-    ])
-      gl.texParameteri(gl.TEXTURE_2D, k, v);
-    return texture;
-  });
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  for (const [k, v] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ])
+    gl.texParameteri(gl.TEXTURE_2D, k, v);
   const cache = new Map<string, WebGLUniformLocation | null>();
   const loc = (name: string) => {
     if (!cache.has(name)) cache.set(name, gl.getUniformLocation(program, name));
     return cache.get(name)!;
   };
   gl.uniform1fv(loc("uBayer"), BAYER4);
-  gl.uniform1i(loc("uTextTex"), 0);
-  gl.uniform1i(loc("uPhotoTex"), 1);
   return {
     f: (name: string, ...v: number[]) => {
       if (v.length === 1) gl.uniform1f(loc(name), v[0]);
@@ -250,16 +220,13 @@ function createRenderer(canvas: HTMLCanvasElement) {
       else if (v.length === 3) gl.uniform3f(loc(name), v[0], v[1], v[2]);
       else gl.uniform4f(loc(name), v[0], v[1], v[2], v[3]);
     },
-    texture: (unit: 0 | 1, source: HTMLCanvasElement | HTMLImageElement) => {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    },
+    text: (source: HTMLCanvasElement) => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source),
     draw: () => {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose: () => {
-      for (const t of textures) gl.deleteTexture(t);
+      gl.deleteTexture(texture);
       gl.deleteBuffer(quad);
       gl.deleteProgram(program);
     },
@@ -284,14 +251,6 @@ function paintText(el: HTMLElement, dpr: number) {
   return canvas;
 }
 
-async function loadImage(src: string) {
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.src = src;
-  await img.decode();
-  return img;
-}
-
 const OPEN_MS = 1000;
 const ENTER_MS = 900;
 /** Share of the opening after which the card starts to show. */
@@ -304,11 +263,6 @@ export interface LensGateProps extends Omit<React.ComponentProps<"section">, "on
   hint?: string;
   /** Replaces the hint once letting go would open. */
   releaseHint?: string;
-  /**
-   * A photo for the horizon (same origin or CORS). Outside the lens it shows through the dither, inside it is clean.
-   * Without one, the horizon is drawn in the chart colours.
-   */
-  image?: string;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -321,7 +275,6 @@ function LensGate({
   brand,
   hint = "Pull up to sign in",
   releaseHint = "Let go to sign in",
-  image,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -386,7 +339,7 @@ function LensGate({
       crest = clamp(H * 0.27, 150, 270);
       domeR = clamp(W * 0.72, 320, 1150);
       threshold = clamp(H * 0.2, 90, 170);
-      gl.texture(0, paintText(brandEl, dpr));
+      gl.text(paintText(brandEl, dpr));
       const b = brandEl.getBoundingClientRect();
       gl.f("uTextBox", b.left - r.left, b.top - r.top, b.width, b.height);
       gl.f("uSize", W, H);
@@ -586,15 +539,10 @@ function LensGate({
     });
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
     let alive = true;
-    // The scene starts once the font and the photo are there (a photo that fails leaves the drawn horizon).
-    const photo = image ? loadImage(image).catch(() => null) : null;
-    Promise.all([photo, document.fonts.ready]).then(([img]) => {
+    // The scene starts once the font of the wordmark is there.
+    document.fonts.ready.then(() => {
       if (!alive) return;
       loaded = true;
-      if (img) {
-        gl.texture(1, img);
-        gl.f("uPhoto", img.naturalWidth / img.naturalHeight);
-      }
       refresh();
       setReady(true);
       if (phase === "enter") wake();
@@ -624,7 +572,7 @@ function LensGate({
       gl.dispose();
       engine.current = null;
     };
-  }, [image]);
+  }, []);
 
   React.useEffect(() => {
     engine.current?.setOpen(open);
@@ -670,7 +618,7 @@ function LensGate({
           (open || !ready) && "opacity-0",
         )}
       >
-        {/* The horizon is dark here (checked on its pixels); the soft shade helps when a photo is not. */}
+        {/* The horizon is dark here (checked on its pixels); the soft shade is a margin. */}
         <span className="inline-block bg-radial from-black/40 to-transparent to-70% px-10 py-3">{armed ? releaseHint : hint}</span>
       </span>
       <div

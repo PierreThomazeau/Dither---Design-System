@@ -3,7 +3,7 @@ title: Lens Gate
 description: "The opening of a sign-in screen: pull a glass lens up from a dither horizon and it becomes the card."
 status: beta
 variants: 1
-props: 8
+props: 7
 registry: lens-gate
 ---
 
@@ -18,12 +18,12 @@ registry: lens-gate
 ```tsx
 import { LensGate } from "@/components/blocks/lens-gate";
 
-<LensGate brand="Lumen" image="/horizon.webp" className="min-h-dvh">
+<LensGate brand="Lumen" className="min-h-dvh">
   <SignInCard className="rounded-surface" />
 </LensGate>
 ```
 
-Without `image`, as in the preview above, the horizon is drawn in the chart colours. Full screen, on a photo, in the showcase: [Sign in](/showcase/sign-in).
+Full screen in the showcase: [Lens sign in](/showcase/lens-sign-in).
 
 ## What happens
 
@@ -31,10 +31,6 @@ Without `image`, as in the preview above, the horizon is drawn in the chart colo
 2. Pull the lens: it magnifies what it passes over, the wordmark thins out to dots, the edge of the horizon takes the chart colours. The density tells how close you are.
 3. Let go too early and it falls back. Let go high enough, or flick it, and it turns solid and grows into the card.
 4. The horizon settles lower, behind the card, and stops.
-
-## The photo
-
-Outside the lens the photo shows through a light dither grain: the dots of the system grid print its colours in five steps, the photo stays visible between them. Inside the lens it is clean. The grain says "not in focus yet", so it stays a state. Pick a landscape crop about 1.6 times as wide as tall, with the subject along the top edge: that is what the horizon and the lens show first. It is served from your own site (or with CORS).
 
 ## Guidelines
 
@@ -46,4 +42,4 @@ Outside the lens the photo shows through a light dither grain: the dots of the s
 
 ## Props
 
-<TypeTable type={{"brand": {"type": "string", "description": "The wordmark in the middle of the closed gate."}, "hint": {"type": "string", "default": "\"Pull up to sign in\"", "description": "What to do; also names the lens for screen readers."}, "releaseHint": {"type": "string", "default": "\"Let go to sign in\"", "description": "Replaces the hint once letting go would open."}, "image": {"type": "string", "description": "A photo for the horizon. Without one, chart colours."}, "open": {"type": "boolean"}, "defaultOpen": {"type": "boolean", "default": "false"}, "onOpenChange": {"type": "(open: boolean) => void"}, "children": {"type": "ReactNode", "description": "The card the lens becomes."}}} />
+<TypeTable type={{"brand": {"type": "string", "description": "The wordmark in the middle of the closed gate."}, "hint": {"type": "string", "default": "\"Pull up to sign in\"", "description": "What to do; also names the lens for screen readers."}, "releaseHint": {"type": "string", "default": "\"Let go to sign in\"", "description": "Replaces the hint once letting go would open."}, "open": {"type": "boolean"}, "defaultOpen": {"type": "boolean", "default": "false"}, "onOpenChange": {"type": "(open: boolean) => void"}, "children": {"type": "ReactNode", "description": "The card the lens becomes."}}} />

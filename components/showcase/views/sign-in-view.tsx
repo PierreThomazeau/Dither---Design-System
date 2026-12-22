@@ -1,11 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
-import { LogoMark } from "@/components/site/logo";
-import { LensGate } from "@/registry/dither/blocks/lens-gate";
 import { DitherDevelop } from "@/registry/dither/lib/dither-develop";
 import { Icon } from "@/registry/dither/lib/icon";
 import { MomentSweep } from "@/registry/dither/lib/moment-sweep";
@@ -59,7 +56,7 @@ export function SignInView() {
             }}
           >
             <div className="flex flex-col gap-1.5">
-              <h2 className="text-2xl font-semibold tracking-tight">Sign in to Northwind</h2>
+              <h1 className="text-2xl font-semibold tracking-tight">Sign in to Northwind</h1>
               <p className="text-sm text-muted-foreground">We&apos;ll email you a 6-digit code. No password needed.</p>
             </div>
             <Field>
@@ -74,10 +71,9 @@ export function SignInView() {
             </Button>
           </form>
         ) : step === "done" ? (
-          <DitherDevelop ready duration={1500}>
-            <div className="flex flex-col gap-5">
+          <DitherDevelop ready duration={1500} className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
-              <h2 className="text-2xl font-semibold tracking-tight">Welcome back, Léa</h2>
+              <h1 className="text-2xl font-semibold tracking-tight">Welcome back, Léa</h1>
               <p className="text-sm text-muted-foreground">Choose a workspace to continue.</p>
             </div>
             <ul className="flex flex-col gap-2">
@@ -96,12 +92,11 @@ export function SignInView() {
                 </li>
               ))}
             </ul>
-            </div>
           </DitherDevelop>
         ) : (
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-1.5">
-              <h2 className="text-2xl font-semibold tracking-tight">Check your email</h2>
+              <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
               <p className="text-sm text-muted-foreground">
                 Enter the code sent to <span className="font-medium text-foreground">{email}</span>. Try any code; 000000 shows an error.
               </p>
@@ -139,48 +134,6 @@ export function SignInView() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-/** The whole screen: the lens rises from the horizon and becomes the sign-in card. */
-export function SignInScreen() {
-  const [open, setOpen] = React.useState(false);
-  const [run, setRun] = React.useState(0);
-  return (
-    <div className="relative">
-      <LensGate brand="Northwind" image="/nature/anemones.webp" open={open} onOpenChange={setOpen} className="min-h-dvh">
-        <SignInView key={run} />
-      </LensGate>
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex h-16 items-center justify-between px-6 *:pointer-events-auto">
-        <Link href="/showcase" className="flex items-center gap-2 rounded-full text-sm font-semibold outline-none focus-visible:shadow-focus">
-          <span className="flex size-7 items-center justify-center rounded-full bg-foreground text-background">
-            <LogoMark className="size-3.5" />
-          </span>
-          Northwind Studio
-        </Link>
-        {open ? (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setOpen(false);
-              setRun((n) => n + 1);
-            }}
-          >
-            Replay opening
-          </Button>
-        ) : (
-          <a
-            href="https://unsplash.com/photos/v3TlThJKf3E"
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-full text-xs text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:shadow-focus"
-          >
-            Photo Eugene Golovesov
-          </a>
-        )}
-      </header>
     </div>
   );
 }
