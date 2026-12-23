@@ -15,7 +15,7 @@ import { Button } from "@/registry/dither/ui/button";
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const day = (t: number) => DAYS[Math.min(4, Math.floor(t / 24))];
 const time = (t: number) => `${day(t)} ${String(Math.floor(t % 24)).padStart(2, "0")}:${String(Math.round((t % 1) * 60)).padStart(2, "0")}`;
-const MODEL = { rise: 5, halfLife: 20 };
+const MODEL = { rise: 9, halfLife: 22 };
 const WEEKEND = 114; // Friday 18:00
 const LIMIT = 50;
 const PLAN: CarryoverEvent[] = [

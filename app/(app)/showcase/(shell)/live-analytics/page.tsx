@@ -21,7 +21,7 @@ const heat = Array.from({ length: 20 * 7 }, (_, i) => {
 export default function LiveAnalytics() {
   return (
     <LiveProvider>
-      <AnnouncementBar variant="promo" icon={<Icon icon={SparklesIcon} />} action={<PageLink href="/showcase/reports">See the reports</PageLink>}>
+      <AnnouncementBar variant="promo" icon={<Icon icon={SparklesIcon} />} action={<PageLink href="/showcase/reports">See the reports</PageLink>} className="mt-1">
         The weekly numbers are ready to share.
       </AnnouncementBar>
       <div className="flex flex-col gap-5 p-5 md:p-6">

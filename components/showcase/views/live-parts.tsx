@@ -45,7 +45,7 @@ export function VisitorsNow() {
         <span className="font-heading text-5xl leading-none font-semibold tracking-tight tabular">{now.toLocaleString("en-US")}</span>
         <Badge variant={change < 0 ? "destructive" : "positive"}>{change < 0 ? "−" : "+"}{Math.abs(change)}% in a minute</Badge>
       </div>
-      <Sparkline data={data} dither className="h-16 text-chart-1" label="Visitors over the last minute" />
+      <Sparkline data={data} className="h-16 text-chart-1" label="Visitors over the last minute" />
     </Panel>
   );
 }

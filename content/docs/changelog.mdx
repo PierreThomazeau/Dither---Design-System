@@ -3,6 +3,29 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.10.0 · 2026-12-23
+
+The showcase becomes three connected products instead of a set of separate screens.
+
+- Page transitions: the next page is uncovered by a dither front that follows the move, down or up along the sidebar, in from the right one level deeper. On the index, the card grows into its screen. "Reduce motion" and the calm setting change the page at once.
+- One shell for all the screens: the sidebar, the assistant and its conversation stay in place from page to page. Workspace menu, notifications, search with ⌘K, and a menu on phones.
+- New screens: Squad, Reports, Capacity plan, Sprint retro, Cash flow, Copilot home, Conversation, Agents, Library, and saved invoice views.
+- Finished screens: the board has a list, a timeline, drag and drop and a panel per task; Inbox, Planning, Invoices, Settings, Onboarding, Live and the overviews now answer to every control. What you create in one screen shows up in the others until you reload.
+- Menus: group labels are in sentence case, like the rest of the system.
+
+## 0.9.2 · 2026-12-23
+
+- Announcement Bar: a compact rounded pill on a neutral surface, centred and as wide as its message, instead of a full-width block of colour. Only the icon takes the colour of the variant. The `variant`, `icon`, `action` and `dismissible` props do not change.
+
+## 0.9.1 · 2026-12-23
+
+More organic curves, and a single layer of dither.
+
+- Dither under curves: dots scattered like grain instead of a woven matrix, so a density fades without bands or steps. The solid part closes one dot at a time.
+- Carryover: the events make one surface with one texture instead of stacked ones. Soft rise, round peak, loose edge. `carried` follows the same curve: the half-life still holds, the fall starts slower.
+- Sparkline and Stat Card: a smooth line with only its own dither. The grey texture behind it is gone (`dither` is deprecated), and the `gradient` corner is skipped when there is a sparkline.
+- Stacked Area and Combo: smooth lines.
+
 ## 0.9.0 · 2026-12-22
 
 - New block **Lens Gate**: the opening of a sign-in screen. A glass lens rests on a dither horizon; pull it up (or press it, or Enter) and it magnifies what it passes over, the wordmark thins out to dots, then the lens turns solid and grows into the card. Let go too early and it falls back. Nothing renders at rest or once open; "Reduce motion" and browsers without WebGL2 get the card directly.

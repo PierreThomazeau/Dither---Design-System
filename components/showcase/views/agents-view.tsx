@@ -93,7 +93,7 @@ export function AgentsView() {
                 </div>
                 <Switch aria-label={`${a.name} on`} checked={on[a.id]} onCheckedChange={(v) => setOn((s) => ({ ...s, [a.id]: v }))} />
               </div>
-              <Sparkline data={a.runs} dither={on[a.id]} className={`mt-auto h-10 ${on[a.id] ? "text-chart-1" : "text-border-strong"}`} label={`Runs of ${a.name} over the last 7 days`} />
+              <Sparkline data={a.runs} className={`mt-auto h-10 ${on[a.id] ? "text-chart-1" : "text-border-strong"}`} label={`Runs of ${a.name} over the last 7 days`} />
             </div>
             <div className="flex items-center gap-2 py-1 pr-1.5 pl-3">
               {running === a.id ? <Badge variant="brand">Running</Badge> : <span className="truncate text-xs text-muted-foreground">{on[a.id] ? a.when : "Paused"}</span>}
