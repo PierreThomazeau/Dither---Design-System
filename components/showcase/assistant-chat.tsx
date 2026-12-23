@@ -10,7 +10,7 @@ import { Icon } from "@/registry/dither/lib/icon";
 /* ------------------------------------------------------------------ *
  * Simulated assistant for the showcase: no network, canned answers.
  * The prompt picks the scenario: "deep / analysis" = slow (the
- * companion gets bored, then lazy, its dots turn red), "live / error" =
+ * companion gets bored, then lazy, and turns red), "live / error" =
  * error, anything else = a quick answer.
  * ------------------------------------------------------------------ */
 

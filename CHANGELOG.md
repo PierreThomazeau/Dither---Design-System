@@ -2,7 +2,7 @@
 
 ## 0.12.0 · 2026-12-23
 
-- Companion: new `mode`. `"dither"`, the default, sets the whole 3D volume in the system dot: body, screen, face and shadow. A status recolours the dots one by one, and a finished answer sends the signature colours up the body. `"material"` keeps the lit bodies (glass, chrome, ceramic…). Click the companion to switch; setting `material` still shows that material.
+- Companion: the glass has two settings, `transparency` and `frost`, as sliders in its picker and as props. More transparent, the page shows through the body; more frosted, it is blurred there. Each glass remembers its settings.
 - Showcase: the assistant lives in Atlas Copilot only, on its home and in its chats. The side panel assistant, its button in the top bar and the companion that popped up in a corner are gone from the other screens; "Ask Copilot" now opens the Atlas home.
 
 ## 0.11.1 · 2026-12-23

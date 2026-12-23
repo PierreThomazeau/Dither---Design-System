@@ -1463,12 +1463,12 @@
       "name": "companion",
       "type": "registry:block",
       "title": "Companion",
-      "description": "3D AI companion set entirely in dither (or lit, with one of 9 materials), in neutral or chart colours, with moods and status colours.",
+      "description": "3D AI companion: glass body with adjustable transparency and frost (or 6 solid materials), neutral or chart colours, dithered LED face, moods and status tints.",
       "registryDependencies": [
         "@dither/button",
-        "@dither/dither",
         "@dither/moments",
         "@dither/popover",
+        "@dither/slider",
         "utils"
       ],
       "files": [
@@ -1476,11 +1476,6 @@
           "path": "registry/dither/blocks/companion.tsx",
           "type": "registry:component",
           "target": "components/blocks/companion.tsx"
-        },
-        {
-          "path": "registry/dither/lib/companion-dither.ts",
-          "type": "registry:lib",
-          "target": "lib/companion-dither.ts"
         }
       ],
       "dependencies": [

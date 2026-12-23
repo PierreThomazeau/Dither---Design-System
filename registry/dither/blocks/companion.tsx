@@ -3,21 +3,20 @@
 import * as React from "react";
 import type * as Three from "three";
 
-import { createCompanionDither, type CompanionDither, type CompanionInks } from "@/registry/dither/lib/companion-dither";
-import { getLastMoment, onMoment, SIGNATURE_STOPS, type MomentDetail } from "@/registry/dither/lib/moments";
+import { getLastMoment, onMoment, type MomentDetail } from "@/registry/dither/lib/moments";
 import { cn } from "@/registry/dither/lib/utils";
 import { Button } from "@/registry/dither/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/registry/dither/ui/popover";
+import { Slider } from "@/registry/dither/ui/slider";
 
 /* ------------------------------------------------------------------ *
  * Companion: the 3D AI buddy of the chat.
- * A "squircle" body (superellipsoid) with a square screen, drawn in one
- * of two modes:
- *  - "dither" (default): the whole volume, face included, is set in the
- *    system dot (lib/companion-dither); a status recolours the dots
- *  - "material": a lit body (glass, chrome, ceramic…) with an LED
- *    screen, 80×80 dots in 1 bit (Bayer 4×4)
- * Every expression is a set of numbers that glide toward
+ * A glass "squircle" body (superellipsoid) tinted with the page's
+ * background colour, whose transparency and frost can be adjusted (or
+ * one of the solid materials), with a square LED screen;
+ * the face is drawn crisp, shrunk to 80×80 dots and dithered in 1 bit
+ * (Bayer 4×4), so it speaks the same dither language as the rest of
+ * the system. Every expression is a set of numbers that glide toward
  * the requested mood, so changes are always smooth.
  *
  * Driven by `status` (what the AI is doing) and optionally `mood`:
@@ -52,10 +51,7 @@ export type CompanionPhase = CompanionStatus | "slow" | "stalled";
 
 export type CompanionEvent = "bounce" | "spin" | "bravo" | "blink" | "yawn" | "sweep" | "hop";
 
-/** How it is drawn: entirely in 3D dither, or as a lit body with a material. */
-export type CompanionMode = "dither" | "material";
-
-/** Body material, in "material" mode. Default: clear glass. */
+/** Body material. Default: clear glass. */
 export type CompanionMaterial = "plastic" | "ceramic" | "frosted" | "clear" | "gel" | "chrome" | "brushed" | "gold" | "iridescent";
 
 /** Body colour: the neutral background tint, or one of the chart colours. */
@@ -79,17 +75,20 @@ export interface CompanionProps extends Omit<React.ComponentProps<"div">, "child
   /** Eyes follow the pointer anywhere on the page. */
   followPointer?: boolean;
   onPhaseChange?: (phase: CompanionPhase) => void;
-  /** Click (or Enter / Space): it hops and opens a picker for its style, colour and material. */
+  /** Click (or Enter / Space): it hops and opens a picker for its colour, transparency, frost and material. */
   customizable?: boolean;
-  /** Entirely in 3D dither, or a lit body (controlled). Default: "material" when `material` is set, else the viewer's last choice, else "dither". */
-  mode?: CompanionMode;
-  onModeChange?: (mode: CompanionMode) => void;
   /** Body material (controlled). Default: the viewer's last choice, else "clear" (clear glass). */
   material?: CompanionMaterial;
   onMaterialChange?: (material: CompanionMaterial) => void;
   /** Body colour (controlled). Default: the viewer's last choice, else "neutral". */
   color?: CompanionColor;
   onColorChange?: (color: CompanionColor) => void;
+  /** Glass materials: 0 = milky and full of its colour, 1 = the page shows through (controlled). Default: the viewer's last choice, else the material's own. */
+  transparency?: number;
+  onTransparencyChange?: (transparency: number) => void;
+  /** Glass materials: 0 = polished, 1 = fully frosted (controlled). Default: the viewer's last choice, else the material's own. */
+  frost?: number;
+  onFrostChange?: (frost: number) => void;
   /** Imperative events: bounce, spin, bravo, blink, yawn, sweep, hop. */
   controlRef?: React.Ref<CompanionHandle>;
   /** React to app moments (lib/moments): success / upload = bravo + sweep, delete = shrug, undo = relief, error = sad. */
@@ -180,14 +179,14 @@ const PHASE_LABEL: Record<CompanionPhase, string> = {
   error: "something went wrong",
 };
 
+type GlassLook = { transparency: number; frost: number };
+
 /* ---------- Materials (three.js MeshPhysicalMaterial settings) ---------- */
 type MaterialSpec = {
   label: string;
   params: Record<string, number | [number, number]>;
-  /** Glows from inside: a lit core shows through the glass. */
-  core?: boolean;
-  /** Glass tinted deep in the mass (gel). */
-  deep?: boolean;
+  /** Glass: glows from inside (a lit core), with its own starting transparency and frost. `absorb` < 1 = colour deeper in the mass. */
+  glass?: GlassLook & { absorb?: number };
   /** Keeps its own colour (gold). */
   fixed?: string;
   brushed?: boolean;
@@ -196,22 +195,9 @@ type MaterialSpec = {
 const MATERIALS: Record<CompanionMaterial, MaterialSpec> = {
   plastic: { label: "Soft plastic", params: { metalness: 0, roughness: 0.62, sheen: 0.35, sheenRoughness: 0.8, envMapIntensity: 0.3 } },
   ceramic: { label: "Ceramic", params: { metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.55 } },
-  frosted: {
-    label: "Frosted glass",
-    params: { metalness: 0, roughness: 0.38, transmission: 1, thickness: 1.8, ior: 1.45, clearcoat: 0.4, clearcoatRoughness: 0.35, attenuationDistance: 2.2, envMapIntensity: 1 },
-    core: true,
-  },
-  clear: {
-    label: "Clear glass",
-    params: { metalness: 0, roughness: 0.02, transmission: 1, thickness: 1.2, ior: 1.5, clearcoat: 1, clearcoatRoughness: 0, attenuationDistance: 4, envMapIntensity: 1.2 },
-    core: true,
-  },
-  gel: {
-    label: "Gel",
-    params: { metalness: 0, roughness: 0.14, transmission: 1, thickness: 2.4, ior: 1.33, clearcoat: 1, clearcoatRoughness: 0.08, attenuationDistance: 0.45, envMapIntensity: 0.9 },
-    core: true,
-    deep: true,
-  },
+  frosted: { label: "Frosted glass", params: { metalness: 0, thickness: 1.2, ior: 1.45 }, glass: { transparency: 0.5, frost: 0.6 } },
+  clear: { label: "Clear glass", params: { metalness: 0, thickness: 1.2, ior: 1.5 }, glass: { transparency: 0.7, frost: 0 } },
+  gel: { label: "Gel", params: { metalness: 0, thickness: 2.2, ior: 1.33 }, glass: { transparency: 0.3, frost: 0.2, absorb: 0.42 } },
   chrome: { label: "Satin chrome", params: { metalness: 1, roughness: 0.34, clearcoat: 0.3, clearcoatRoughness: 0.45, envMapIntensity: 1.1 } },
   brushed: { label: "Brushed metal", params: { metalness: 1, roughness: 0.3, envMapIntensity: 1.1 }, brushed: true },
   gold: { label: "Gold", params: { metalness: 1, roughness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.05, envMapIntensity: 1.2 }, fixed: "#F0C063" },
@@ -220,6 +206,23 @@ const MATERIALS: Record<CompanionMaterial, MaterialSpec> = {
     params: { metalness: 1, roughness: 0.06, clearcoat: 0.5, clearcoatRoughness: 0.03, iridescence: 1, iridescenceIOR: 1.8, iridescenceThicknessRange: [0, 420], envMapIntensity: 1.2 },
   },
 };
+
+/** Transparency from which the page itself shows through the body. */
+const SEE_THROUGH = 0.7;
+
+/* The two dials of the glass, turned into physical settings. */
+function setGlass(THREE: typeof Three, mat: Three.MeshPhysicalMaterial, spec: MaterialSpec, { transparency: t, frost: f }: GlassLook) {
+  // Transparency: light first enters the body, then the colour thins out, then the page itself shows.
+  mat.transmission = Math.min(1, 0.15 + t * 3);
+  mat.attenuationDistance = 0.4 * Math.exp(t * 3.3) * (spec.glass?.absorb ?? 1);
+  mat.opacity = 1 - THREE.MathUtils.smoothstep(t, SEE_THROUGH, 1) * (0.6 - f * 0.15);
+  // Frost: the light scatters inside, and the polished coat goes.
+  mat.roughness = 0.02 + f * 0.6;
+  mat.clearcoat = 1 - f * 0.8;
+  mat.clearcoatRoughness = f * 0.58;
+  mat.thickness = (spec.params.thickness as number) + f;
+  mat.envMapIntensity = 1.2 - f * 0.35;
+}
 
 const COLORS: { id: CompanionColor; label: string }[] = [
   { id: "neutral", label: "Neutral" },
@@ -230,24 +233,31 @@ const COLORS: { id: CompanionColor; label: string }[] = [
   { id: "chart-5", label: "Teal" },
 ];
 
-const MODES: { id: CompanionMode; label: string }[] = [
-  { id: "dither", label: "3D dither" },
-  { id: "material", label: "Material" },
-];
-
 const STORAGE_KEY = "dither-companion-appearance";
 
-type Appearance = { mode: CompanionMode; material: CompanionMaterial; color: CompanionColor };
+type Appearance = {
+  material: CompanionMaterial;
+  color: CompanionColor;
+  /** Each glass keeps its own dials. */
+  glass: Partial<Record<CompanionMaterial, GlassLook>>;
+};
+
+const unit = (v: unknown, fallback: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : fallback);
 
 function readStoredAppearance(): Appearance {
-  const fallback: Appearance = { mode: "dither", material: "clear" as CompanionMaterial, color: "neutral" as CompanionColor };
+  const fallback: Appearance = { material: "clear", color: "neutral", glass: {} };
   if (typeof window === "undefined") return fallback;
   try {
-    const v = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as { mode?: string; material?: string; color?: string } | null;
+    const v = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as { material?: string; color?: string; glass?: Record<string, Partial<GlassLook> | null> } | null;
+    const glass: Appearance["glass"] = {};
+    for (const id of Object.keys(MATERIALS) as CompanionMaterial[]) {
+      const own = MATERIALS[id].glass, saved = v?.glass?.[id];
+      if (own && saved) glass[id] = { transparency: unit(saved.transparency, own.transparency), frost: unit(saved.frost, own.frost) };
+    }
     return {
-      mode: v?.mode === "material" ? "material" : fallback.mode,
       material: v?.material && v.material in MATERIALS ? (v.material as CompanionMaterial) : fallback.material,
       color: COLORS.some((c) => c.id === v?.color) ? (v!.color as CompanionColor) : fallback.color,
+      glass,
     };
   } catch {
     return fallback;
@@ -265,15 +275,17 @@ type Live = {
   slowAfter: number;
   followPointer: boolean;
   onPhaseChange?: (phase: CompanionPhase) => void;
-  mode: CompanionMode;
   material: CompanionMaterial;
   color: CompanionColor;
+  transparency: number;
+  frost: number;
 };
 
 /* ------------------------------------------------------------------ */
 
 function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { current: Live }) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lessTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
   const disposables: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(o: T) => (disposables.push(o), o);
 
@@ -292,16 +304,20 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
   canvas.style.cssText =
     "position:absolute;left:-25%;bottom:0;width:150%;height:200%;display:block;pointer-events:none;opacity:0;transition:opacity 300ms cubic-bezier(0.22,1,0.36,1)";
   host.dataset.phase = "idle";
-  host.appendChild(canvas);
+  /* Real frost: once the page shows through the body, it is blurred there like behind any frost surface.
+     WebGL can't read the page, so a layer under the canvas does it, in the shape of the body. */
+  const frostLayer = document.createElement("div");
+  frostLayer.style.cssText = "position:absolute;pointer-events:none;border-radius:38%;display:none";
+  host.append(frostLayer, canvas);
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(29, 0.75, 0.1, 100);
   camera.position.set(0, 3.2, 9.6);
   camera.lookAt(0, 2.15, 0);
 
-  /* Neutral studio for the materials: grey waves, no colour, so the body only takes the background tint.
-     Painted in an equirect canvas, seamless in x. Built the first time a material is shown. */
-  const buildStudio = () => {
+  /* Neutral studio for a satin (matte) chrome: grey waves, no colour, so the body only takes the background tint.
+     Painted in an equirect canvas, seamless in x. */
+  {
     const W = 1024, H = 512;
     const c = document.createElement("canvas");
     c.width = W;
@@ -340,7 +356,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
     scene.environment = keep(pm.fromEquirectangular(tex)).texture;
     pm.dispose();
     tex.dispose();
-  };
+  }
   /* Physical light units since r155: legacy intensities × π. */
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d9d9, 0.55 * Math.PI));
   const key = new THREE.DirectionalLight(0xffffff, 0.9 * Math.PI);
@@ -436,15 +452,16 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
       mat.bumpScale = 0.004;
       mat.roughnessMap = t;
     }
+    if (spec.glass) mat.transparent = true;
     if (mat.sheen) mat.sheenColor.set(0xffffff);
     addSweep(mat);
     return mat;
   };
 
-  let mode: CompanionMode = live.current.mode;
   let materialId: CompanionMaterial = live.current.material;
+  const look: GlassLook = { transparency: live.current.transparency, frost: live.current.frost };
   let bodyMat = makeMaterial(materialId);
-  const body = new THREE.Mesh<Three.SphereGeometry, Three.Material>(bodyGeo, bodyMat);
+  const body = new THREE.Mesh(bodyGeo, bodyMat);
   body.castShadow = true;
 
   /* Glass: a lit core inside the body (seen through the sides), and a backdrop in the page's colour that only
@@ -452,6 +469,10 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
   const coreMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff }));
   const core = new THREE.Mesh(keep(new THREE.SphereGeometry(0.62, 48, 32)), coreMat);
   core.position.y = 1;
+  // Only the glass sees it (transmission pass): never a sharp ball behind a see-through body.
+  core.onBeforeRender = (r) => {
+    coreMat.colorWrite = r.getRenderTarget() !== null;
+  };
   const backdropMat = keep(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.BackSide, depthWrite: false }));
   const backdrop = new THREE.Mesh(keep(new THREE.SphereGeometry(40, 16, 12)), backdropMat);
   backdrop.renderOrder = -1;
@@ -459,11 +480,12 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
     backdropMat.colorWrite = r.getRenderTarget() !== null;
   };
   const applyGlass = () => {
-    const glass = mode === "material" && !!MATERIALS[materialId].core;
+    const glass = !!MATERIALS[materialId].glass;
     core.visible = glass;
     backdrop.visible = glass;
   };
   scene.add(backdrop);
+  applyGlass();
 
   /* Screen: face drawn crisp (ZH), shrunk to N×N with a halo, dithered (Bayer 4×4), scaled up as LEDs (P px per dot). */
   const ZH = 320, N = 80, P = 6;
@@ -489,8 +511,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
       p.setZ(i, z - 1 + 0.008);
     }
   }
-  const ledMat = keep(new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, alphaTest: 0.5 }));
-  const screen = new THREE.Mesh<Three.PlaneGeometry, Three.Material>(screenGeo, ledMat);
+  const screen = new THREE.Mesh(screenGeo, keep(new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, alphaTest: 0.5 })));
   screen.position.set(0, 1, 1.004);
 
   const spin = new THREE.Group();
@@ -499,31 +520,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
   root.add(spin);
   scene.add(root);
 
-  /* ---------- Mode: the same scene, either lit with a material or set in dots ---------- */
-  let dither: CompanionDither | null = null;
-  let revealT0 = 0;
-  const applyMode = () => {
-    const dots = mode === "dither";
-    if (dots && !dither) {
-      dither = keep(createCompanionDither(THREE, sharp, RC / (2 * A)));
-      scene.add(dither.floor);
-    }
-    if (!dots && !scene.environment) buildStudio();
-    body.material = dots ? dither!.body : bodyMat;
-    screen.material = dots ? dither!.screen : ledMat;
-    if (dither) dither.floor.visible = dots;
-    floor.visible = !dots;
-    renderer.shadowMap.enabled = !dots;
-    renderer.setPixelRatio(dots ? 1 : Math.min(window.devicePixelRatio, 2));
-    canvas.style.imageRendering = dots ? "pixelated" : "";
-    revealT0 = clock;
-    size.w = size.h = 0;
-    applyGlass();
-  };
-
   /* ---------- State ---------- */
-  let clock = 0;
-  const size = { w: 0, h: 0 };
   const cur: Face = { ...BASE };
   const extra = { open: 0, smileBoost: 0, text: 0, gx: 0, gy: 0, turn: 0, squint: 0 };
   /* Token colours, read from CSS and refreshed twice a second (theme changes). Normalised through a 2D context. */
@@ -540,7 +537,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
   const white = new THREE.Color(1, 1, 1);
   const hsl = { h: 0, s: 0, l: 0 };
   const readPalette = () => {
-    for (const t of [BODY_TOKEN, "--foreground", "--border-strong", "--positive", "--brand", "--destructive", "--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5"]) readToken(t);
+    for (const t of [BODY_TOKEN, "--positive", "--brand", "--destructive", "--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5"]) readToken(t);
     // The colour actually behind the companion (first opaque ancestor), for the glass backdrop.
     let el: HTMLElement | null = host.parentElement;
     let bg = "";
@@ -566,19 +563,9 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
   const tintTarget = new THREE.Color();
   const fontFamily = getComputedStyle(host).fontFamily || "sans-serif";
 
-  /* Dither mode: ink per theme, the colour of the status and how many dots wear it. */
-  const inks: CompanionInks = {
-    dark: false,
-    low: palette.get("--border-strong")!,
-    ink: palette.get("--foreground")!.clone(),
-    face: palette.get("--foreground")!,
-    tint: palette.get("--brand")!.clone(),
-    share: 0,
-    stops: SIGNATURE_STOPS.map((t) => palette.get(t)!),
-  };
-
   type Ev = { name: "bounce" | "spin" | "yawn" | "sigh"; t0: number; amp: number };
   const events: Ev[] = [];
+  let clock = 0;
   let blinkT = -1, nextBlink = 1.5, nextSaccade = 1, nextFidget = 4;
   let gazeTarget = { x: 0, y: 0 };
   let pointer: { x: number; y: number } | null = null;
@@ -627,10 +614,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
 
   /* ---------- Face ---------- */
   function drawFace(t: number) {
-    const Z = ZH, m = cur;
-    // A small companion in dots: bolder strokes, they are only two dots wide there.
-    const small = mode === "dither" && size.h < 220;
-    const lw = Z * (small ? 0.044 : 0.036);
+    const Z = ZH, m = cur, lw = Z * 0.036;
     ex.setTransform(1, 0, 0, 1, 0, 0);
     ex.clearRect(0, 0, Z, Z);
     ex.setTransform(1.44, 0, 0, 1.44, -Z * 0.22, -Z * 0.19);
@@ -755,7 +739,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
       }
       ex.globalAlpha = 1;
     }
-    if (extra.text > 0.01 && mode === "material") {
+    if (extra.text > 0.01) {
       ex.globalAlpha = extra.text;
       ex.textAlign = "center";
       ex.font = `800 ${Z * 0.14}px ${fontFamily}`;
@@ -763,9 +747,6 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
       ex.textAlign = "start";
       ex.globalAlpha = 1;
     }
-
-    // In dither mode the crisp face goes straight to the scene, which sets it on the same grid as the body.
-    if (mode === "dither") return dither!.faceChanged();
 
     sx.shadowBlur = 0;
     sx.fillStyle = "#000";
@@ -796,6 +777,31 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
     fx.fill(on);
     fx.restore();
     faceTex.needsUpdate = true;
+  }
+
+  /* Keeps the blurred layer under the outline of the body (bounces and squash included). */
+  const corner = new THREE.Vector3();
+  function placeFrost() {
+    const blur = MATERIALS[materialId].glass && look.transparency > SEE_THROUGH ? look.frost * 14 : 0;
+    if (blur < 0.2) {
+      frostLayer.style.display = "none";
+      return;
+    }
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    const at = (x: number, y: number) => {
+      corner.set(x * root.scale.x, y * root.scale.y + root.position.y, 0.4).project(camera);
+      return [((corner.x + 1) / 2) * W, ((1 - corner.y) / 2) * H];
+    };
+    const [left, top] = at(-0.97, 1.97), [right, bottom] = at(0.97, 0.03);
+    Object.assign(frostLayer.style, {
+      display: "block",
+      left: `${canvas.offsetLeft + left}px`,
+      top: `${canvas.offsetTop + top}px`,
+      width: `${right - left}px`,
+      height: `${bottom - top}px`,
+      backdropFilter: `blur(${blur.toFixed(1)}px)`,
+      webkitBackdropFilter: `blur(${blur.toFixed(1)}px)`,
+    });
   }
 
   /* ---------- Loop ---------- */
@@ -940,15 +946,15 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
       readPalette();
       nextPalette = 0.5;
     }
-    // Style or material swap (picker): the new look, a little hop.
-    if (L.material !== materialId || L.mode !== mode) {
-      if (L.material !== materialId) {
-        materialId = L.material;
-        bodyMat.dispose();
-        bodyMat = makeMaterial(materialId);
-      }
-      mode = L.mode;
-      applyMode();
+    // Material swap (picker): new material, a little hop.
+    if (L.material !== materialId) {
+      materialId = L.material;
+      bodyMat.dispose();
+      bodyMat = makeMaterial(materialId);
+      look.transparency = L.transparency;
+      look.frost = L.frost;
+      body.material = bodyMat;
+      applyGlass();
       if (!reduced) events.push({ name: "bounce", t0: clock, amp: 0.35 });
     }
     const spec = MATERIALS[materialId];
@@ -958,11 +964,15 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
     if (token) tintTarget.lerp(palette.get(token)!, mix * (spec.fixed ? 0.6 : 1));
     tint.lerp(tintTarget, 1 - Math.exp(-dt * 3));
     bodyMat.color.copy(tint);
-    if (bodyMat.transmission) {
-      // Glass: tinted in the mass, lighter surface; the core glows in the same colour.
+    if (spec.glass) {
+      // The dials glide, so dragging a slider reads as the glass changing, not as steps.
+      look.transparency = approach(look.transparency, lessTransparency ? Math.min(L.transparency, SEE_THROUGH) : L.transparency, 12, dt);
+      look.frost = approach(look.frost, L.frost, 12, dt);
+      setGlass(THREE, bodyMat, spec, look);
+      // Tinted in the mass, lighter surface; the core glows in the same colour, then fades into the page (less when frosted: the light stays in the glass).
       bodyMat.attenuationColor.copy(tint);
-      bodyMat.color.lerp(white, spec.deep ? 0.2 : 0.55);
-      coreMat.color.copy(tint).lerp(white, 0.35);
+      bodyMat.color.lerp(white, 0.1 + look.transparency * 0.64);
+      coreMat.color.copy(tint).lerp(white, 0.35).lerp(backdropMat.color, THREE.MathUtils.smoothstep(look.transparency, SEE_THROUGH, 1) * (0.85 - look.frost * 0.5));
     }
     const su = (clock - sweepT0) / SWEEP;
     if (su >= 0 && su <= 1.15) {
@@ -972,25 +982,9 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
     } else sweepU.uSweepAmt.value = 0;
     sweepU.uTime.value = clock;
 
-    fit();
+    placeFrost();
     drawFace(clock);
-    if (mode === "dither") {
-      inks.dark = backdropMat.color.getHSL(hsl).l < 0.35;
-      inks.ink.lerp(palette.get(L.color === "neutral" ? "--foreground" : `--${L.color}`)!, 1 - Math.exp(-dt * 6));
-      if (token) {
-        // From one status to the next the dots keep their share and glide to the new colour.
-        if (inks.share < 0.05) inks.tint.copy(palette.get(token)!);
-        else inks.tint.lerp(palette.get(token)!, 1 - Math.exp(-dt * 6));
-      }
-      inks.share = approach(inks.share, Math.min(1, mix * 2.2), 4, dt);
-      dither!.render(renderer, scene, camera, inks, {
-        reveal: reduced ? 1 : Math.min(1, (clock - revealT0) / 0.5),
-        lift: y,
-        sweep: sweepU.uSweep.value,
-        sweepAmt: sweepU.uSweepAmt.value,
-        time: reduced ? 0 : clock,
-      });
-    } else renderer.render(scene, camera);
+    renderer.render(scene, camera);
     if (!shown) {
       shown = true;
       canvas.style.opacity = "1";
@@ -1004,25 +998,16 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
     raf = requestAnimationFrame(frame);
   };
 
-  /* Materials render at the layout size. Dots render at the size seen on screen, scale of the layer included,
-     so a dot stays one pixel while the companion glides and shrinks. */
-  function fit() {
-    let w = canvas.clientWidth, h = canvas.clientHeight;
-    if (mode === "dither") {
-      const r = canvas.getBoundingClientRect();
-      w = Math.round(r.width);
-      h = Math.round(r.height);
-    }
-    if (!w || !h || (w === size.w && h === size.h)) return;
-    size.w = w;
-    size.h = h;
-    renderer.setSize(w, h, false);
-    if (mode === "dither") dither!.resize(w, h);
-    camera.aspect = w / h;
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    renderer.setSize(r.width, r.height, false);
+    camera.aspect = r.width / r.height;
     camera.updateProjectionMatrix();
   }
-  applyMode();
-  if (mode === "dither") canvas.style.transition = "none"; // it comes in dot by dot, not by opacity
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
   const io = new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible) start();
@@ -1049,6 +1034,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
     play,
     dispose() {
       if (raf) cancelAnimationFrame(raf);
+      ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onPointer);
@@ -1058,11 +1044,26 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
+      frostLayer.remove();
     },
   };
 }
 
 /* ------------------------------------------------------------------ */
+
+/** One setting of the glass, 0 to 100 %. */
+function Dial({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+  const percent = Math.round(value * 100);
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex justify-between text-xs text-muted-foreground">
+        <span>{label}</span>
+        <span className="font-mono tabular">{percent}%</span>
+      </div>
+      <Slider aria-label={label} value={[percent]} onValueChange={([v]) => onChange(v / 100)} />
+    </div>
+  );
+}
 
 function Companion({
   status = "idle",
@@ -1074,12 +1075,14 @@ function Companion({
   onPhaseChange,
   customizable = true,
   reactToMoments = true,
-  mode: modeProp,
-  onModeChange,
   material: materialProp,
   onMaterialChange,
   color: colorProp,
   onColorChange,
+  transparency: transparencyProp,
+  onTransparencyChange,
+  frost: frostProp,
+  onFrostChange,
   controlRef,
   className,
   style,
@@ -1091,17 +1094,18 @@ function Companion({
   const api = React.useRef<{ play: (e: CompanionEvent) => void } | null>(null);
   const [stored, setStored] = React.useState(readStoredAppearance);
   const [open, setOpen] = React.useState(false);
-  // Asking for a material asks for the mode that shows it.
-  const mode = modeProp ?? (materialProp ? "material" : stored.mode);
   const material = materialProp ?? stored.material;
   const color = colorProp ?? stored.color;
+  const glass = MATERIALS[material].glass;
+  const transparency = unit(transparencyProp ?? stored.glass[material]?.transparency, glass?.transparency ?? 0);
+  const frost = unit(frostProp ?? stored.glass[material]?.frost, glass?.frost ?? 0);
   // A short mood after an app moment (delete → bored, error → sad…), on top of the status mood.
   const [transient, setTransient] = React.useState<CompanionMood | null>(null);
   const effectiveMood = transient ?? mood;
-  const live = React.useRef<Live>({ status, mood: effectiveMood, talking, slowAfter, followPointer, onPhaseChange, mode, material, color });
+  const live = React.useRef<Live>({ status, mood: effectiveMood, talking, slowAfter, followPointer, onPhaseChange, material, color, transparency, frost });
 
   React.useEffect(() => {
-    live.current = { status, mood: effectiveMood, talking, slowAfter, followPointer, onPhaseChange, mode, material, color };
+    live.current = { status, mood: effectiveMood, talking, slowAfter, followPointer, onPhaseChange, material, color, transparency, frost };
   });
 
   React.useEffect(() => {
@@ -1155,17 +1159,23 @@ function Companion({
     };
   }, [reactToMoments]);
 
-  const choose = (next: Partial<Appearance>) => {
-    const value: Appearance = { mode: next.mode ?? mode, material: next.material ?? material, color: next.color ?? color };
+  const choose = (next: { material?: CompanionMaterial; color?: CompanionColor } & Partial<GlassLook>) => {
+    const dials = next.transparency !== undefined || next.frost !== undefined;
+    const value: Appearance = {
+      material: next.material ?? material,
+      color: next.color ?? color,
+      glass: dials ? { ...stored.glass, [material]: { transparency: next.transparency ?? transparency, frost: next.frost ?? frost } } : stored.glass,
+    };
     setStored(value);
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
     } catch {
       /* storage unavailable: the choice lasts for this page only */
     }
-    if (next.mode) onModeChange?.(next.mode);
     if (next.material) onMaterialChange?.(next.material);
     if (next.color) onColorChange?.(next.color);
+    if (next.transparency !== undefined) onTransparencyChange?.(next.transparency);
+    if (next.frost !== undefined) onFrostChange?.(next.frost);
   };
 
   React.useImperativeHandle(controlRef, () => ({ play: (e) => api.current?.play(e) }), []);
@@ -1229,16 +1239,6 @@ function Companion({
       <PopoverAnchor asChild>{node}</PopoverAnchor>
       <PopoverContent side="bottom" align="start" className="flex w-64 flex-col gap-4" aria-label="Companion appearance">
         <div className="flex flex-col gap-2">
-          <span className="text-xs text-muted-foreground">Style</span>
-          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Style">
-            {MODES.map((m) => (
-              <Button key={m.id} type="button" role="radio" aria-checked={mode === m.id} size="xs" variant={mode === m.id ? "default" : "outline"} onClick={() => choose({ mode: m.id })}>
-                {m.label}
-              </Button>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col gap-2">
           <span className="text-xs text-muted-foreground">Colour</span>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Colour">
             {COLORS.map((c) => (
@@ -1251,31 +1251,35 @@ function Companion({
                 title={c.label}
                 onClick={() => choose({ color: c.id })}
                 className="size-7 rounded-full border outline-none ring-offset-2 ring-offset-surface transition-[box-shadow] focus-visible:shadow-focus aria-checked:ring-2 aria-checked:ring-foreground"
-                style={{ background: c.id === "neutral" ? `var(${mode === "dither" ? "--foreground" : "--background-muted"})` : `var(--${c.id})` }}
+                style={{ background: c.id === "neutral" ? "var(--background-muted)" : `var(--${c.id})` }}
               />
             ))}
           </div>
         </div>
-        {mode === "material" ? (
-          <div className="flex flex-col gap-2">
-            <span className="text-xs text-muted-foreground">Material</span>
-            <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Material">
-              {(Object.keys(MATERIALS) as CompanionMaterial[]).map((m) => (
-                <Button
-                  key={m}
-                  type="button"
-                  role="radio"
-                  aria-checked={material === m}
-                  size="xs"
-                  variant={material === m ? "default" : "outline"}
-                  onClick={() => choose({ material: m })}
-                >
-                  {MATERIALS[m].label}
-                </Button>
-              ))}
-            </div>
-          </div>
+        {glass ? (
+          <>
+            <Dial label="Transparency" value={transparency} onChange={(v) => choose({ transparency: v })} />
+            <Dial label="Frost" value={frost} onChange={(v) => choose({ frost: v })} />
+          </>
         ) : null}
+        <div className="flex flex-col gap-2">
+          <span className="text-xs text-muted-foreground">Material</span>
+          <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Material">
+            {(Object.keys(MATERIALS) as CompanionMaterial[]).map((m) => (
+              <Button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={material === m}
+                size="xs"
+                variant={material === m ? "default" : "outline"}
+                onClick={() => choose({ material: m })}
+              >
+                {MATERIALS[m].label}
+              </Button>
+            ))}
+          </div>
+        </div>
       </PopoverContent>
     </Popover>
   );
@@ -1320,8 +1324,7 @@ function CompanionLayer({ companion, className, children, ...props }: CompanionL
     const update = () => {
       const l = layer.getBoundingClientRect();
       const r = anchor.el.getBoundingClientRect();
-      // On whole pixels, so the dots stay sharp.
-      setBox({ x: Math.round(r.left) - l.left, y: Math.round(r.top) - l.top, size: anchor.size });
+      setBox({ x: r.left - l.left, y: r.top - l.top, size: anchor.size });
       setBase((b) => Math.max(b, anchor.size));
     };
     // Fires once on observe, then whenever the layout around the anchor changes (new messages, streaming text).
