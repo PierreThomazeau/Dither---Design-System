@@ -1127,7 +1127,6 @@
       "description": "Tiny responsive trend line.",
       "registryDependencies": [
         "utils",
-        "@dither/dither",
         "@dither/density-plot"
       ],
       "files": [
@@ -1928,7 +1927,7 @@
       "name": "carryover-chart",
       "type": "registry:block",
       "title": "Carryover",
-      "description": "What each event leaves behind: it lands solid, then its layer dissolves into dither. Drag events on the rail.",
+      "description": "What each event leaves behind: it lands solid, then dissolves into dither. One surface, one texture. Drag events on the rail.",
       "registryDependencies": [
         "utils",
         "@dither/chart-kit",
