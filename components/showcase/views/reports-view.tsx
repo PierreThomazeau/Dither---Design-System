@@ -9,9 +9,9 @@ import { ColumnChart } from "@/registry/dither/charts/column-chart";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Avatar, AvatarFallback } from "@/registry/dither/ui/avatar";
 import { Badge } from "@/registry/dither/ui/badge";
+import { Button } from "@/registry/dither/ui/button";
 
 import { PeriodMenu, SearchField } from "../controls";
-import { ShellButton } from "../app-shell";
 import { PageHeader } from "../page-header";
 import { PageLink } from "../page-transition";
 
@@ -36,7 +36,7 @@ export function ReportsView() {
   const rate = Math.round((data.reduce((n, d) => n + d[2], 0) / data.reduce((n, d) => n + d[1], 0)) * 100);
   return (
     <div className="flex flex-col gap-5 p-5 md:p-6">
-      <PageHeader title="Reports" status="Updated 10 min ago" actions={<ShellButton action="assistant">Write with Copilot</ShellButton>} />
+      <PageHeader title="Reports" status="Updated 10 min ago" actions={<Button asChild><PageLink href="/showcase/copilot-home">Write with Copilot</PageLink></Button>} />
       <div className="grid gap-4 @4xl:grid-cols-2">
         <ChartCard
           title="Delivery, all squads"

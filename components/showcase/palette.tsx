@@ -27,7 +27,7 @@ export function PaletteItems({ run, onDone }: { run: (action: ShellAction) => vo
         <CommandGroup heading="Actions">
           <CommandItem onSelect={pick(() => run("task"))}><Icon icon={PlusSignIcon} />New task</CommandItem>
           <CommandItem onSelect={pick(() => run("expense"))}><Icon icon={PlusSignIcon} />New expense</CommandItem>
-          <CommandItem onSelect={pick(() => run("assistant"))}><Icon icon={SparklesIcon} />Ask the assistant</CommandItem>
+          <CommandItem onSelect={pick(() => go("/showcase/copilot-home"))}><Icon icon={SparklesIcon} />Ask Copilot</CommandItem>
           <CommandItem onSelect={pick(() => setTheme(resolvedTheme === "dark" ? "light" : "dark"))}><Icon icon={Moon02Icon} />Switch theme</CommandItem>
         </CommandGroup>
         {workspaces.map((w) => (

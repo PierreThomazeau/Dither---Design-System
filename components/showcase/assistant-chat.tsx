@@ -1,19 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Alert02Icon, ChartLineData02Icon, FlashIcon, SparklesIcon } from "@hugeicons/core-free-icons";
+import { SparklesIcon } from "@hugeicons/core-free-icons";
 
-import { ChatComposer } from "@/registry/dither/blocks/chat-composer";
-import { CompanionAnchor, CompanionLayer, type CompanionPhase, type CompanionStatus } from "@/registry/dither/blocks/companion";
+import { CompanionAnchor, type CompanionPhase, type CompanionStatus } from "@/registry/dither/blocks/companion";
 import { Bubble, Message } from "@/registry/dither/blocks/message";
-import { StarterPrompt } from "@/registry/dither/blocks/starter-prompt";
 import { Icon } from "@/registry/dither/lib/icon";
-import { SidePanelContent, SidePanelHeader } from "@/registry/dither/ui/side-panel";
 
 /* ------------------------------------------------------------------ *
  * Simulated assistant for the showcase: no network, canned answers.
  * The prompt picks the scenario: "deep / analysis" = slow (the
- * companion gets bored, then lazy, chrome red), "live / error" =
+ * companion gets bored, then lazy, its dots turn red), "live / error" =
  * error, anything else = a quick answer.
  * ------------------------------------------------------------------ */
 
@@ -28,11 +25,6 @@ type ChatMessage = {
 type Scenario = "fast" | "slow" | "error";
 
 export type Replies = Record<Exclude<Scenario, "error">, string>;
-const REPLIES: Replies = {
-  fast: "This page tracks delivery across six squads. Velocity is up 8% on last sprint, the review backlog is at 14 items and the Mobile squad is over capacity. Want me to turn the risks into tasks?",
-  slow: "Done. I compared the last six sprints: Growth and Design system carry most of the gain, Mobile has been above 110% capacity for three sprints, and review time doubled since accessibility sign-off moved to one person. I'd rebalance two Mobile tasks and add a second reviewer.",
-};
-
 function pickScenario(text: string): Scenario {
   const t = text.toLowerCase();
   if (/(live|error|fail|break)/.test(t)) return "error";
@@ -40,7 +32,7 @@ function pickScenario(text: string): Scenario {
   return "fast";
 }
 
-export function useSimulatedAssistant(replies: Replies = REPLIES) {
+export function useSimulatedAssistant(replies: Replies) {
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [status, setStatus] = React.useState<CompanionStatus>("idle");
   const timers = React.useRef<number[]>([]);
@@ -109,7 +101,7 @@ const THINKING_TEXT: Partial<Record<CompanionPhase, string>> = {
 };
 
 /** The messages of a simulated chat. The companion stands on the last answer. */
-export function ChatMessages({ messages, phase, companionSize = 68 }: { messages: ChatMessage[]; phase: CompanionPhase; companionSize?: number }) {
+export function ChatMessages({ messages, phase, companionSize = 72 }: { messages: ChatMessage[]; phase: CompanionPhase; companionSize?: number }) {
   const lastAssistant = messages.findLast((m) => m.from === "assistant")?.id;
   return messages.map((m) =>
     m.from === "user" ? (
@@ -130,54 +122,5 @@ export function ChatMessages({ messages, phase, companionSize = 68 }: { messages
         {m.id === lastAssistant && m.meta ? <span className="px-1 font-mono text-xs text-muted-foreground tabular">{m.meta}</span> : null}
       </Message>
     ),
-  );
-}
-
-/**
- * The "AI assistant" view of the showcase Side Panel. One companion: big in the middle of the empty chat,
- * then standing on top of the message being written; it glides from one to the next.
- */
-export function AssistantPanel() {
-  const { messages, status, busy, send, stop, typing } = useSimulatedAssistant();
-  const [phase, setPhase] = React.useState<CompanionPhase>("idle");
-  const end = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
-  }, [messages]);
-
-  return (
-    <>
-      <SidePanelHeader title="AI assistant" description="Atlas 2 · knows this page" />
-      <SidePanelContent className="pb-3">
-        <CompanionLayer companion={{ status, onPhaseChange: setPhase }} className="flex min-h-full flex-1 flex-col gap-4">
-          {messages.length === 0 ? (
-            <div className="my-auto flex flex-col items-center gap-5 py-6">
-              <CompanionAnchor size={128} />
-              <div className="flex flex-col items-center gap-1 text-center">
-                <h3 className="text-lg font-semibold tracking-tight">How can I help?</h3>
-                <p className="text-sm text-muted-foreground">Ask about this page, or try one of these.</p>
-              </div>
-              <div className="flex w-full flex-col gap-2">
-                <StarterPrompt icon={<Icon icon={FlashIcon} />} title="Summarize this page" description="Quick answer" onClick={() => send("Summarize this page")} />
-                <StarterPrompt
-                  icon={<Icon icon={ChartLineData02Icon} />}
-                  title="Run a deep analysis"
-                  description="Takes a while: watch it turn red"
-                  onClick={() => send("Run a deep analysis of the last sprints")}
-                />
-                <StarterPrompt icon={<Icon icon={Alert02Icon} />} title="Pull live data" description="Fails on purpose" onClick={() => send("Pull live data")} />
-              </div>
-            </div>
-          ) : (
-            <ChatMessages messages={messages} phase={phase} />
-          )}
-          <div ref={end} />
-        </CompanionLayer>
-      </SidePanelContent>
-      <div className="p-2 pt-0">
-        <ChatComposer placeholder="Ask the assistant…" showTools={false} busy={busy} onStop={stop} onSubmit={(v) => send(v)} onValueChange={typing} />
-      </div>
-    </>
   );
 }

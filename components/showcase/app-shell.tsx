@@ -5,10 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useTheme } from "next-themes";
-import { Menu01Icon, Moon02Icon, Notification02Icon, Search01Icon, SidebarLeft01Icon, SidebarRight01Icon, SparklesIcon, Sun03Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { Menu01Icon, Moon02Icon, Notification02Icon, Search01Icon, SidebarLeft01Icon, SidebarRight01Icon, Sun03Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 
 import { LogoMark } from "@/components/site/logo";
-import { CompanionPresence } from "@/registry/dither/blocks/companion";
 import { Icon } from "@/registry/dither/lib/icon";
 import { cn } from "@/registry/dither/lib/utils";
 import { Avatar, AvatarFallback } from "@/registry/dither/ui/avatar";
@@ -20,7 +19,6 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/registr
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/dither/ui/sheet";
 import { SidePanel, SidePanelInset, SidePanelLayout, SidePanelProvider, SidePanelTrigger, useSidePanel } from "@/registry/dither/ui/side-panel";
 
-import { AssistantPanel } from "./assistant-panel";
 import { CreateDialog, type CreateKind } from "./create-dialog";
 import { placeOf, workspaces, type NavItem, type Place, type ShellAction, type Workspace } from "./nav";
 import { AllScreensLink, PageLink, PageTransition, usePageMove } from "./page-transition";
@@ -33,7 +31,7 @@ const ShellContext = React.createContext<{
   run: (action: ShellAction) => void;
 } | null>(null);
 
-/** Opens what the shell owns from any page: the search palette, the assistant, a new task or expense. */
+/** Opens what the shell owns from any page: the search palette, a new task or expense. */
 export function useShell() {
   const ctx = React.useContext(ShellContext);
   if (!ctx) throw new Error("useShell must be used inside <AppShell>.");
@@ -284,30 +282,18 @@ const subscribeResize = (l: () => void) => {
   return () => window.removeEventListener("resize", l);
 };
 
-/**
- * One Side Panel, two views: the page's own panel ("default", filled by <PagePanel>) and the AI assistant.
- * The assistant is mounted on first open and kept: the conversation survives closing it and changing page.
- * On small screens it covers the page instead of pushing it.
- */
+/** The page's own panel, filled by <PagePanel>. On small screens it covers the page instead of pushing it. */
 function ShellPanel({ label, slotRef }: { label: string | null; slotRef: (el: HTMLElement | null) => void }) {
-  const { open, view, setOpen } = useSidePanel();
-  const assistant = view === "assistant" || !label;
+  const { open, setOpen } = useSidePanel();
   const viewport = React.useSyncExternalStore(subscribeResize, () => window.innerWidth, () => 1280);
-  const [assistantMounted, setAssistantMounted] = React.useState(false);
-  if (open && view === "assistant" && !assistantMounted) setAssistantMounted(true);
   // The page left with its panel open: close it.
-  const orphan = open && view !== "assistant" && !label;
+  const orphan = open && !label;
   React.useEffect(() => {
     if (orphan) setOpen(false);
   }, [orphan, setOpen]);
   return (
-    <SidePanel label={assistant ? "AI assistant" : label} width={Math.min(assistant ? 400 : 380, viewport)} className="max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:bg-background max-md:[&>div]:pl-2">
-      {assistantMounted ? (
-        <div className={cn("flex min-h-0 flex-1 flex-col", !assistant && "hidden")}>
-          <AssistantPanel />
-        </div>
-      ) : null}
-      <div ref={slotRef} className={cn("flex min-h-0 flex-1 flex-col", assistant && "hidden")} />
+    <SidePanel label={label ?? "Details"} width={Math.min(380, viewport)} className="max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-40 max-md:bg-background max-md:[&>div]:pl-2">
+      <div ref={slotRef} className="flex min-h-0 flex-1 flex-col" />
     </SidePanel>
   );
 }
@@ -315,7 +301,6 @@ function ShellPanel({ label, slotRef }: { label: string | null; slotRef: (el: HT
 function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const place = placeOf(pathname);
-  const { open: panelOpen, view, toggleView } = useSidePanel();
   const [sidebar, setSidebar] = React.useState(true);
   const [menu, setMenu] = React.useState(false);
   const [palette, setPalette] = React.useState(false);
@@ -328,9 +313,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     return () => setPanelLabel((l) => (l === label ? null : l));
   }, []);
   const run = (action: ShellAction) => {
-    if (action === "assistant") {
-      if (!(panelOpen && view === "assistant")) toggleView("assistant");
-    } else if (action === "search") setPalette(true);
+    if (action === "search") setPalette(true);
     else setCreate(action);
   };
 
@@ -390,7 +373,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                 <PixelSizeToggle />
                 <ThemeToggle />
                 {panelLabel ? (
-                  <SidePanelTrigger asChild view="default">
+                  <SidePanelTrigger asChild>
                     <Button variant="outline" size="icon-sm" aria-label={`Toggle ${panelLabel.toLowerCase()} panel`}>
                       <Icon icon={SidebarRight01Icon} />
                     </Button>
@@ -399,12 +382,6 @@ function Shell({ children }: { children: React.ReactNode }) {
                 <Button asChild variant="outline" size="sm" className="hidden sm:inline-flex">
                   <AllScreensLink>All screens</AllScreensLink>
                 </Button>
-                <SidePanelTrigger asChild view="assistant">
-                  <Button variant="outline" size="sm" aria-label="AI assistant" className="aria-expanded:bg-hover">
-                    <Icon icon={SparklesIcon} />
-                    <span className="hidden sm:inline">AI assistant</span>
-                  </Button>
-                </SidePanelTrigger>
               </div>
             </header>
             <PageTransition>
@@ -412,7 +389,6 @@ function Shell({ children }: { children: React.ReactNode }) {
             </PageTransition>
           </SidePanelInset>
           <ShellPanel label={panelLabel} slotRef={setSlot} />
-          <CompanionPresence className="lg:left-64" />
         </SidePanelLayout>
         <ShowcasePalette open={palette} onOpenChange={setPalette} run={run} />
         <CreateDialog kind={create} onClose={() => setCreate(null)} />
@@ -422,13 +398,13 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Showcase app shell, mounted once for every screen: the sidebar, the top bar and the assistant stay in
+ * Showcase app shell, mounted once for every screen: the sidebar and the top bar stay in
  * place while the page changes under them (PageTransition). The workspace, the highlighted entry and the
  * breadcrumb come from the path (nav.ts). Only <main> scrolls; PageHeader sticks to the top of it.
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <SidePanelProvider defaultView="assistant">
+    <SidePanelProvider>
       <Shell>{children}</Shell>
     </SidePanelProvider>
   );

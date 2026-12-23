@@ -1,9 +1,9 @@
 ---
 title: Companion
-description: "The 3D AI buddy of the chat: a clear glass squircle in a neutral tint, with a dithered LED face that thinks, talks and reacts. Click it to change its colour and material."
+description: "The 3D AI buddy of the chat, set entirely in dither: a volume made of dots that thinks, talks and reacts. Click it to change its colour, or to give it a material."
 status: beta
 variants: 11
-props: 15
+props: 17
 registry: companion
 ---
 
@@ -40,6 +40,8 @@ import { CompanionAnchor, CompanionLayer } from "@/components/blocks/companion";
 
 ## How it reacts
 
+In dither mode the status recolours the dots one by one, on the body only; in material mode it tints the body.
+
 | Status | Face | Body |
 | --- | --- | --- |
 | `idle` | Happy, faces you, eyes follow the pointer | Its colour (neutral by default) |
@@ -51,25 +53,34 @@ import { CompanionAnchor, CompanionLayer } from "@/components/blocks/companion";
 | `done` | Proud, bounces, "Done" on the screen | One multicolour band sweeps up, then its colour |
 | `error` | Sad | Tinted `destructive` |
 
-Tints are token colours mixed into its colour, read live from CSS, so light and dark follow.
+Colours are tokens, read live from CSS, so light and dark follow.
 
-## Colour and material
+## Style: 3D dither or material
 
-By default the body is **clear glass** in a **neutral** tint (`background-muted`, lifted a little on dark backgrounds). Click it to pick a colour (neutral or one of the five chart colours) and a material: soft plastic, ceramic, frosted glass, clear glass, gel, satin chrome, brushed metal, gold (keeps its own colour) or iridescent. Glass materials glow from a lit core inside and refract the page colour behind them. Changing material makes it hop.
+By default the companion is **entirely in 3D dither** (`mode="dither"`): body, screen, face and shadow are the system dot, 1px on the 2px grid, and the page shows between the dots. Dots are the shadow on a light page and the light on a dark one, so the relief is right in both. A dot keeps its size when the companion glides and shrinks; under about 110px the strokes of the face get bolder and "Done" is left to the colour band.
+
+`mode="material"` gives it a lit body with an LED screen. Click it to switch, and to pick a colour (neutral or one of the five chart colours); the choice is remembered in the browser. Setting `material` alone also selects this mode.
+
+<ComponentPreview name="companion-modes" stacked />
+
+## Materials
+
+The default material is **clear glass** in a **neutral** tint (`background-muted`, lifted a little on dark backgrounds). The others: soft plastic, ceramic, frosted glass, clear glass, gel, satin chrome, brushed metal, gold (keeps its own colour) or iridescent. Glass materials glow from a lit core inside and refract the page colour behind them. Changing material makes it hop.
 
 `mood` forces an expression: `happy`, `proud`, `excited`, `impatient`, `sleepy`, `resting`, `bored`, `disdainful`, `lazy`, `thinking`, `sad`. Every expression is a set of numbers that glide to the target, so changes are always smooth.
 
-The face is drawn crisp, shrunk to 80 × 80 dots and dithered in 1 bit (Bayer 4 × 4) on the LED screen. three.js is loaded on demand, rendering pauses off-screen and in hidden tabs, and everything is disposed on unmount. Under reduced motion only the face moves.
+With a material, the face is drawn crisp, shrunk to 80 × 80 dots and dithered in 1 bit (Bayer 4 × 4) on the LED screen. three.js is loaded on demand, rendering pauses off-screen and in hidden tabs, and everything is disposed on unmount. Under reduced motion only the face moves.
 
 ## Guidelines
 
 - One companion per conversation (`CompanionLayer` + anchors), glides instead of remounting.
-- Drive it with the real status of the AI call; moments (success, delete, error) make it react everywhere.
+- Keep it where the conversation is (the assistant page, the home of the product), not on every screen.
+- Drive it with the real status of the AI call; moments (success, delete, error) make it react.
 - It is decorative for screen readers except its label; never put information only in its face.
 
 ## Props
 
-<TypeTable type={{"status": {"type": "\"idle\" | \"listening\" | \"thinking\" | \"responding\" | \"done\" | \"error\"", "default": "\"idle\""}, "mood": {"type": "CompanionMood", "description": "Forces an expression instead of the one derived from the status."}, "talking": {"type": "boolean", "description": "Forces the mouth to talk. Default: while responding."}, "slowAfter": {"type": "number", "default": "4", "description": "Seconds of thinking before it gets bored and turns red."}, "size": {"type": "number", "default": "96"}, "followPointer": {"type": "boolean", "default": "true"}, "customizable": {"type": "boolean", "default": "true", "description": "Click (or Enter / Space): it spins and opens a picker for colour and material. The viewer's choice is remembered in their browser."}, "material": {"type": "\"plastic\" | \"ceramic\" | \"frosted\" | \"clear\" | \"gel\" | \"chrome\" | \"brushed\" | \"gold\" | \"iridescent\"", "description": "Controlled material. Default: the viewer's last choice, else clear glass."}, "color": {"type": "\"neutral\" | \"chart-1\" … \"chart-5\"", "description": "Controlled colour. Neutral = background-muted; the others are the chart colours."}, "onMaterialChange / onColorChange": {"type": "(value) => void"}, "onPhaseChange": {"type": "(phase: CompanionPhase) => void", "description": "Status plus \"slow\" and \"stalled\": useful for a \"still thinking\" line."}, "controlRef": {"type": "Ref<{ play(event) }>", "description": "bounce, spin, bravo, blink, yawn."}, "className": {"type": "string"}}} />
+<TypeTable type={{"status": {"type": "\"idle\" | \"listening\" | \"thinking\" | \"responding\" | \"done\" | \"error\"", "default": "\"idle\""}, "mood": {"type": "CompanionMood", "description": "Forces an expression instead of the one derived from the status."}, "talking": {"type": "boolean", "description": "Forces the mouth to talk. Default: while responding."}, "slowAfter": {"type": "number", "default": "4", "description": "Seconds of thinking before it gets bored and turns red."}, "size": {"type": "number", "default": "96"}, "followPointer": {"type": "boolean", "default": "true"}, "customizable": {"type": "boolean", "default": "true", "description": "Click (or Enter / Space): it hops and opens a picker for style, colour and material. The viewer's choice is remembered in their browser."}, "mode": {"type": "\"dither\" | \"material\"", "default": "\"dither\"", "description": "Entirely in 3D dither, or a lit body with a material. Default: material when `material` is set, else the viewer's last choice, else dither."}, "material": {"type": "\"plastic\" | \"ceramic\" | \"frosted\" | \"clear\" | \"gel\" | \"chrome\" | \"brushed\" | \"gold\" | \"iridescent\"", "description": "Controlled material. Default: the viewer's last choice, else clear glass."}, "color": {"type": "\"neutral\" | \"chart-1\" … \"chart-5\"", "description": "Controlled colour. Neutral = foreground dots, or background-muted with a material; the others are the chart colours."}, "onModeChange / onMaterialChange / onColorChange": {"type": "(value) => void"}, "onPhaseChange": {"type": "(phase: CompanionPhase) => void", "description": "Status plus \"slow\" and \"stalled\": useful for a \"still thinking\" line."}, "controlRef": {"type": "Ref<{ play(event) }>", "description": "bounce, spin, bravo, blink, yawn, sweep, hop."}, "className": {"type": "string"}}} />
 
 ### CompanionLayer / CompanionAnchor
 

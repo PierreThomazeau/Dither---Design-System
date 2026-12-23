@@ -12,7 +12,7 @@ import { SplitBar } from "@/registry/dither/charts/split-bar";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Avatar, AvatarFallback } from "@/registry/dither/ui/avatar";
 
-import type { Replies } from "../assistant-panel";
+import type { Replies } from "../assistant-chat";
 import { CopilotChat, CopilotComposer, CopilotMessages } from "../copilot-composer";
 import { Panel } from "../page-header";
 
