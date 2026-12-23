@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { AllScreensLink } from "@/components/showcase/page-transition";
 import { LogoMark } from "@/components/site/logo";
 import { photoSrc } from "@/components/site/photos";
 import { SignInView } from "@/components/showcase/views/sign-in-view";
@@ -25,10 +25,10 @@ export default function SignInPage() {
         className="light fixed inset-0 -z-10"
       />
       <Button asChild variant="frost" size="sm" className="absolute top-4 left-4 sm:top-6 sm:left-6">
-        <Link href="/showcase">
+        <AllScreensLink>
           <LogoMark className="size-3.5" />
           Northwind Studio
-        </Link>
+        </AllScreensLink>
       </Button>
       <SignInView frost />
       <CompanionPresence side="bottom-right" />

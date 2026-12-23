@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpRight01Icon, SquareLock02Icon } from "@hugeicons/core-free-icons";
 
 import { PUBLIC_SCREENS } from "@/lib/access";
 import { hasAccess } from "@/lib/access-server";
-import { categories, screens } from "@/components/showcase/screens";
+import { ScreenLink, ScreenThumb } from "@/components/showcase/page-transition";
+import { categories, previewOf, screens } from "@/components/showcase/screens";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Badge } from "@/registry/dither/ui/badge";
 
 export const metadata: Metadata = {
   title: "Showcase",
-  description: "Twenty-one product screens built only with Dither components, sorted by type.",
+  description: `${screens.length} connected product screens built only with Dither components, sorted by type.`,
 };
 
 export default async function ShowcaseIndex() {
@@ -22,8 +22,8 @@ export default async function ShowcaseIndex() {
         <p className="text-sm font-medium text-muted-foreground">Dither / Showcase</p>
         <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">Showcase</h1>
         <p className="max-w-2xl text-muted-foreground">
-          Twenty-one product screens assembled only from Dither components, blocks and charts, sorted by type. Every screen works in light and dark;
-          the ones marked Moments play the success, gather and delete moments.
+          {screens.length} screens of three connected products, assembled only from Dither components, blocks and charts. Open one, then move around with its sidebar
+          or ⌘K. Every screen works in light and dark; the ones marked Moments play the success, gather and delete moments.
           {unlocked ? null : " The first screen is open to everyone; the others open with your access code."}
         </p>
         <nav aria-label="Categories" className="flex flex-wrap gap-2 pt-2">
@@ -47,23 +47,24 @@ export default async function ShowcaseIndex() {
           const locked = !unlocked && !PUBLIC_SCREENS.has(s.slug);
           return (
           <li key={s.slug}>
-            <Link
+            <ScreenLink
               href={locked ? `/access?next=/showcase/${s.slug}` : `/showcase/${s.slug}`}
               aria-label={locked ? `${s.title} (needs the access code)` : undefined}
               data-pixel-hover=""
               className="group flex h-full flex-col gap-1 rounded-surface bg-background-muted p-1 outline-none focus-visible:shadow-focus"
             >
+              <ScreenThumb slug={s.slug}>
               <div className="relative isolate aspect-[16/10] overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface">
                 {/* Preview of the screen (generated from the live page, light and dark). */}
                 <Image
-                  src={`/showcase/${s.slug}-light.webp`}
+                  src={`/showcase/${previewOf(s.slug)}-light.webp`}
                   alt={`${s.title} screen, light mode`}
                   fill
                   sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
                   className="object-cover object-top-left transition-transform duration-(--duration-liquid) ease-(--ease-out-soft) group-hover:scale-[1.03] dark:hidden" style={locked ? { scale: "1" } : undefined}
                 />
                 <Image
-                  src={`/showcase/${s.slug}-dark.webp`}
+                  src={`/showcase/${previewOf(s.slug)}-dark.webp`}
                   alt={`${s.title} screen, dark mode`}
                   fill
                   sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
@@ -81,12 +82,13 @@ export default async function ShowcaseIndex() {
                   </span>
                 )}
               </div>
+              </ScreenThumb>
               <div className="flex flex-col gap-0.5 px-3 pt-2 pb-3">
                 <span className="text-sm font-semibold">{s.title}</span>
                 <span className="text-sm text-muted-foreground">{s.description}</span>
                 <span className="mt-1 font-mono text-xs text-muted-foreground">{s.workspace}</span>
               </div>
-            </Link>
+            </ScreenLink>
           </li>
           );
         })}

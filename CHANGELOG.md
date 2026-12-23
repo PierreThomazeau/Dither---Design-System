@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 · 2026-12-23
+
+The showcase becomes three connected products instead of a set of separate screens.
+
+- Page transitions: the next page is uncovered by a dither front that follows the move, down or up along the sidebar, in from the right one level deeper. On the index, the card grows into its screen. "Reduce motion" and the calm setting change the page at once.
+- One shell for all the screens: the sidebar, the assistant and its conversation stay in place from page to page. Workspace menu, notifications, search with ⌘K, and a menu on phones.
+- New screens: Squad, Reports, Capacity plan, Sprint retro, Cash flow, Copilot home, Conversation, Agents, Library, and saved invoice views.
+- Finished screens: the board has a list, a timeline, drag and drop and a panel per task; Inbox, Planning, Invoices, Settings, Onboarding, Live and the overviews now answer to every control. What you create in one screen shows up in the others until you reload.
+- Menus: group labels are in sentence case, like the rest of the system.
+
 ## 0.10.0 · 2026-12-23
 
 - New component **Reveal Group**: a button group of icons where one title is open at a time. Point at an icon and its title opens while the other one closes, through the same pixel edge; the highlight stretches from one to the other like a drop. The bar keeps one width, so nothing slides away from the pointer.
