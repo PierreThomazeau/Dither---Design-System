@@ -13,6 +13,8 @@ import BadgeDemo from "./badge-demo";
 import ActionButtonDemo from "./action-button-demo";
 import ButtonDemo from "./button-demo";
 import ButtonFrost from "./button-frost";
+import RevealGroupDemo from "./reveal-group-demo";
+import RevealGroupSizes from "./reveal-group-sizes";
 import ButtonGroupDemo from "./button-group-demo";
 import ButtonGroupSizes from "./button-group-sizes";
 import ButtonGroupVertical from "./button-group-vertical";
@@ -143,6 +145,8 @@ export const examples: Record<string, ComponentType> = {
   "action-button-demo": ActionButtonDemo,
   "button-demo": ButtonDemo,
   "button-frost": ButtonFrost,
+  "reveal-group-demo": RevealGroupDemo,
+  "reveal-group-sizes": RevealGroupSizes,
   "button-group-demo": ButtonGroupDemo,
   "button-group-sizes": ButtonGroupSizes,
   "button-group-vertical": ButtonGroupVertical,
