@@ -54,6 +54,7 @@ export function ComboChart({
           <Bar yAxisId="bar" dataKey="bar" name={barLabel} stackId="b" fill={chartColor.muted} radius={[0, 0, 4, 4]} isAnimationActive={false} />
           <Bar yAxisId="bar" dataKey="headroom" name="Budget cap" stackId="b" fill={`url(#${id})`} radius={[4, 4, 0, 0]} isAnimationActive={false} />
           <Line
+            type="monotone"
             yAxisId="line"
             dataKey="line"
             name={lineLabel}

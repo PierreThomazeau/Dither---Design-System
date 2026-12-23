@@ -2,21 +2,19 @@
 
 import * as React from "react";
 
-import { DensityPlot, type Shade } from "@/registry/dither/lib/density-plot";
-import { DitherFill } from "@/registry/dither/lib/dither";
+import { curvePath, DensityPlot, monotone, type Shade } from "@/registry/dither/lib/density-plot";
 import { cn } from "@/registry/dither/lib/utils";
 
 export interface SparklineProps extends Omit<React.ComponentProps<"div">, "children"> {
   data: number[];
   /** Dither under the line, in its colour: sparse in the past, dense now. */
   area?: boolean;
-  /** Dither texture behind the line. */
+  /** @deprecated The line only ever carries one layer of dither: use `area`. */
   dither?: boolean;
   /** Accessible summary, e.g. "Revenue, up 12% over 30 days". */
   label?: string;
 }
 
-const W = 100;
 const H = 32;
 const pad = 2;
 
@@ -24,7 +22,7 @@ const pad = 2;
  * Tiny trend line that stretches to its container. Colour follows `currentColor`,
  * so set it with a text utility (`text-positive-ink`, `text-chart-1`…). Under it, density = how recent.
  */
-function Sparkline({ data, area = true, dither = false, label, className, ...props }: SparklineProps) {
+function Sparkline({ data, area = true, dither, label, className, ...props }: SparklineProps) {
   const heights = React.useMemo(() => {
     const lo = Math.min(...data);
     const hi = Math.max(...data);
@@ -34,18 +32,15 @@ function Sparkline({ data, area = true, dither = false, label, className, ...pro
     const min = (lo + hi) / 2 - span / 2;
     return data.map((v) => (pad + ((v - min) / span) * (H - pad * 2)) / H);
   }, [data]);
-  const points = heights.map((v, i) => [data.length === 1 ? W / 2 : (i / (data.length - 1)) * W, (1 - v) * H]);
-  const line = points.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`).join(" ");
+  const f = React.useMemo(() => monotone(heights.map((v, i) => [heights.length > 1 ? i / (heights.length - 1) : 0, v] as const)), [heights]);
   const shade = React.useMemo<Shade>(
     () => (x, y, out, { w, h }) => {
-      const at = Math.min(1, x / w) * (heights.length - 1);
-      const i = Math.min(heights.length - 1, Math.floor(at));
-      const top = (heights[i] + ((heights[i + 1] ?? heights[i]) - heights[i]) * (at - i)) * h;
+      const top = f(x / w) * h;
       const recent = x / w;
       out.c = 0;
       out.d = y > top ? 0 : (0.12 + 0.9 * recent ** 1.6) * (0.35 + 0.65 * (y / Math.max(1, top)));
     },
-    [heights],
+    [f],
   );
 
   return (
@@ -57,10 +52,9 @@ function Sparkline({ data, area = true, dither = false, label, className, ...pro
       className={cn("relative h-8 w-full overflow-hidden text-chart-1", className)}
       {...props}
     >
-      {dither ? <DitherFill variant="organic" /> : null}
-      {area ? <DensityPlot shade={shade} colors={["currentColor"]} /> : null}
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="relative size-full overflow-visible">
-        <path d={line} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      {area || dither ? <DensityPlot shade={shade} colors={["currentColor"]} /> : null}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="relative size-full overflow-visible">
+        <path d={curvePath(f)} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   );

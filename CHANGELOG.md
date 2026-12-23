@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.1 · 2026-12-23
+
+More organic curves, and a single layer of dither.
+
+- Dither under curves: dots scattered like grain instead of a woven matrix, so a density fades without bands or steps. The solid part closes one dot at a time.
+- Carryover: the events make one surface with one texture instead of stacked ones. Soft rise, round peak, loose edge. `carried` follows the same curve: the half-life still holds, the fall starts slower.
+- Sparkline and Stat Card: a smooth line with only its own dither. The grey texture behind it is gone (`dither` is deprecated), and the `gradient` corner is skipped when there is a sparkline.
+- Stacked Area and Combo: smooth lines.
+
 ## 0.9.0 · 2026-12-22
 
 - New block **Lens Gate**: the opening of a sign-in screen. A glass lens rests on a dither horizon; pull it up (or press it, or Enter) and it magnifies what it passes over, the wordmark thins out to dots, then the lens turns solid and grows into the card. Let go too early and it falls back. Nothing renders at rest or once open; "Reduce motion" and browsers without WebGL2 get the card directly.
