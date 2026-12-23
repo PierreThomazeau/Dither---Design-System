@@ -27,7 +27,7 @@ const [events, setEvents] = useState([
   events={events}
   onEventsChange={setEvents}
   domain={[0, 120]}
-  model={{ rise: 5, halfLife: 20 }}
+  model={{ rise: 9, halfLife: 22 }}
   marker={{ at: 104, label: "Weekend" }}
 />
 ```
@@ -35,7 +35,7 @@ const [events, setEvents] = useState([
 ## How to read it
 
 - **Solid** has just landed. **Dots** are what is still there, thinner and thinner.
-- Layers stack, oldest at the bottom. The selected event is in `chart-1`.
+- All events make **one surface**: its height is the total left, its density is how fresh that total is. The dots of the selected event are in `chart-1`.
 - The black tag gives the total left at the marker.
 
 ## Interaction

@@ -1147,7 +1147,6 @@
       "description": "Tiny responsive trend line.",
       "registryDependencies": [
         "utils",
-        "@dither/dither",
         "@dither/density-plot"
       ],
       "files": [
@@ -1278,7 +1277,7 @@
       "name": "announcement-bar",
       "type": "registry:block",
       "title": "Announcement Bar",
-      "description": "Dismissible full-width banner.",
+      "description": "Dismissible compact banner, centred and rounded.",
       "registryDependencies": [
         "utils",
         "@dither/icon"
@@ -1948,7 +1947,7 @@
       "name": "carryover-chart",
       "type": "registry:block",
       "title": "Carryover",
-      "description": "What each event leaves behind: it lands solid, then its layer dissolves into dither. Drag events on the rail.",
+      "description": "What each event leaves behind: it lands solid, then dissolves into dither. One surface, one texture. Drag events on the rail.",
       "registryDependencies": [
         "utils",
         "@dither/chart-kit",

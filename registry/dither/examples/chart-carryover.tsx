@@ -31,7 +31,7 @@ export default function ChartCarryover() {
         }}
         domain={[0, 120]}
         step={0.5}
-        model={{ rise: 5, halfLife: 20 }}
+        model={{ rise: 9, halfLife: 22 }}
         marker={{ at: 104, label: "Weekend on call" }}
         limit={50}
         ticks={[12, 36, 60, 84, 108]}
