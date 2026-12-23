@@ -10,6 +10,12 @@ The showcase becomes three connected products instead of a set of separate scree
 - Finished screens: the board has a list, a timeline, drag and drop and a panel per task; Inbox, Planning, Invoices, Settings, Onboarding, Live and the overviews now answer to every control. What you create in one screen shows up in the others until you reload.
 - Menus: group labels are in sentence case, like the rest of the system.
 
+## 0.9.3 · 2026-12-23
+
+- Showcase Sign in: the green leaves fill the screen, and the sign-in card floats in the middle in frost. The quote is gone, so no text sits on the picture.
+- On frost, error text uses its own ink and keeps 4.5:1 over any colour (`pnpm qa:frost` checks it).
+- Photos and Materials rules: a sign-in screen is the one place where a picture may fill the screen, behind a single frosted card.
+
 ## 0.9.2 · 2026-12-23
 
 - Announcement Bar: a compact rounded pill on a neutral surface, centred and as wide as its message, instead of a full-width block of colour. Only the icon takes the colour of the variant. The `variant`, `icon`, `action` and `dismissible` props do not change.

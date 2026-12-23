@@ -22,6 +22,7 @@ const contrasts = (page) =>
     const host = document.body.appendChild(document.createElement("div"));
     host.innerHTML = `
       <div data-t="panel" class="frost"><i class="text-foreground"></i><i class="text-muted-foreground"></i></div>
+      <div data-t="error on a panel" class="frost"><i class="text-destructive-ink"></i></div>
       <div data-t="panel, hovered item" class="frost"><b class="bg-hover"></b><i class="text-foreground"></i><i class="text-muted-foreground"></i></div>
       <div data-t="button on an image" class="frost-control"><i class="text-foreground"></i></div>
       <div data-t="button on frost" class="frost"><b class="frost-control"></b><i class="text-foreground"></i></div>
