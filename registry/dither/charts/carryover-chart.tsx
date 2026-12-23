@@ -6,6 +6,7 @@ import { ChartRail, PlotReadout, usePlotHover } from "@/registry/dither/charts/c
 import { ChartTag, HtmlPlot, niceScale } from "@/registry/dither/charts/chart-kit";
 import { ChartTooltipContent } from "@/registry/dither/charts/chart-tooltip";
 import { DensityPlot, type Shade } from "@/registry/dither/lib/density-plot";
+import { valueNoise } from "@/registry/dither/lib/organic-field";
 import { cn } from "@/registry/dither/lib/utils";
 
 export interface CarryoverEvent {
@@ -24,15 +25,19 @@ export interface CarryoverModel {
   halfLife: number;
 }
 
-/** What one event still weighs at time `t`. */
+/** Roundness of the peak: the fall starts flat, then follows the half-life. */
+const ROUND = 0.7;
+
+/** What one event still weighs at time `t`: a soft rise, a round peak, half of it gone after `halfLife`. */
 export function carried(e: CarryoverEvent, t: number, { rise, halfLife }: CarryoverModel) {
   const dt = t - e.at;
   if (dt <= 0) return 0;
   if (dt < rise) {
     const k = dt / rise;
-    return e.amount * k * (2 - k);
+    return e.amount * k * k * (3 - 2 * k);
   }
-  return e.amount * 0.5 ** ((dt - rise) / halfLife);
+  const s = (dt - rise) / halfLife;
+  return e.amount * 0.5 ** ((Math.hypot(s, ROUND) - ROUND) / (Math.hypot(1, ROUND) - ROUND));
 }
 
 /** What all of them weigh at time `t`. */
@@ -59,44 +64,56 @@ export interface CarryoverChartProps extends Omit<React.ComponentProps<"div">, "
   height?: number;
 }
 
-/** Layers stacked oldest first; each one's density is the share of it that is still there. */
-function layersShade(events: CarryoverEvent[], selected: string | undefined, max: number, [t0, t1]: [number, number], { rise, halfLife }: CarryoverModel): Shade {
+const smoothstep = (t: number) => {
+  const k = Math.min(1, Math.max(0, t));
+  return k * k * (3 - 2 * k);
+};
+
+/**
+ * One surface, one texture: the total. Its density is how fresh what is there is, on average, so events
+ * melt into each other instead of stacking textures. The selected event only changes the colour of its dots.
+ */
+function surfaceShade(events: CarryoverEvent[], selected: string | undefined, max: number, [t0, t1]: [number, number], { rise, halfLife }: CarryoverModel): Shade {
   const order = [...events].sort((a, b) => a.at - b.at);
-  let x0 = -1, total = 0;
-  const layers = order.map(() => ({ top: 0, fresh: 0 }));
+  let x0 = -1, top = 0, from = 0, to = 0, density = 0;
   return (x, y, out, { w, h }) => {
     if (x !== x0) {
       x0 = x;
       const t = t0 + (x / w) * (t1 - t0);
-      total = 0;
-      order.forEach((e, i) => {
+      let total = 0, fresh = 0;
+      from = to = 0;
+      for (const e of order) {
         const v = carried(e, t, { rise, halfLife });
+        if (e.id === selected) {
+          from = (total / max) * h;
+          to = ((total + v) / max) * h;
+        }
         total += v;
-        layers[i].top = (total / max) * h;
-        layers[i].fresh = t < e.at + rise ? 1 : v / e.amount;
-      });
+        fresh += v * (t < e.at + rise ? 1 : v / e.amount);
+      }
+      top = (total / max) * h;
+      density = total > 0 ? 0.14 + 1.96 * (fresh / total) ** 1.5 : 0;
     }
-    const top = (total / max) * h;
-    if (y > top) {
-      out.d = 0;
-      return;
-    }
-    let i = 0;
-    while (i < layers.length - 1 && y > layers[i].top) i++;
-    // Fresh = solid (2), then the dots come apart and thin out as it fades.
-    const fresh = layers[i].fresh;
-    out.d = 0.16 + 1.9 * fresh ** 1.7;
-    if (top - y < 2) out.d = Math.max(out.d, 0.9); // a readable contour
-    out.c = order[i].id === selected ? 1 : 0;
+    out.c = 0;
+    out.d = 0;
+    if (y > top) return;
+    // Slow noise bends the gradient, and the edge comes apart where the surface is already loose.
+    const drift = valueNoise(x * 0.035, y * 0.05, 11) - 0.5;
+    const d = density * (1 + 0.3 * drift);
+    const feather = 3 + 9 * (1 - Math.min(1, density / 2));
+    out.d = d * (0.45 + 0.55 * smoothstep((top - y) / feather));
+    // The two colours share the same dots; they mix over a few pixels where the events meet.
+    const mix = 12 * (valueNoise(x * 0.4, y * 0.4, 3) - 0.5);
+    if (to > from && (from === 0 || y - from > mix) && (to >= top || to - y > mix)) out.c = 1;
   };
 }
 
 const COLORS = ["--foreground", "--chart-1"];
 
 /**
- * What each event leaves behind. An event lands solid, then its layer dissolves into dither as it
- * fades: density = the share that is still there. Layers stack, oldest at the bottom; the selected one
- * is in chart-1. Drag the events under the plot to see what is left at the marker.
+ * What each event leaves behind. An event lands solid, then dissolves into dither as it fades. All
+ * events make one surface with one texture: height = what is left in total, density = how fresh it is.
+ * The dots of the selected event are in chart-1. Drag the events under the plot to see what is left at the marker.
  */
 export function CarryoverChart({
   events,
@@ -130,7 +147,7 @@ export function CarryoverChart({
   const [big = 0, second = 0] = events.map((e) => e.amount).sort((a, b) => b - a);
   const { max, ticks: levels } = niceScale(Math.max(limit ?? 0, big + second * 0.8, ...curve), 4);
 
-  const shade = React.useMemo(() => layersShade(events, selected, max, [t0, t1], { rise, halfLife }), [events, selected, max, t0, t1, rise, halfLife]);
+  const shade = React.useMemo(() => surfaceShade(events, selected, max, [t0, t1], { rise, halfLife }), [events, selected, max, t0, t1, rise, halfLife]);
 
   const u = (t: number) => (t - t0) / (t1 - t0);
   const at = hover.at === null ? null : t0 + hover.at * (t1 - t0);

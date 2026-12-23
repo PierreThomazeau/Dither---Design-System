@@ -39,6 +39,7 @@ export function StackedArea({ data, xKey, series, format = (n) => `${n}`, height
           {series.map((s, i) => (
             <Area
               key={s.key}
+              type="monotone"
               dataKey={s.key}
               name={s.label}
               stackId="stack"
@@ -49,7 +50,7 @@ export function StackedArea({ data, xKey, series, format = (n) => `${n}`, height
               isAnimationActive={false}
             />
           ))}
-          <Area dataKey="__total" name="Total" stroke={chartColor.neutral} strokeWidth={1.5} fill="none" isAnimationActive={false} />
+          <Area type="monotone" dataKey="__total" name="Total" stroke={chartColor.neutral} strokeWidth={1.5} fill="none" isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div>

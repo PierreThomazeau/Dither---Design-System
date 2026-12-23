@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { bayer, DITHER_CELL, DITHER_DOT } from "@/registry/dither/lib/dither-tile";
+import { DITHER_CELL, DITHER_DOT, hash } from "@/registry/dither/lib/dither-tile";
 import { runDitherStep, stopDitherStep } from "@/registry/dither/lib/organic-dither";
 import { valueNoise } from "@/registry/dither/lib/organic-field";
 import { cn } from "@/registry/dither/lib/utils";
@@ -15,6 +15,44 @@ import { pack, type RGB, toRgb, toRgba } from "@/registry/dither/lib/pixel-shape
  * and "how recent" always read the same way: solid is all there, dots
  * are what remains.
  * ------------------------------------------------------------------ */
+
+/* A Bayer matrix prints a visible weave and steps on a slow gradient. Curves use blue noise instead:
+ * same dots, same grid, but scattered evenly, so a density fades without bands (void and cluster, Ulichney). */
+const GRAIN = 64;
+/** Dots across a cell once it is full. */
+const GAPS = DITHER_CELL / DITHER_DOT;
+let ranks: Float32Array | null = null;
+
+function blueNoise() {
+  const n = GRAIN * GRAIN, reach = 6;
+  const order = new Float32Array(n), energy = new Float32Array(n), taken = new Uint8Array(n);
+  const kernel: number[] = [];
+  for (let y = -reach; y <= reach; y++) for (let x = -reach; x <= reach; x++) kernel.push(Math.exp(-(x * x + y * y) / 4.5));
+  // A trace of white noise decides the ties, so no lattice appears.
+  for (let i = 0; i < n; i++) energy[i] = hash(i % GRAIN, (i / GRAIN) | 0, 7) * 0.02;
+  for (let k = 0; k < n; k++) {
+    let at = -1, low = Infinity;
+    for (let i = 0; i < n; i++) {
+      if (!taken[i] && energy[i] < low) {
+        low = energy[i];
+        at = i;
+      }
+    }
+    taken[at] = 1;
+    order[at] = (k + 0.5) / n;
+    const cx = at % GRAIN, cy = (at / GRAIN) | 0;
+    let q = 0;
+    for (let y = -reach; y <= reach; y++)
+      for (let x = -reach; x <= reach; x++) energy[((cy + y + GRAIN) % GRAIN) * GRAIN + ((cx + x + GRAIN) % GRAIN)] += kernel[q++];
+  }
+  return order;
+}
+
+/** Threshold of a cell in [0, 1): it is lit when its density is above. Tiles every 64 cells. */
+export function grainAt(col: number, row: number) {
+  ranks ??= blueNoise();
+  return ranks[(row & (GRAIN - 1)) * GRAIN + (col & (GRAIN - 1))];
+}
 
 /** What a cell holds: set `d` (density, 0…2) and `c` (index in `colors`). Reused between calls: always set both. */
 export interface Cell {
@@ -74,13 +112,19 @@ export function DensityPlot({ shade, colors, grain = 0.16, className, ...props }
           if (out.d <= 0) continue;
           // The grain fades where the surface is nearly solid or nearly empty: clean ends, living middle.
           const d = out.d + (grain ? grain * Math.min(1, out.d * 2) * (valueNoise(c * 0.16 + t * 0.22, r * 0.16 - t * 0.1, 5) - 0.5) : 0);
-          const th = bayer(c, r);
+          const th = grainAt(c, r);
           if (d <= th) continue;
-          const side = d - 1 > th ? cell : dot;
           const X0 = Math.round(c * cell);
           const color = paint[out.c] ?? paint[0];
-          for (let Y = Math.max(0, Y0); Y < Math.min(PH, Y0 + side); Y++)
-            for (let X = X0; X < Math.min(PW, X0 + side); X++) buf[Y * PW + X] = color;
+          // Past 1, the gaps between the dots fill one dot at a time, so the surface closes as finely as it opened.
+          for (let gy = 0; gy < GAPS; gy++) {
+            for (let gx = 0; gx < GAPS; gx++) {
+              if ((gx || gy) && d - 1 <= grainAt(c * GAPS + gx, r * GAPS + gy)) continue;
+              const Xa = X0 + gx * dot, Ya = Y0 + gy * dot;
+              for (let Y = Math.max(0, Ya); Y < Math.min(PH, Ya + dot); Y++)
+                for (let X = Xa; X < Math.min(PW, Xa + dot); X++) buf[Y * PW + X] = color;
+            }
+          }
         }
       }
       ctx.putImageData(img, 0, 0);
