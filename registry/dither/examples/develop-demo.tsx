@@ -14,7 +14,7 @@ export default function DevelopDemo() {
   }, [ready]);
   return (
     <div className="flex w-full max-w-sm flex-col gap-3">
-      <DitherDevelop ready={ready} moment="success" className="rounded-surface border bg-surface shadow-xs">
+      <DitherDevelop ready={ready} moment="success" className="rounded-surface border bg-surface">
         <div className="relative flex aspect-[16/9] flex-col justify-end gap-1 overflow-hidden bg-foreground p-5 text-primary-foreground">
           <span className="text-xs opacity-70">Northwind Studio · Q4</span>
           <span className="text-2xl font-semibold tracking-tight">Revenue up 26%</span>

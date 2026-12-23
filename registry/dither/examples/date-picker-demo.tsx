@@ -10,7 +10,7 @@ export default function DatePickerDemo() {
         <DatePicker locale="en-GB" aria-label="Due date" />
         <DatePicker mode="range" locale="en-GB" placeholder="Pick a period" aria-label="Period" />
       </div>
-      <Calendar mode="single" className="rounded-field border bg-surface shadow-xs" />
+      <Calendar mode="single" className="rounded-field border bg-surface" />
     </div>
   );
 }

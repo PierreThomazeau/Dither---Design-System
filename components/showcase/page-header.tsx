@@ -81,7 +81,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className={["flex min-w-0 flex-col gap-4 rounded-surface border bg-surface p-5 shadow-xs", className].filter(Boolean).join(" ")}>
+    <section className={["flex min-w-0 flex-col gap-4 rounded-surface border bg-surface p-5", className].filter(Boolean).join(" ")}>
       {title ? (
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">

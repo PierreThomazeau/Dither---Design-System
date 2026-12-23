@@ -174,7 +174,7 @@ export function PlanningView() {
         }
       />
       <div className="grid gap-5 @5xl:grid-cols-[1fr_280px]">
-        <section className="min-w-0 overflow-x-auto rounded-surface border bg-surface shadow-xs">
+        <section className="min-w-0 overflow-x-auto rounded-surface border bg-surface">
           <div className="sticky left-0 flex items-center gap-2 border-b px-4 py-2.5">
             <Button variant="ghost" size="icon-xs" aria-label={`Previous ${view}`} onClick={() => move(-1)}><Icon icon={ArrowLeft01Icon} /></Button>
             <Button variant="ghost" size="icon-xs" aria-label={`Next ${view}`} onClick={() => move(1)}><Icon icon={ArrowRight01Icon} /></Button>
@@ -244,7 +244,7 @@ export function PlanningView() {
           )}
         </section>
         <aside className="flex flex-col gap-4">
-          <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5 shadow-xs">
+          <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5">
             <h2 className="text-base font-semibold tracking-tight">Time in meetings</h2>
             <HoursBar
               total={40}
@@ -254,7 +254,7 @@ export function PlanningView() {
               legend
             />
           </section>
-          <section className="flex flex-col gap-3 rounded-surface border bg-surface p-5 shadow-xs">
+          <section className="flex flex-col gap-3 rounded-surface border bg-surface p-5">
             <h2 className="text-base font-semibold tracking-tight">Show</h2>
             {names.map((n) => (
               <Checkbox
@@ -265,7 +265,7 @@ export function PlanningView() {
               />
             ))}
           </section>
-          <section className="flex flex-col items-start gap-3 rounded-surface border bg-surface p-5 shadow-xs">
+          <section className="flex flex-col items-start gap-3 rounded-surface border bg-surface p-5">
             <h2 className="text-base font-semibold tracking-tight">Releases next week</h2>
             <p className="text-sm text-muted-foreground">Three releases. See what they leave for support before the weekend.</p>
             <Button asChild variant="outline" size="sm"><PageLink href="/showcase/release-planner">Open release planner</PageLink></Button>

@@ -58,7 +58,7 @@ export interface ChartCardProps extends Omit<React.ComponentProps<"div">, "title
  */
 export function ChartCard({ title, subtitle, action, legend, className, children, ...props }: ChartCardProps) {
   return (
-    <div data-slot="chart-card" className={cn("flex w-full min-w-0 flex-col gap-5 rounded-surface border bg-surface p-5 shadow-xs", className)} {...props}>
+    <div data-slot="chart-card" className={cn("flex w-full min-w-0 flex-col gap-5 rounded-surface border bg-surface p-5", className)} {...props}>
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="text-lg leading-7 font-semibold tracking-tight">{title}</span>

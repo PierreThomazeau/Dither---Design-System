@@ -75,7 +75,7 @@ function PopoverInset({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="popover-inset"
-      className={cn("flex flex-col gap-3 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 shadow-xs", className)}
+      className={cn("flex flex-col gap-3 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4", className)}
       {...props}
     />
   );

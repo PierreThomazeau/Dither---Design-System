@@ -36,7 +36,7 @@ export interface KanbanCardProps extends Omit<React.ComponentProps<"div">, "titl
 /** Task card for a board: mono ID with priority, tag, title, subtasks and counters. */
 function KanbanCard({ id, title, tag, priority = "medium", subtasks, comments, files, due, assignee, className, ...props }: KanbanCardProps) {
   return (
-    <div data-slot="kanban-card" className={cn("flex w-full flex-col gap-3 rounded-field border bg-surface p-3 shadow-xs", className)} {...props}>
+    <div data-slot="kanban-card" className={cn("flex w-full flex-col gap-3 rounded-field border bg-surface p-3", className)} {...props}>
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground tabular">
           <PriorityBars priority={priority} />

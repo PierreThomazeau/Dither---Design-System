@@ -17,7 +17,7 @@ export default function FilesPage() {
         <div className="grid gap-6 @5xl:grid-cols-[1fr_300px]">
           <FilesView />
           <aside className="flex flex-col gap-4">
-            <section className="flex flex-col gap-4 rounded-surface border bg-surface p-4 shadow-xs">
+            <section className="flex flex-col gap-4 rounded-surface border bg-surface p-4">
               <UsageMeter
                 label="Storage"
                 max={100}
@@ -29,7 +29,7 @@ export default function FilesPage() {
                 format={(n) => `${n} GB`}
               />
             </section>
-            <section className="flex flex-col gap-3 rounded-surface border bg-surface p-4 shadow-xs">
+            <section className="flex flex-col gap-3 rounded-surface border bg-surface p-4">
               <h2 className="text-sm font-semibold">Activity</h2>
               <Timeline>
                 <TimelineItem status="success" title="Léa uploaded Hero — Q4 launch" time="2 min ago" />

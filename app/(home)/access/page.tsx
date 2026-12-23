@@ -19,7 +19,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
     <main className="relative isolate flex flex-1 items-center justify-center overflow-hidden px-4 py-24">
       <DitherFill shape="halo" className="-z-10 opacity-70" />
       <div className="flex w-full max-w-sm flex-col gap-1 rounded-surface bg-background-muted p-1">
-        <div className="flex flex-col gap-6 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-6 shadow-xs">
+        <div className="flex flex-col gap-6 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-6">
           <span className="flex size-10 items-center justify-center rounded-full bg-foreground text-primary-foreground">
             <LogoMark className="size-5" />
           </span>

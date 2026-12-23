@@ -46,7 +46,7 @@ export function CapacityReport() {
             Design system finished its sprint early. The simplest fix is to lend hours, not to cut the offline mode.
           </p>
         </section>
-        <section className="flex flex-col gap-5 rounded-surface border bg-surface p-5 shadow-xs">
+        <section className="flex flex-col gap-5 rounded-surface border bg-surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Label id="lend">Hours lent by Design system each week</Label>
             <span className="flex items-center gap-3">

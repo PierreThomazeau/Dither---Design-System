@@ -76,7 +76,7 @@ function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean;
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={cn(rowClass, active && "bg-surface font-medium text-foreground shadow-xs dark:bg-background-muted")}
+      className={cn(rowClass, active && "bg-background-muted font-medium text-foreground")}
     >
       <Icon icon={item.icon} />
       <span className="flex-1 truncate">{item.label}</span>

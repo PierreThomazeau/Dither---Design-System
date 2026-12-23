@@ -23,7 +23,7 @@ export interface OnboardingChecklistProps extends Omit<React.ComponentProps<"div
 function OnboardingChecklist({ title, steps, actions, className, ...props }: OnboardingChecklistProps) {
   const done = steps.filter((s) => s.done).length;
   return (
-    <div data-slot="onboarding-checklist" className={cn("flex w-full max-w-sm flex-col gap-4 rounded-surface border bg-surface p-5 shadow-xs", className)} {...props}>
+    <div data-slot="onboarding-checklist" className={cn("flex w-full max-w-sm flex-col gap-4 rounded-surface border bg-surface p-5", className)} {...props}>
       <div className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-base font-semibold tracking-tight">{title}</span>
