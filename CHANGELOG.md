@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.3 · 2026-12-23
+
+- Showcase Sign in: the green leaves fill the screen, and the sign-in card floats in the middle in frost. The quote is gone, so no text sits on the picture.
+- On frost, error text uses its own ink and keeps 4.5:1 over any colour (`pnpm qa:frost` checks it).
+- Photos and Materials rules: a sign-in screen is the one place where a picture may fill the screen, behind a single frosted card.
+
 ## 0.9.2 · 2026-12-23
 
 - Announcement Bar: a compact rounded pill on a neutral surface, centred and as wide as its message, instead of a full-width block of colour. Only the icon takes the colour of the variant. The `variant`, `icon`, `action` and `dismissible` props do not change.
