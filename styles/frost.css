@@ -15,9 +15,11 @@
   --frost-control-active: color-mix(in srgb, var(--surface) 86%, transparent);
   --frost-border: color-mix(in srgb, var(--foreground) 10%, transparent);
   --frost-muted-foreground: var(--color-woodsmoke-700, #404040);
+  --frost-destructive-ink: color-mix(in oklab, var(--destructive) 74%, black);
 }
 .dark {
   --frost-muted-foreground: var(--color-woodsmoke-300, #d3d3d3);
+  --frost-destructive-ink: color-mix(in oklab, var(--destructive) 48%, white);
 }
 :root {
   /* The veil is dark in both modes: it steps the page back and keeps its colours. */
@@ -34,6 +36,7 @@
 .frost,
 .on-veil {
   --muted-foreground: var(--frost-muted-foreground);
+  --destructive-ink: var(--frost-destructive-ink);
   --border: var(--frost-border);
   --background-muted: color-mix(in srgb, var(--foreground) 7%, transparent);
   --hover: var(--background-muted);

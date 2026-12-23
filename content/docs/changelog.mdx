@@ -3,6 +3,12 @@ title: Changelog
 description: "What changed, version by version."
 ---
 
+## 0.9.1 · 2026-12-23
+
+- Showcase Sign in: the green leaves fill the screen, and the sign-in card floats in the middle in frost. The quote is gone, so no text sits on the picture.
+- On frost, error text uses its own ink and keeps 4.5:1 over any colour (`pnpm qa:frost` checks it).
+- Photos and Materials rules: a sign-in screen is the one place where a picture may fill the screen, behind a single frosted card.
+
 ## 0.9.0 · 2026-12-22
 
 - New block **Lens Gate**: the opening of a sign-in screen. A glass lens rests on a dither horizon; pull it up (or press it, or Enter) and it magnifies what it passes over, the wordmark thins out to dots, then the lens turns solid and grows into the card. Let go too early and it falls back. Nothing renders at rest or once open; "Reduce motion" and browsers without WebGL2 get the card directly.
