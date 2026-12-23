@@ -1257,7 +1257,7 @@
       "name": "announcement-bar",
       "type": "registry:block",
       "title": "Announcement Bar",
-      "description": "Dismissible full-width banner.",
+      "description": "Dismissible compact banner, centred and rounded.",
       "registryDependencies": [
         "utils",
         "@dither/icon"

@@ -32,7 +32,7 @@ const pages = [
 export default function LiveAnalytics() {
   return (
     <AppShell {...lumen("Live")} breadcrumb={["Analytics", "Live"]}>
-      <AnnouncementBar variant="promo" icon={<Icon icon={SparklesIcon} />} action={<a href="#">See what’s new →</a>} className="rounded-t-[calc(var(--radius-body)-1px)]">
+      <AnnouncementBar variant="promo" icon={<Icon icon={SparklesIcon} />} action={<a href="#">See what’s new →</a>} className="mt-1">
         Live analytics now refreshes every 5 seconds.
       </AnnouncementBar>
       <div className="flex flex-col gap-5 p-5 md:p-6">
