@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0 · 2026-12-23
+
+- New component **Reveal Group**: a button group of icons where one title is open at a time. Point at an icon and its title opens while the other one closes, through the same pixel edge; the highlight stretches from one to the other like a drop. The bar keeps one width, so nothing slides away from the pointer.
+- Button Group docs and landing page: the action bar is now a Reveal Group.
+
 ## 0.9.0 · 2026-12-22
 
 - New block **Lens Gate**: the opening of a sign-in screen. A glass lens rests on a dither horizon; pull it up (or press it, or Enter) and it magnifies what it passes over, the wordmark thins out to dots, then the lens turns solid and grows into the card. Let go too early and it falls back. Nothing renders at rest or once open; "Reduce motion" and browsers without WebGL2 get the card directly.
