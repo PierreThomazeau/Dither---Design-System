@@ -1463,11 +1463,12 @@
       "name": "companion",
       "type": "registry:block",
       "title": "Companion",
-      "description": "3D AI companion: soft plastic body (or 8 other materials) in neutral or chart colours, dithered LED face, moods and status tints.",
+      "description": "3D AI companion: glass body with adjustable transparency and frost (or 6 solid materials), neutral or chart colours, dithered LED face, moods and status tints.",
       "registryDependencies": [
         "@dither/button",
         "@dither/moments",
         "@dither/popover",
+        "@dither/slider",
         "utils"
       ],
       "files": [

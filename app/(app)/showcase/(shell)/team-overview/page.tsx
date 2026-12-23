@@ -3,7 +3,7 @@ import { Analytics01Icon, Calendar03Icon, FilterIcon, PieChartIcon, AlertCircleI
 
 import { DitherFill } from "@/registry/dither/lib/dither";
 import { PageHeader, Panel } from "@/components/showcase/page-header";
-import { PagePanel, ShellButton } from "@/components/showcase/app-shell";
+import { PagePanel } from "@/components/showcase/app-shell";
 import { ExportButton, ToastButton } from "@/components/showcase/controls";
 import { PageLink } from "@/components/showcase/page-transition";
 import { squads } from "@/components/showcase/squads";
@@ -174,10 +174,12 @@ export default function TeamOverview() {
             <h2 className="mt-auto text-lg font-semibold tracking-tight">Your week, summarised</h2>
             <p className="text-sm text-muted-foreground">6 items closed and 2 due today. Get a quick recap before the Sprint 24 review.</p>
             <div className="flex gap-2">
-              <ShellButton action="assistant">
-                <Icon icon={SparklesIcon} />
-                Ask for a recap
-              </ShellButton>
+              <Button asChild>
+                <PageLink href="/showcase/copilot-home">
+                  <Icon icon={SparklesIcon} />
+                  Ask for a recap
+                </PageLink>
+              </Button>
             </div>
           </section>
         </div>

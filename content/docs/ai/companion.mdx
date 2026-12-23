@@ -1,9 +1,9 @@
 ---
 title: Companion
-description: "The 3D AI buddy of the chat: a clear glass squircle in a neutral tint, with a dithered LED face that thinks, talks and reacts. Click it to change its colour and material."
+description: "The 3D AI buddy of the chat: a clear glass squircle in a neutral tint, with a dithered LED face that thinks, talks and reacts. Click it to change its colour, its transparency and its frost."
 status: beta
 variants: 11
-props: 15
+props: 19
 registry: companion
 ---
 
@@ -53,9 +53,20 @@ import { CompanionAnchor, CompanionLayer } from "@/components/blocks/companion";
 
 Tints are token colours mixed into its colour, read live from CSS, so light and dark follow.
 
+## Transparency and frost
+
+The glass has two settings, in the picker and as props, from 0 to 1. The body glides to the new value, and each glass remembers its own in the viewer's browser.
+
+- `transparency`: at 0 the glass is milky and full of its colour; the colour then thins out; above 0.7 the page itself shows through the body.
+- `frost`: at 0 the glass is polished; higher, it scatters the light and loses its reflections, and what shows through is blurred, like behind any other [frost surface](/docs/foundations/materials).
+
+The face stays solid, so the expression reads at any setting. Under "Reduce transparency" the page never shows through. Clear glass starts at 0.7 and 0, frosted glass at 0.5 and 0.6, gel at 0.3 and 0.2.
+
+<ComponentPreview name="companion-glass" />
+
 ## Colour and material
 
-By default the body is **clear glass** in a **neutral** tint (`background-muted`, lifted a little on dark backgrounds). Click it to pick a colour (neutral or one of the five chart colours) and a material: soft plastic, ceramic, frosted glass, clear glass, gel, satin chrome, brushed metal, gold (keeps its own colour) or iridescent. Glass materials glow from a lit core inside and refract the page colour behind them. Changing material makes it hop.
+By default the body is **clear glass** in a **neutral** tint (`background-muted`, lifted a little on dark backgrounds). Click it to pick a colour (neutral or one of the five chart colours) and a material: soft plastic, ceramic, frosted glass, clear glass, gel, satin chrome, brushed metal, gold (keeps its own colour) or iridescent. The solid materials have no transparency or frost. Glass materials glow from a lit core inside and refract the page colour behind them. Changing material makes it hop.
 
 `mood` forces an expression: `happy`, `proud`, `excited`, `impatient`, `sleepy`, `resting`, `bored`, `disdainful`, `lazy`, `thinking`, `sad`. Every expression is a set of numbers that glide to the target, so changes are always smooth.
 
@@ -64,12 +75,13 @@ The face is drawn crisp, shrunk to 80 × 80 dots and dithered in 1 bit (Bayer 4 
 ## Guidelines
 
 - One companion per conversation (`CompanionLayer` + anchors), glides instead of remounting.
-- Drive it with the real status of the AI call; moments (success, delete, error) make it react everywhere.
+- Keep it where the conversation is (the assistant page, the home of the product), not on every screen.
+- Drive it with the real status of the AI call; moments (success, delete, error) make it react.
 - It is decorative for screen readers except its label; never put information only in its face.
 
 ## Props
 
-<TypeTable type={{"status": {"type": "\"idle\" | \"listening\" | \"thinking\" | \"responding\" | \"done\" | \"error\"", "default": "\"idle\""}, "mood": {"type": "CompanionMood", "description": "Forces an expression instead of the one derived from the status."}, "talking": {"type": "boolean", "description": "Forces the mouth to talk. Default: while responding."}, "slowAfter": {"type": "number", "default": "4", "description": "Seconds of thinking before it gets bored and turns red."}, "size": {"type": "number", "default": "96"}, "followPointer": {"type": "boolean", "default": "true"}, "customizable": {"type": "boolean", "default": "true", "description": "Click (or Enter / Space): it spins and opens a picker for colour and material. The viewer's choice is remembered in their browser."}, "material": {"type": "\"plastic\" | \"ceramic\" | \"frosted\" | \"clear\" | \"gel\" | \"chrome\" | \"brushed\" | \"gold\" | \"iridescent\"", "description": "Controlled material. Default: the viewer's last choice, else clear glass."}, "color": {"type": "\"neutral\" | \"chart-1\" … \"chart-5\"", "description": "Controlled colour. Neutral = background-muted; the others are the chart colours."}, "onMaterialChange / onColorChange": {"type": "(value) => void"}, "onPhaseChange": {"type": "(phase: CompanionPhase) => void", "description": "Status plus \"slow\" and \"stalled\": useful for a \"still thinking\" line."}, "controlRef": {"type": "Ref<{ play(event) }>", "description": "bounce, spin, bravo, blink, yawn."}, "className": {"type": "string"}}} />
+<TypeTable type={{"status": {"type": "\"idle\" | \"listening\" | \"thinking\" | \"responding\" | \"done\" | \"error\"", "default": "\"idle\""}, "mood": {"type": "CompanionMood", "description": "Forces an expression instead of the one derived from the status."}, "talking": {"type": "boolean", "description": "Forces the mouth to talk. Default: while responding."}, "slowAfter": {"type": "number", "default": "4", "description": "Seconds of thinking before it gets bored and turns red."}, "size": {"type": "number", "default": "96"}, "followPointer": {"type": "boolean", "default": "true"}, "customizable": {"type": "boolean", "default": "true", "description": "Click (or Enter / Space): it hops and opens a picker for colour, transparency, frost and material. The viewer's choice is remembered in their browser."}, "material": {"type": "\"plastic\" | \"ceramic\" | \"frosted\" | \"clear\" | \"gel\" | \"chrome\" | \"brushed\" | \"gold\" | \"iridescent\"", "description": "Controlled material. Default: the viewer's last choice, else clear glass."}, "color": {"type": "\"neutral\" | \"chart-1\" … \"chart-5\"", "description": "Controlled colour. Neutral = background-muted; the others are the chart colours."}, "transparency": {"type": "number", "description": "Glass only, 0 to 1. Default: the viewer's last choice, else the material's own."}, "frost": {"type": "number", "description": "Glass only, 0 to 1. Default: the viewer's last choice, else the material's own."}, "onMaterialChange / onColorChange": {"type": "(value) => void"}, "onTransparencyChange / onFrostChange": {"type": "(value: number) => void"}, "onPhaseChange": {"type": "(phase: CompanionPhase) => void", "description": "Status plus \"slow\" and \"stalled\": useful for a \"still thinking\" line."}, "controlRef": {"type": "Ref<{ play(event) }>", "description": "bounce, spin, bravo, blink, yawn."}, "className": {"type": "string"}}} />
 
 ### CompanionLayer / CompanionAnchor
 

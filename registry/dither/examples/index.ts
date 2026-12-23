@@ -63,6 +63,7 @@ import ChatComposerMinimal from "./chat-composer-minimal";
 import ChatComposerVoice from "./chat-composer-voice";
 import CompanionChat from "./companion-chat";
 import CompanionDemo from "./companion-demo";
+import CompanionGlass from "./companion-glass";
 import CheckboxBox from "./checkbox-box";
 import CheckboxDemo from "./checkbox-demo";
 import ChipDemo from "./chip-demo";
@@ -195,6 +196,7 @@ export const examples: Record<string, ComponentType> = {
   "chat-composer-voice": ChatComposerVoice,
   "companion-chat": CompanionChat,
   "companion-demo": CompanionDemo,
+  "companion-glass": CompanionGlass,
   "checkbox-box": CheckboxBox,
   "checkbox-demo": CheckboxDemo,
   "chip-demo": ChipDemo,

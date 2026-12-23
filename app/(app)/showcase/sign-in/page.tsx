@@ -4,7 +4,6 @@ import { AllScreensLink } from "@/components/showcase/page-transition";
 import { LogoMark } from "@/components/site/logo";
 import { photoSrc } from "@/components/site/photos";
 import { SignInView } from "@/components/showcase/views/sign-in-view";
-import { CompanionPresence } from "@/registry/dither/blocks/companion";
 import { GrainImage } from "@/registry/dither/lib/grain-image";
 import { Button } from "@/registry/dither/ui/button";
 
@@ -31,7 +30,6 @@ export default function SignInPage() {
         </AllScreensLink>
       </Button>
       <SignInView frost />
-      <CompanionPresence side="bottom-right" />
     </main>
   );
 }

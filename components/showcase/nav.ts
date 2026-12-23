@@ -22,7 +22,7 @@ import {
 import type { IconSvgElement } from "@hugeicons/react";
 
 /** What a quick action does: these open something over the page instead of leaving it. */
-export type ShellAction = "task" | "expense" | "assistant" | "search";
+export type ShellAction = "task" | "expense" | "search";
 
 export interface NavItem {
   label: string;
@@ -54,7 +54,7 @@ export const workspaces: Workspace[] = [
     user: { name: "Claire Martin", role: "Head of Delivery", initials: "CM" },
     actions: [
       { label: "New task", icon: PlusSignIcon, action: "task" },
-      { label: "Ask Copilot", icon: SparklesIcon, action: "assistant" },
+      { label: "Ask Copilot", icon: SparklesIcon, href: at("copilot-home") },
     ],
     sections: [
       {
@@ -94,7 +94,7 @@ export const workspaces: Workspace[] = [
     user: { name: "Antoine Roux", role: "Chief Financial Officer", initials: "AR" },
     actions: [
       { label: "New expense", icon: PlusSignIcon, action: "expense" },
-      { label: "Ask Copilot", icon: SparklesIcon, action: "assistant" },
+      { label: "Ask Copilot", icon: SparklesIcon, href: at("copilot-home") },
     ],
     sections: [
       {

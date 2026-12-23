@@ -5,7 +5,7 @@ import * as React from "react";
 import { ChatComposer } from "@/registry/dither/blocks/chat-composer";
 import { CompanionLayer, type CompanionPhase } from "@/registry/dither/blocks/companion";
 
-import { ChatMessages, useSimulatedAssistant, type Replies } from "./assistant-panel";
+import { ChatMessages, useSimulatedAssistant, type Replies } from "./assistant-chat";
 
 type Assistant = ReturnType<typeof useSimulatedAssistant> & { phase: CompanionPhase };
 const CopilotContext = React.createContext<Assistant | null>(null);
@@ -17,7 +17,7 @@ export function useCopilot() {
 }
 
 /** Copilot conversation column: one companion (placed by <CompanionAnchor />), driven by the composer below. */
-export function CopilotChat({ className, replies, children }: { className?: string; replies?: Replies; children: React.ReactNode }) {
+export function CopilotChat({ className, replies, children }: { className?: string; replies: Replies; children: React.ReactNode }) {
   const assistant = useSimulatedAssistant(replies);
   const [phase, setPhase] = React.useState<CompanionPhase>("idle");
   return (
@@ -38,7 +38,7 @@ export function CopilotMessages() {
   }, [messages]);
   return (
     <>
-      <ChatMessages messages={messages} phase={phase} companionSize={72} />
+      <ChatMessages messages={messages} phase={phase} />
       <div ref={end} className="-mt-5 h-0 scroll-mb-56" />
     </>
   );
