@@ -2,7 +2,7 @@ import { Skeleton } from "@/registry/dither/ui/skeleton";
 
 export default function SkeletonDemo() {
   return (
-    <div className="grid w-full max-w-sm gap-4 rounded-surface border bg-surface p-5 shadow-xs">
+    <div className="grid w-full max-w-sm gap-4 rounded-surface border bg-surface p-5">
       <div className="flex items-center gap-3">
         <Skeleton className="size-10 rounded-full" />
         <div className="grid flex-1 gap-2">

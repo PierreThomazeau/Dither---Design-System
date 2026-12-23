@@ -6,7 +6,7 @@ import { ArrowDown01Icon, ArrowUp01Icon, Tick02Icon } from "@hugeicons/core-free
 
 import { fieldVariants, type ControlSize } from "@/registry/dither/lib/control";
 import { Icon } from "@/registry/dither/lib/icon";
-import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
+import { keepReopened, usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
 function Select(props: React.ComponentProps<typeof SelectPrimitive.Root>) {
@@ -53,20 +53,26 @@ function SelectContent({
   children,
   position = "popper",
   align = "start",
+  onPointerDownOutside,
   ref,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   // Born from the trigger as a spray of pixels, back into it when it closes.
-  const burst = usePixelBurst(ref);
+  const panel = React.useRef<HTMLDivElement>(null);
+  const burst = usePixelBurst(ref, panel);
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         ref={burst}
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event);
+          keepReopened(event, panel.current);
+        }}
         data-slot="select-content"
         position={position}
         align={align}
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-field border bg-surface text-foreground shadow-popover",
+          "relative z-50 max-h-(--radix-select-content-available-height) min-w-32 origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto frost rounded-field border text-foreground shadow-popover",
           "pixel-overlay",
           position === "popper" && "w-full min-w-(--radix-select-trigger-width) data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className,

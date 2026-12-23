@@ -27,7 +27,8 @@ type ChatMessage = {
 
 type Scenario = "fast" | "slow" | "error";
 
-const REPLIES: Record<Exclude<Scenario, "error">, string> = {
+export type Replies = Record<Exclude<Scenario, "error">, string>;
+const REPLIES: Replies = {
   fast: "This page tracks delivery across six squads. Velocity is up 8% on last sprint, the review backlog is at 14 items and the Mobile squad is over capacity. Want me to turn the risks into tasks?",
   slow: "Done. I compared the last six sprints: Growth and Design system carry most of the gain, Mobile has been above 110% capacity for three sprints, and review time doubled since accessibility sign-off moved to one person. I'd rebalance two Mobile tasks and add a second reviewer.",
 };
@@ -39,7 +40,7 @@ function pickScenario(text: string): Scenario {
   return "fast";
 }
 
-export function useSimulatedAssistant() {
+export function useSimulatedAssistant(replies: Replies = REPLIES) {
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [status, setStatus] = React.useState<CompanionStatus>("idle");
   const timers = React.useRef<number[]>([]);
@@ -70,7 +71,7 @@ export function useSimulatedAssistant() {
           return;
         }
         setStatus("responding");
-        const reply = REPLIES[scenario];
+        const reply = replies[scenario];
         let i = 0;
         const iv = window.setInterval(() => {
           i = Math.min(reply.length, i + 3);
@@ -107,6 +108,31 @@ const THINKING_TEXT: Partial<Record<CompanionPhase, string>> = {
   stalled: "Taking longer than usual…",
 };
 
+/** The messages of a simulated chat. The companion stands on the last answer. */
+export function ChatMessages({ messages, phase, companionSize = 68 }: { messages: ChatMessage[]; phase: CompanionPhase; companionSize?: number }) {
+  const lastAssistant = messages.findLast((m) => m.from === "assistant")?.id;
+  return messages.map((m) =>
+    m.from === "user" ? (
+      <Message key={m.id} from="user">
+        <Bubble>{m.text}</Bubble>
+      </Message>
+    ) : (
+      <Message key={m.id} from="assistant" meta={m.id === lastAssistant ? undefined : m.meta} className="[&>div]:max-w-full">
+        {m.id === lastAssistant ? <CompanionAnchor size={companionSize} className="-mb-1" /> : null}
+        {m.state === "thinking" ? (
+          <p className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground" aria-live="polite">
+            <Icon icon={SparklesIcon} size={14} />
+            {THINKING_TEXT[phase] ?? "Thinking…"}
+          </p>
+        ) : (
+          <Bubble variant={m.state === "error" ? "error" : undefined}>{m.text}</Bubble>
+        )}
+        {m.id === lastAssistant && m.meta ? <span className="px-1 font-mono text-xs text-muted-foreground tabular">{m.meta}</span> : null}
+      </Message>
+    ),
+  );
+}
+
 /**
  * The "AI assistant" view of the showcase Side Panel. One companion: big in the middle of the empty chat,
  * then standing on top of the message being written; it glides from one to the next.
@@ -115,7 +141,6 @@ export function AssistantPanel() {
   const { messages, status, busy, send, stop, typing } = useSimulatedAssistant();
   const [phase, setPhase] = React.useState<CompanionPhase>("idle");
   const end = React.useRef<HTMLDivElement>(null);
-  const lastAssistant = messages.findLast((m) => m.from === "assistant")?.id;
 
   React.useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -145,26 +170,7 @@ export function AssistantPanel() {
               </div>
             </div>
           ) : (
-            messages.map((m) =>
-              m.from === "user" ? (
-                <Message key={m.id} from="user">
-                  <Bubble>{m.text}</Bubble>
-                </Message>
-              ) : (
-                <Message key={m.id} from="assistant" meta={m.id === lastAssistant ? undefined : m.meta} className="[&>div]:max-w-full">
-                  {m.id === lastAssistant ? <CompanionAnchor size={68} className="-mb-1" /> : null}
-                  {m.state === "thinking" ? (
-                    <p className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground" aria-live="polite">
-                      <Icon icon={SparklesIcon} size={14} />
-                      {THINKING_TEXT[phase] ?? "Thinking…"}
-                    </p>
-                  ) : (
-                    <Bubble variant={m.state === "error" ? "error" : undefined}>{m.text}</Bubble>
-                  )}
-                  {m.id === lastAssistant && m.meta ? <span className="px-1 font-mono text-xs text-muted-foreground tabular">{m.meta}</span> : null}
-                </Message>
-              ),
-            )
+            <ChatMessages messages={messages} phase={phase} />
           )}
           <div ref={end} />
         </CompanionLayer>

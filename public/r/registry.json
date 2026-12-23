@@ -46,6 +46,11 @@
           "path": "styles/inks.css",
           "type": "registry:file",
           "target": "styles/dither/inks.css"
+        },
+        {
+          "path": "styles/frost.css",
+          "type": "registry:file",
+          "target": "styles/dither/frost.css"
         }
       ]
     },
@@ -81,6 +86,23 @@
       ]
     },
     {
+      "name": "density-plot",
+      "type": "registry:lib",
+      "title": "Density plot",
+      "description": "Data drawn as dither density: 0 to 1 more and more dots, 1 to 2 the dots join until solid. Smooth curve helpers.",
+      "registryDependencies": [
+        "utils",
+        "@dither/dither",
+        "@dither/pixel-burst"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/lib/density-plot.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "dither-image",
       "type": "registry:lib",
       "title": "Dither image",
@@ -92,6 +114,34 @@
       "files": [
         {
           "path": "registry/dither/lib/dither-image.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "grain-image",
+      "type": "registry:lib",
+      "title": "Grain image",
+      "description": "An abstract image made from a photo: melted shapes, token colours, a light grain, and a shape set in dither.",
+      "registryDependencies": [
+        "utils",
+        "@dither/dither"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/lib/grain-image.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-gl.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-stats.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/dither/lib/grain-palettes.ts",
           "type": "registry:lib"
         }
       ]
@@ -297,6 +347,28 @@
       ]
     },
     {
+      "name": "lift-action",
+      "type": "registry:ui",
+      "title": "Lift Action",
+      "description": "A commitment made by hand: lift the handle out of the pool until its neck snaps, let go to confirm.",
+      "dependencies": [
+        "@hugeicons/core-free-icons"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@dither/icon",
+        "@dither/dither",
+        "@dither/moments",
+        "@dither/pixel-burst"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/ui/lift-action.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "button-group",
       "type": "registry:ui",
       "title": "Button Group",
@@ -311,6 +383,26 @@
       "files": [
         {
           "path": "registry/dither/ui/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "reveal-group",
+      "type": "registry:ui",
+      "title": "Reveal Group",
+      "description": "A button group of icons where one title is open at a time: pointing at an icon opens its title and closes the other, in pixels.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@dither/button-group",
+        "@dither/pixel-burst"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/ui/reveal-group.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1055,7 +1147,7 @@
       "description": "Tiny responsive trend line.",
       "registryDependencies": [
         "utils",
-        "@dither/dither"
+        "@dither/density-plot"
       ],
       "files": [
         {
@@ -1185,7 +1277,7 @@
       "name": "announcement-bar",
       "type": "registry:block",
       "title": "Announcement Bar",
-      "description": "Dismissible full-width banner.",
+      "description": "Dismissible compact banner, centred and rounded.",
       "registryDependencies": [
         "utils",
         "@dither/icon"
@@ -1267,7 +1359,7 @@
       "name": "ai-glow",
       "type": "registry:lib",
       "title": "AI glow",
-      "description": "Indigo → pink dithered wash for AI surfaces.",
+      "description": "Periwinkle → lilac dithered wash for AI surfaces.",
       "registryDependencies": [
         "utils",
         "@dither/theme",
@@ -1303,6 +1395,43 @@
           "path": "registry/dither/blocks/file-drop.tsx",
           "type": "registry:component",
           "target": "components/blocks/file-drop.tsx"
+        }
+      ]
+    },
+    {
+      "name": "lens-gate",
+      "type": "registry:block",
+      "title": "Lens Gate",
+      "description": "Sign-in opening: pull a glass lens up from a dither horizon, it becomes the card.",
+      "registryDependencies": [
+        "utils",
+        "@dither/moments",
+        "@dither/pixel-burst"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/blocks/lens-gate.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/lens-gate.tsx"
+        }
+      ]
+    },
+    {
+      "name": "flow-map",
+      "type": "registry:block",
+      "title": "Flow Map",
+      "description": "Movable cards joined by dither links: density is the traffic, a blocked link dissolves half way.",
+      "registryDependencies": [
+        "utils",
+        "@dither/theme",
+        "@dither/dither",
+        "@dither/pixel-burst"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/blocks/flow-map.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/flow-map.tsx"
         }
       ]
     },
@@ -1384,7 +1513,8 @@
       "description": "Agent run step: done, running, queued.",
       "registryDependencies": [
         "utils",
-        "@dither/icon"
+        "@dither/icon",
+        "@dither/density-plot"
       ],
       "files": [
         {
@@ -1497,7 +1627,7 @@
       "name": "chart-kit",
       "type": "registry:block",
       "title": "Chart kit",
-      "description": "Chart card, legend, tags, delta chip, axis and grid helpers, tooltip.",
+      "description": "Chart card, legend, tags, delta chip, axis and grid helpers, tooltip, rail of draggable handles.",
       "dependencies": [
         "@hugeicons/react",
         "@hugeicons/core-free-icons"
@@ -1518,6 +1648,11 @@
           "path": "registry/dither/charts/chart-tooltip.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-tooltip.tsx"
+        },
+        {
+          "path": "registry/dither/charts/chart-rail.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-rail.tsx"
         }
       ]
     },
@@ -1593,11 +1728,11 @@
       "name": "forecast-chart",
       "type": "registry:block",
       "title": "Forecast Line",
-      "description": "Actuals, a dashed forecast, a dither confidence band and a TODAY marker.",
+      "description": "Actuals, a dashed forecast, a confidence band whose dither density is the confidence, a Today marker.",
       "registryDependencies": [
         "utils",
         "@dither/chart-kit",
-        "@dither/dither"
+        "@dither/density-plot"
       ],
       "files": [
         {
@@ -1605,9 +1740,6 @@
           "type": "registry:component",
           "target": "components/charts/forecast-chart.tsx"
         }
-      ],
-      "dependencies": [
-        "recharts"
       ]
     },
     {
@@ -1797,11 +1929,11 @@
       "name": "response-curve",
       "type": "registry:block",
       "title": "Response Curve",
-      "description": "Diminishing-returns curve with a saturation zone in dither and the current point.",
+      "description": "Diminishing-returns curve: density under it is what one more unit still brings. The current point can be dragged.",
       "registryDependencies": [
         "utils",
         "@dither/chart-kit",
-        "@dither/dither"
+        "@dither/density-plot"
       ],
       "files": [
         {
@@ -1809,9 +1941,24 @@
           "type": "registry:component",
           "target": "components/charts/response-curve.tsx"
         }
+      ]
+    },
+    {
+      "name": "carryover-chart",
+      "type": "registry:block",
+      "title": "Carryover",
+      "description": "What each event leaves behind: it lands solid, then dissolves into dither. One surface, one texture. Drag events on the rail.",
+      "registryDependencies": [
+        "utils",
+        "@dither/chart-kit",
+        "@dither/density-plot"
       ],
-      "dependencies": [
-        "recharts"
+      "files": [
+        {
+          "path": "registry/dither/charts/carryover-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/carryover-chart.tsx"
+        }
       ]
     },
     {

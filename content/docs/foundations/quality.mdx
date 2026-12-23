@@ -4,11 +4,14 @@ description: "Accessibility, visual regression and performance checks, run again
 status: stable
 ---
 
-Three scripts run in a real browser (Playwright). Start the site (`pnpm dev`, or `pnpm build && pnpm start`), then:
+These scripts run in a real browser (Playwright). Start the site (`pnpm dev`, or `pnpm build && pnpm start`), then:
 
 ```bash
 pnpm qa:a11y      # axe-core, WCAG 2 A and AA, every page, light and dark
 pnpm qa:visual    # screenshots of key pages vs tests/visual/baseline (--update to accept)
+pnpm qa:overlays  # every overlay opens, closes and turns around half way (--theme dark, --only select)
+pnpm qa:hover     # proximity hover never shows over what covers a button, leaves nothing behind
+pnpm qa:frost     # text on frost at 4.5:1 over any colour, one layer of frost, solid under reduced transparency
 pnpm qa:perf      # fps, long tasks and canvas count per page (--cpu to force the CPU dither)
 ```
 

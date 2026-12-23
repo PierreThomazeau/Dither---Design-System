@@ -6,7 +6,7 @@ import { ArrowRight01Icon, CircleIcon, Tick02Icon } from "@hugeicons/core-free-i
 
 import { Icon } from "@/registry/dither/lib/icon";
 import { menuItemClass, menuLabelClass, menuPanelClass, menuSeparatorClass, menuShortcutClass } from "@/registry/dither/lib/menu";
-import { usePixelBurst } from "@/registry/dither/lib/pixel-burst";
+import { keepReopened, usePixelBurst } from "@/registry/dither/lib/pixel-burst";
 import { cn } from "@/registry/dither/lib/utils";
 
 
@@ -30,13 +30,18 @@ function DropdownMenuRadioGroup(props: React.ComponentProps<typeof DropdownMenuP
   return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
 }
 
-function DropdownMenuContent({ className, sideOffset = 6, ref, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+function DropdownMenuContent({ className, sideOffset = 6, onPointerDownOutside, ref, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   // Born from the trigger as a spray of pixels, back into it when it closes.
-  const burst = usePixelBurst(ref);
+  const panel = React.useRef<HTMLDivElement>(null);
+  const burst = usePixelBurst(ref, panel);
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         ref={burst}
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event);
+          keepReopened(event, panel.current);
+        }}
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
         className={cn(

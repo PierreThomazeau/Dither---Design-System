@@ -130,7 +130,7 @@ function DataTable<T>({
           <div className="ml-auto flex items-center gap-2">{toolbar?.(table)}</div>
         </div>
       ) : null}
-      <div className="overflow-hidden rounded-field border bg-surface shadow-xs">
+      <div className="overflow-hidden rounded-field border bg-surface">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (

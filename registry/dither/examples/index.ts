@@ -12,6 +12,9 @@ import AvatarGroup from "./avatar-group";
 import BadgeDemo from "./badge-demo";
 import ActionButtonDemo from "./action-button-demo";
 import ButtonDemo from "./button-demo";
+import ButtonFrost from "./button-frost";
+import RevealGroupDemo from "./reveal-group-demo";
+import RevealGroupSizes from "./reveal-group-sizes";
 import ButtonGroupDemo from "./button-group-demo";
 import ButtonGroupSizes from "./button-group-sizes";
 import ButtonGroupVertical from "./button-group-vertical";
@@ -22,6 +25,7 @@ import CardInset from "./card-inset";
 import CardSizes from "./card-sizes";
 import ChartBullet from "./chart-bullet";
 import ChartCapacityBar from "./chart-capacity-bar";
+import ChartCarryover from "./chart-carryover";
 import ChartColumn from "./chart-column";
 import ChartCombo from "./chart-combo";
 import ChartDonut from "./chart-donut";
@@ -41,6 +45,8 @@ import ChartWaterfall from "./chart-waterfall";
 import ToastDemo from "./toast-demo";
 import ProgressDemo from "./progress-demo";
 import FileDropDemo from "./file-drop-demo";
+import LensGateDemo from "./lens-gate-demo";
+import FlowMapDemo from "./flow-map-demo";
 import MomentsDemo from "./moments-demo";
 import DevelopDemo from "./develop-demo";
 import DitherTextDemo from "./dither-text-demo";
@@ -64,6 +70,7 @@ import CommandDemo from "./command-demo";
 import CommandDialog from "./command-dialog";
 import ContextWindowDemo from "./context-window-demo";
 import ContextWindowFull from "./context-window-full";
+import DialogBare from "./dialog-bare";
 import DialogDemo from "./dialog-demo";
 import DitherFieldDemo from "./dither-field-demo";
 import DitherOrganic from "./dither-organic";
@@ -77,8 +84,10 @@ import HeightRule from "./height-rule";
 import InputDemo from "./input-demo";
 import InputSizes from "./input-sizes";
 import InputStates from "./input-states";
+import MaterialsDemo from "./materials-demo";
 import KanbanCardDemo from "./kanban-card-demo";
 import KbdDemo from "./kbd-demo";
+import LiftActionDemo from "./lift-action-demo";
 import MessageDemo from "./message-demo";
 import MessageVariants from "./message-variants";
 import MotionLiquid from "./motion-liquid";
@@ -135,6 +144,9 @@ export const examples: Record<string, ComponentType> = {
   "badge-demo": BadgeDemo,
   "action-button-demo": ActionButtonDemo,
   "button-demo": ButtonDemo,
+  "button-frost": ButtonFrost,
+  "reveal-group-demo": RevealGroupDemo,
+  "reveal-group-sizes": RevealGroupSizes,
   "button-group-demo": ButtonGroupDemo,
   "button-group-sizes": ButtonGroupSizes,
   "button-group-vertical": ButtonGroupVertical,
@@ -145,6 +157,7 @@ export const examples: Record<string, ComponentType> = {
   "card-sizes": CardSizes,
   "chart-bullet": ChartBullet,
   "chart-capacity-bar": ChartCapacityBar,
+  "chart-carryover": ChartCarryover,
   "chart-column": ChartColumn,
   "chart-combo": ChartCombo,
   "chart-donut": ChartDonut,
@@ -164,6 +177,8 @@ export const examples: Record<string, ComponentType> = {
   "toast-demo": ToastDemo,
   "progress-demo": ProgressDemo,
   "file-drop-demo": FileDropDemo,
+  "lens-gate-demo": LensGateDemo,
+  "flow-map-demo": FlowMapDemo,
   "moments-demo": MomentsDemo,
   "develop-demo": DevelopDemo,
   "dither-text-demo": DitherTextDemo,
@@ -187,7 +202,9 @@ export const examples: Record<string, ComponentType> = {
   "command-dialog": CommandDialog,
   "context-window-demo": ContextWindowDemo,
   "context-window-full": ContextWindowFull,
+  "dialog-bare": DialogBare,
   "dialog-demo": DialogDemo,
+  "materials-demo": MaterialsDemo,
   "dither-field-demo": DitherFieldDemo,
   "dither-organic": DitherOrganic,
   "drawer-demo": DrawerDemo,
@@ -202,6 +219,7 @@ export const examples: Record<string, ComponentType> = {
   "input-states": InputStates,
   "kanban-card-demo": KanbanCardDemo,
   "kbd-demo": KbdDemo,
+  "lift-action-demo": LiftActionDemo,
   "message-demo": MessageDemo,
   "message-variants": MessageVariants,
   "motion-liquid": MotionLiquid,

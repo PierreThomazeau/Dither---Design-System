@@ -1,0 +1,45 @@
+---
+title: Lens Gate
+description: "The opening of a sign-in screen: pull a glass lens up from a dither horizon and it becomes the card."
+status: beta
+variants: 1
+props: 7
+registry: lens-gate
+---
+
+<ComponentPreview name="lens-gate-demo" stacked />
+
+## Installation
+
+<InstallCommand name="lens-gate" />
+
+## Usage
+
+```tsx
+import { LensGate } from "@/components/blocks/lens-gate";
+
+<LensGate brand="Lumen" className="min-h-dvh">
+  <SignInCard className="rounded-surface" />
+</LensGate>
+```
+
+Full screen in the showcase: [Lens sign in](/showcase/lens-sign-in).
+
+## What happens
+
+1. The horizon comes up, then the lens rests on its crest. Nothing moves until you touch it.
+2. Pull the lens: it magnifies what it passes over, the wordmark thins out to dots, the edge of the horizon takes the chart colours. The density tells how close you are.
+3. Let go too early and it falls back. Let go high enough, or flick it, and it turns solid and grows into the card.
+4. The horizon settles lower, behind the card, and stops.
+
+## Guidelines
+
+- For a screen people see once a day at most: a first visit, a new session. Someone who signs in ten times a day gets `defaultOpen`.
+- The pull is never required. A press, Enter or Space opens the gate too, and focus goes to the first field.
+- One card inside, with `rounded-surface`: the lens grows into its box and its radius.
+- One gate per page, and no frost on top of it.
+- With "Reduce motion", or the motion preference at zero, the card shows at once. Without WebGL2 there is no gate, only the card.
+
+## Props
+
+<TypeTable type={{"brand": {"type": "string", "description": "The wordmark in the middle of the closed gate."}, "hint": {"type": "string", "default": "\"Pull up to sign in\"", "description": "What to do; also names the lens for screen readers."}, "releaseHint": {"type": "string", "default": "\"Let go to sign in\"", "description": "Replaces the hint once letting go would open."}, "open": {"type": "boolean"}, "defaultOpen": {"type": "boolean", "default": "false"}, "onOpenChange": {"type": "(open: boolean) => void"}, "children": {"type": "ReactNode", "description": "The card the lens becomes."}}} />

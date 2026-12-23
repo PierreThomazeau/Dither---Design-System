@@ -1,0 +1,91 @@
+/* Showcase page transitions (React ViewTransition, components/showcase/page-transition.tsx).
+   The next page is uncovered by a dither front that crosses it in the direction of the move: down or up
+   along the sidebar, in from the right one level deeper, from the left on the way back. The sidebar and
+   the top bar do not move. A card of the index grows into its screen. */
+
+:root {
+  --page-duration: calc(420ms * var(--pixel-slow, 1));
+  --page-ease: cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+/* The live page keeps its clicks while the snapshots play. */
+::view-transition { pointer-events: none; }
+
+::view-transition-group(.page) { animation: none; }
+::view-transition-image-pair(.page) { isolation: auto; }
+::view-transition-old(.page) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(.page) {
+  mix-blend-mode: normal;
+  /* The strip, then everything behind it. */
+  mask-image: var(--front), linear-gradient(#000, #000);
+  mask-size: var(--front-size), 100vw 100dvh;
+  mask-repeat: var(--front-repeat), no-repeat;
+  animation: var(--page-duration) var(--page-ease) both;
+}
+
+::view-transition-new(.page-down) {
+  --front: var(--page-front-down);
+  --front-size: 8px var(--page-front-length);
+  --front-repeat: repeat-x;
+  animation-name: page-down;
+}
+::view-transition-new(.page-up) {
+  --front: var(--page-front-up);
+  --front-size: 8px var(--page-front-length);
+  --front-repeat: repeat-x;
+  animation-name: page-up;
+}
+::view-transition-new(.page-forward) {
+  --front: var(--page-front-left);
+  --front-size: var(--page-front-length) 8px;
+  --front-repeat: repeat-y;
+  animation-name: page-forward;
+}
+::view-transition-new(.page-back) {
+  --front: var(--page-front-right);
+  --front-size: var(--page-front-length) 8px;
+  --front-repeat: repeat-y;
+  animation-name: page-back;
+}
+
+@keyframes page-down {
+  from { mask-position: 0 calc(-1 * var(--page-front-length)), 0 calc(-100dvh - var(--page-front-length)); }
+  to { mask-position: 0 100dvh, 0 0; }
+}
+@keyframes page-up {
+  from { mask-position: 0 100dvh, 0 calc(100dvh + var(--page-front-length)); }
+  to { mask-position: 0 calc(-1 * var(--page-front-length)), 0 0; }
+}
+@keyframes page-back {
+  from { mask-position: calc(-1 * var(--page-front-length)) 0, calc(-100vw - var(--page-front-length)) 0; }
+  to { mask-position: 100vw 0, 0 0; }
+}
+@keyframes page-forward {
+  from { mask-position: 100vw 0, calc(100vw + var(--page-front-length)) 0; }
+  to { mask-position: calc(-1 * var(--page-front-length)) 0, 0 0; }
+}
+
+/* Index card <-> screen: the frame grows, its picture stays pinned to the top left and resolves in dots. */
+::view-transition-group(.screen) {
+  animation-duration: var(--page-duration);
+  animation-timing-function: var(--ease-out-soft);
+  overflow: clip;
+  border-radius: 20px;
+  z-index: 1;
+}
+::view-transition-old(.screen),
+::view-transition-new(.screen) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  mix-blend-mode: normal;
+}
+::view-transition-old(.screen) { animation: none; }
+::view-transition-new(.screen) { animation: pixel-in calc(var(--page-duration) * 0.6) steps(1, end) both; }
+
+/* Calm motion and reduced motion: the page changes at once. */
+:root[data-motion="calm"] { --page-duration: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --page-duration: 0s; }
+}

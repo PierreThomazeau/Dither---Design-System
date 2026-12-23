@@ -102,7 +102,7 @@ function Combobox(props: ComboboxProps) {
         </button>
       </PopoverTrigger>
       <PopoverContent id={listId} align="start" className="w-(--radix-popover-trigger-width) min-w-56 p-0">
-        <Command>
+        <Command className="rounded-none border-0 bg-transparent shadow-none">
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
             <CommandEmpty>{emptyText}</CommandEmpty>

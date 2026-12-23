@@ -9,6 +9,9 @@
 @import "../styles/motion.css";
 @import "../styles/density.css";
 @import "../styles/inks.css";
+@import "../styles/frost.css";
+@import "../styles/page-front.css";
+@import "../styles/page-transition.css";
 
 /* `dark:` applies under .dark, except inside a forced .light scope (docs previews). */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
@@ -23,7 +26,7 @@
   --dither-font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-/* Docs chrome (Fumadocs) follows the Dither tokens. Dither's `accent` is the indigo brand,
+/* Docs chrome (Fumadocs) follows the Dither tokens. Dither's `accent` is the periwinkle brand,
    so Fumadocs' "accent" (hover background) maps to `hover`, not `accent`. */
 :root,
 .dark {
@@ -55,6 +58,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* A picture that fills the screen reaches the edge: no strip kept for a scrollbar. */
+html:has([data-full-bleed]) {
+  scrollbar-gutter: auto;
+}
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;

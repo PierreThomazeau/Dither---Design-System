@@ -186,13 +186,20 @@
   100% { mask-image: var(--dither-resolve-1); -webkit-mask-image: var(--dither-resolve-1); opacity: 0; }
 }
 /* Overlays grow / erode through their real shape in JS (lib/shape-erode via usePixelBurst). This only
-   holds a closing panel on screen for the erosion (Radix unmounts on animationend), slow motion included. */
+   holds a closing panel on screen for the erosion (Radix unmounts on animationend), slow motion included.
+   It must not animate opacity: that would win over the inline opacity: 0 the erosion ends on, and the
+   whole panel would flash back for a frame or two before it unmounts. */
 @keyframes pixel-hold {
-  0%, 99% { opacity: 1; }
-  100% { opacity: 0; }
+  from, to { --pixel-hold: 1; }
 }
 @utility pixel-overlay {
   &[data-state="closed"] { animation: pixel-hold calc(360ms * var(--pixel-slow, 1)) linear both; }
+}
+
+/* A Select keeps the page inert (inline pointer-events: none) until it unmounts: give the page, and the
+   dialog or menu it may sit in, their clicks back as soon as it starts closing. */
+body:has([data-slot="select-content"][data-state="closed"]):not(:has([data-slot="select-content"][data-state="open"])) {
+  &, & :is([role="dialog"], [role="alertdialog"], [role="menu"])[data-state="open"] { pointer-events: auto !important; }
 }
 
 /* Showcase slow motion ×4 (html[data-slowmo]): CSS durations that pixel animations read. */

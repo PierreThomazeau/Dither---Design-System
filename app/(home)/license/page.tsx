@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { licenseText } from "@/components/site/license-text";
+import { photos, photoUrl } from "@/components/site/photos";
 
 export const metadata: Metadata = {
   title: "License",
@@ -30,10 +31,27 @@ export default function LicensePage() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold tracking-tight">Dither License</h2>
-        <pre className="overflow-x-auto rounded-surface border bg-surface p-5 font-mono text-xs leading-5 whitespace-pre-wrap text-muted-foreground shadow-xs">{licenseText}</pre>
+        <pre className="overflow-x-auto rounded-surface border bg-surface p-5 font-mono text-xs leading-5 whitespace-pre-wrap text-muted-foreground">{licenseText}</pre>
         <p className="text-sm text-muted-foreground">
           Have a code? <Link className="underline underline-offset-4" href="/access">Unlock Dither</Link>.
         </p>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-semibold tracking-tight">Photos</h2>
+        <p className="text-sm leading-6 text-muted-foreground">
+          The nature photos of this site come from Unsplash, under the <a className="underline underline-offset-4" href="https://unsplash.com/license">Unsplash License</a>. They are not part of Dither: the registry does not install them.
+        </p>
+        <ul className="flex flex-col divide-y rounded-surface border bg-surface text-sm">
+          {photos.map((p) => (
+            <li key={p.name} className="flex items-center justify-between gap-4 px-5 py-3">
+              <span className="font-medium">{p.label}</span>
+              <a className="text-muted-foreground underline underline-offset-4 hover:text-foreground" href={photoUrl(p.id)}>
+                {p.by}
+              </a>
+            </li>
+          ))}
+        </ul>
       </section>
     </main>
   );

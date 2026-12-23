@@ -9,11 +9,14 @@
  * - One window `pointermove` listener for the whole page (touch ignored), started on first use.
  * - Per element: an overlay canvas (fixed, padded) draws the cells that swell OUTSIDE the contour,
  *   and a 1px mask on the element removes the cells the dither leaves empty INSIDE it.
+ * - Off as soon as something covers the element or the pointer is on a panel above it (Dialog, menu…),
+ *   and while the panel that holds it appears or disappears. The overlay sits at the element's own
+ *   z-index, never over what is above it.
  * - Off while the element is disabled, `aria-busy`, or `data-pixel-busy`; off under reduced motion.
  * - Tokens (motion.css): --pixel-hover-reach 56px, --pixel-hover-radius 24px, --pixel-hover-bulge 5px.
  */
 
-import { animClock, bayer4, clamp, hash, isPainted, pixelCell, reducedMotion, sdRoundRect, toRgb, type RGB, type RoundRect } from "@/registry/dither/lib/pixel-shape";
+import { animClock, bayer4, clamp, hash, isPainted, pixelCell, reducedMotion, sdRoundRect, toRgba, type RGBA, type RoundRect } from "@/registry/dither/lib/pixel-shape";
 
 export const HOVER_REACH = 56;
 export const HOVER_RADIUS = 24;
@@ -75,12 +78,46 @@ const inactive = (el: HTMLElement) =>
   !el.isConnected ||
   el.closest(':disabled, [aria-disabled="true"], [aria-busy="true"], [data-pixel-busy]') !== null;
 
+const LAYER = '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="toast"]';
+
+/** Can the pointer reach the element from here: nothing over its nearest edge, no panel in between, its own panel at rest? */
+export function reachable(el: HTMLElement, s: RoundRect = shape(el)) {
+  const { x, y } = mouse;
+  // The point of the shape nearest to the pointer, 3px inside.
+  const d = sdRoundRect(x, y, s) + 3;
+  let px = x, py = y;
+  if (d > 0) {
+    const gx = sdRoundRect(x + 0.5, y, s) - sdRoundRect(x - 0.5, y, s), gy = sdRoundRect(x, y + 0.5, s) - sdRoundRect(x, y - 0.5, s);
+    const len = Math.hypot(gx, gy) || 1;
+    px -= (gx / len) * d;
+    py -= (gy / len) * d;
+  }
+  const top = document.elementFromPoint(px, py);
+  if (!top || !el.contains(top)) return false;
+  const over = document.elementFromPoint(x, y)?.closest(LAYER);
+  if (over && !over.contains(el)) return false;
+  // Its panel (or row) is eroding, or closed and on its way out.
+  if (el.parentElement?.closest(LAYER)?.getAttribute("data-state") === "closed") return false;
+  for (let p = el.parentElement; p; p = p.parentElement) if (p.style.maskImage) return false;
+  return true;
+}
+
+/** The z-index of the outermost layer that holds the element (0 in the page itself). */
+function layerZ(el: HTMLElement) {
+  let z = "0";
+  for (let p: HTMLElement | null = el; p && p !== document.body; p = p.parentElement) {
+    const v = getComputedStyle(p).zIndex;
+    if (v !== "auto") z = v;
+  }
+  return z;
+}
+
 /** The element's paint: its background, or its border when it is an outline. */
-function paintOf(el: HTMLElement): RGB | null {
+function paintOf(el: HTMLElement): RGBA | null {
   const cs = getComputedStyle(el);
   const bw = parseFloat(cs.borderTopWidth) || 0;
-  if (bw > 0 && isPainted(cs.borderTopColor)) return toRgb(cs.borderTopColor);
-  if (isPainted(cs.backgroundColor)) return toRgb(cs.backgroundColor);
+  if (bw > 0 && isPainted(cs.borderTopColor)) return toRgba(cs.borderTopColor);
+  if (isPainted(cs.backgroundColor)) return toRgba(cs.backgroundColor);
   return null;
 }
 
@@ -94,7 +131,8 @@ function open(el: HTMLElement): Live {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.dataset.pixelHover = "overlay";
-  canvas.style.cssText = "position:fixed;left:0;top:0;pointer-events:none;z-index:2147483000";
+  canvas.style.cssText = "position:fixed;left:0;top:0;pointer-events:none";
+  canvas.style.zIndex = layerZ(el);
   document.body.appendChild(canvas);
   const l: Live = { el, hov: 0, canvas, mask: document.createElement("canvas") };
   live.set(el, l);
@@ -108,7 +146,7 @@ function close(l: Live) {
   live.delete(l.el);
 }
 
-function draw(l: Live, s: RoundRect, color: RGB, t: number) {
+function draw(l: Live, s: RoundRect, color: RGBA, t: number) {
   const { radius, bulge } = tokens;
   const W = Math.ceil(s.w) + PAD * 2, H = Math.ceil(s.h) + PAD * 2;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -123,7 +161,7 @@ function draw(l: Live, s: RoundRect, color: RGB, t: number) {
   const ctx = c.getContext("2d")!;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
+  ctx.fillStyle = `rgba(${color.join(",")})`;
 
   const m = l.mask;
   if (m.width !== W || m.height !== H) {
@@ -190,14 +228,15 @@ function frame(now: number) {
   const { reach } = tokens;
   for (const el of candidates) {
     let l = live.get(el);
-    const off = inactive(el);
+    let off = inactive(el);
     let target = 0;
     let s: RoundRect | null = null;
     if (!off && mouse.on) {
       s = shape(el);
       if (mouse.x > s.x - reach && mouse.x < s.x + s.w + reach && mouse.y > s.y - reach && mouse.y < s.y + s.h + reach) {
         const dc = sdRoundRect(mouse.x, mouse.y, s);
-        target = hoverTarget(dc);
+        if (dc < reach && !reachable(el, s)) off = true;
+        else target = hoverTarget(dc);
       }
     }
     if (!l && target <= 0.01) continue;

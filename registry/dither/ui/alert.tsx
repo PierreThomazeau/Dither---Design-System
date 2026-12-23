@@ -5,7 +5,7 @@ import { cn } from "@/registry/dither/lib/utils";
 
 const alertVariants = cva(
   [
-    "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-field border bg-surface px-4 py-3 text-sm shadow-xs",
+    "relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-field border bg-surface px-4 py-3 text-sm",
     "has-[>svg]:grid-cols-[16px_1fr] has-[>svg]:gap-x-3 [&>svg]:translate-y-0.5",
     "has-data-[slot=alert-action]:pr-28",
   ],

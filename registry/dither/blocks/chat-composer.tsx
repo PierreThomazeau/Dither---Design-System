@@ -133,7 +133,7 @@ function ChatComposer({
       {...props}
     >
       <div
-        className="relative isolate flex flex-col gap-2 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-3 shadow-xs focus-within:border-ring"
+        className="relative isolate flex flex-col gap-2 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-3 focus-within:border-ring"
         onKeyDown={(e) => {
           if (e.key === "Escape" && listening) setListening(false);
         }}

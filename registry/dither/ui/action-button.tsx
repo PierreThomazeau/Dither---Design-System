@@ -5,7 +5,7 @@ import { Tick02Icon } from "@hugeicons/core-free-icons";
 
 import { Icon } from "@/registry/dither/lib/icon";
 import { pixelSweep } from "@/registry/dither/lib/pixel-moments";
-import { hoverTarget, hoverTokens, onPointer, pointer, smoothHover, startPixelHover } from "@/registry/dither/lib/pixel-hover";
+import { hoverTarget, hoverTokens, onPointer, pointer, reachable, smoothHover, startPixelHover } from "@/registry/dither/lib/pixel-hover";
 import {
   animClock,
   bayer4,
@@ -199,7 +199,11 @@ function ActionButton({ children, icon, onAction, pendingLabel = "Working", succ
       const ptr = pointer(), box = e.raster.canvas.getBoundingClientRect();
       mx = ptr.x - box.left;
       my = ptr.y - box.top;
-      e.hov = smoothHover(e.hov, ptr.on ? hoverTarget(shapeD(mx, my)) : 0, dt);
+      const target = ptr.on ? hoverTarget(shapeD(mx, my)) : 0;
+      const host = e.raster.canvas.parentElement;
+      // Covered by a panel: no hover, as on the DOM pills.
+      const free = target > 0.01 && !!host && reachable(host, { ...pillBox, x: box.left + pillBox.x, y: box.top + pillBox.y });
+      e.hov = smoothHover(e.hov, free ? target : 0, dt);
     } else e.hov = 0;
     const { radius, bulge } = hoverTokens();
     const R2 = radius * radius;

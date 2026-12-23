@@ -16,7 +16,7 @@ export interface SourceCardProps extends Omit<React.ComponentProps<"a">, "title"
 /** Citation card shown under an AI answer. Renders a link when `href` is set. */
 function SourceCard({ index, title, meta, icon, href, className, ...props }: SourceCardProps) {
   const classes = cn(
-    "inline-flex max-w-64 min-w-0 items-center gap-2.5 rounded-field border bg-surface py-2 pr-3 pl-2 shadow-xs outline-none",
+    "inline-flex max-w-64 min-w-0 items-center gap-2.5 rounded-field border bg-surface py-2 pr-3 pl-2 outline-none",
     href && "transition-colors hover:bg-hover focus-visible:shadow-focus",
     className,
   );

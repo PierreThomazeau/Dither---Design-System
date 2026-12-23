@@ -13,19 +13,25 @@
   --primary: #131313;
   --primary-strong: #0b0b0b;
   --primary-foreground: #fafafa;
-  --accent: #4f46e5;
-  --accent-foreground: #eef2ff;
+  --accent: #3a6bcf;
+  --accent-foreground: #f5f8ff;
   --destructive: #dc2626;
   --destructive-foreground: #fef2f2;
   --positive: #15803d;
   --positive-foreground: #f0fdf4;
   --informative: #7c3aed;
   --informative-foreground: #f5f3ff;
-  --chart-1: #0ea5e9;
-  --chart-2: #3730a3;
-  --chart-3: #c084fc;
-  --chart-4: #ea580c;
-  --chart-5: #134e4a;
+  --chart-1: #3a6bcf;
+  --chart-2: #29a872;
+  --chart-3: #9f85df;
+  --chart-4: #e27122;
+  --chart-5: #09756c;
+  --image-sky: #0ea5e9;
+  --image-indigo: #3730a3;
+  --image-orchid: #c084fc;
+  --image-ember: #ea580c;
+  --image-teal: #134e4a;
+  --image-violet: #7c3aed;
   --alpha-5: rgb(255 255 255 / 95%);
   --alpha-10: rgb(255 255 255 / 90%);
   --alpha-20: rgb(255 255 255 / 80%);
@@ -44,7 +50,7 @@
   --secondary: var(--background-muted);
   --secondary-foreground: var(--foreground);
   --input: var(--border);
-  --brand: var(--accent);               /* Pierre's accent (indigo) */
+  --brand: var(--accent);               /* Pierre's accent (periwinkle) */
   --brand-foreground: var(--accent-foreground);
   --hover: var(--background-muted);     /* what shadcn calls "accent" (hover bg) */
 
@@ -110,16 +116,16 @@
   --dither-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* elevation */
-  --dither-shadow-2xs: 0 1px 0 0 rgb(0 0 0 / 5%);
-  --dither-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 5%);
-  --dither-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
-  --dither-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
-  --dither-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 10%), 0 4px 6px -4px rgb(0 0 0 / 10%);
-  --dither-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
-  --dither-shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 25%);
-  --dither-shadow-popover: 0 4px 6px -1px rgb(0 0 0 / 10%), 0 2px 4px -2px rgb(0 0 0 / 10%);
-  --dither-shadow-tabs-active: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px -1px rgb(0 0 0 / 10%);
-  --dither-shadow-chart-tooltip: 0 20px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+  --dither-shadow-2xs: 0 1px 1px 0 rgb(0 0 0 / 2%);
+  --dither-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 3%);
+  --dither-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 4%);
+  --dither-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 5%);
+  --dither-shadow-lg: 0 8px 24px -4px rgb(0 0 0 / 6%);
+  --dither-shadow-xl: 0 16px 48px -8px rgb(0 0 0 / 8%);
+  --dither-shadow-2xl: 0 24px 64px -12px rgb(0 0 0 / 12%);
+  --dither-shadow-popover: 0 8px 24px -4px rgb(0 0 0 / 6%);
+  --dither-shadow-tabs-active: 0 1px 2px 0 rgb(0 0 0 / 4%);
+  --dither-shadow-chart-tooltip: 0 8px 24px -4px rgb(0 0 0 / 6%);
   --dither-shadow-button-primary: inset 0 0 0 1px rgb(255 255 255 / 12%), inset 0 -2px 1.2px 0 rgb(0 0 0 / 40%), inset 0 2px 1px 0 rgb(255 255 255 / 15%), inset 0 0 0 1px #131313;
   --dither-shadow-button-primary-pressed: inset 0 0 0 1px rgb(255 255 255 / 12%), inset 0 1px 2px 0 rgb(0 0 0 / 35%);
   --dither-shadow-focus: 0 0 0 3px rgb(163 163 163 / 50%);
@@ -141,7 +147,7 @@
   --primary: #f5f5f5;
   --primary-strong: #e6e6e6;
   --primary-foreground: #0b0b0b;
-  --accent: #818cf8;
+  --accent: #7da7f2;
   --accent-foreground: #0b0b0b;
   --destructive: #ef4444;
   --destructive-foreground: #0b0b0b;
@@ -149,11 +155,17 @@
   --positive-foreground: #0b0b0b;
   --informative: #a78bfa;
   --informative-foreground: #0b0b0b;
-  --chart-1: #38bdf8;
-  --chart-2: #4f46e5;
-  --chart-3: #c084fc;
-  --chart-4: #f97316;
-  --chart-5: #0d9488;
+  --chart-1: #7da7f2;
+  --chart-2: #80cc9d;
+  --chart-3: #d8caf9;
+  --chart-4: #e98542;
+  --chart-5: #2b9089;
+  --image-sky: #38bdf8;
+  --image-indigo: #4f46e5;
+  --image-orchid: #c084fc;
+  --image-ember: #f97316;
+  --image-teal: #0d9488;
+  --image-violet: #a78bfa;
   --alpha-5: rgb(0 0 0 / 95%);
   --alpha-10: rgb(0 0 0 / 90%);
   --alpha-20: rgb(0 0 0 / 80%);

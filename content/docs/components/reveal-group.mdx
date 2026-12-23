@@ -1,0 +1,68 @@
+---
+title: Reveal Group
+description: "A button group of icons where one title is open at a time. Point at an icon: its title opens and the one next to it closes, in pixels."
+status: beta
+variants: 4
+props: 4
+registry: reveal-group
+---
+
+<ComponentPreview name="reveal-group-demo" />
+
+## Installation
+
+<InstallCommand name="reveal-group" />
+
+## Usage
+
+```tsx
+import { RevealGroup } from "@/components/ui/reveal-group";
+
+<RevealGroup
+  aria-label="Report actions"
+  items={[
+    { id: "share", label: "Share", icon: <Icon icon={Share08Icon} />, onSelect: share },
+    { id: "archive", label: "Archive", icon: <Icon icon={Archive02Icon} />, onSelect: archive },
+  ]}
+/>
+```
+
+To open a menu from an item, wrap its button with `render`:
+
+```tsx
+{
+  id: "more",
+  label: "More",
+  icon: <Icon icon={MoreHorizontalIcon} />,
+  render: (button) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{button}</DropdownMenuTrigger>
+      <DropdownMenuContent>…</DropdownMenuContent>
+    </DropdownMenu>
+  ),
+}
+```
+
+## How it moves
+
+1. **Highlight**: one liquid shape. Its front edge leaves first, its tail catches up and breaks into pixels.
+2. **Titles**: the old one goes and the new one comes through the same pixel edge, while a few pixels cross between them.
+3. **Width**: every open item is as wide as the longest title. The bar never changes size, and an icon never slides away from the pointer.
+
+The last title stays open when the pointer leaves. Reduced motion: titles swap at once.
+
+## Guidelines
+
+- For three to five frequent actions with icons people can tell apart. For text-only groups, use a [Button Group](/docs/components/button-group).
+- Keep titles to one word of similar length: the longest one sets the width for all.
+- Keyboard: Tab opens each title. Touch: a tap opens the title and runs the action. Screen readers always get every title.
+
+## Props
+
+<TypeTable type={{"items": {"type": "RevealGroupItem[]", "required": true, "description": "{ id, label, icon, onSelect?, disabled?, render? }"}, "defaultOpen": {"type": "string", "default": "first item", "description": "The id of the title open at first."}, "variant": {"type": "\"outline\" | \"secondary\" | \"default\" | \"frost\"", "default": "\"outline\""}, "size": {"type": "\"xs\" | \"sm\" | \"default\" | \"lg\"", "default": "\"default\"", "description": "Height: 32 / 36 / 40 / 44."}}} />
+
+## Examples
+
+### Sizes
+
+<ComponentPreview name="reveal-group-sizes" />

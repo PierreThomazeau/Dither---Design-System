@@ -26,7 +26,7 @@ export interface StatCardProps extends Omit<React.ComponentProps<"div">, "childr
   icon?: React.ReactNode;
   /** Sparkline values; coloured by trend, over a dither backdrop. */
   sparkline?: number[];
-  /** gradient: a dither corner fading from the top right. */
+  /** gradient: a dither corner fading from the top right. Skipped with a sparkline, which has its own dither. */
   variant?: "default" | "gradient";
 }
 
@@ -47,10 +47,10 @@ function StatCard({
     <div
       data-slot="stat-card"
       data-trend={trend}
-      className={cn("relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-4 shadow-xs", className)}
+      className={cn("relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-4", className)}
       {...props}
     >
-      {variant === "gradient" ? (
+      {variant === "gradient" && !sparkline ? (
         <DitherFill shape="scatter" scale={2} fade="corner" className="inset-auto top-0 right-0 -z-10 h-24 w-2/3" />
       ) : null}
       <div className="flex items-center justify-between gap-2">
@@ -72,7 +72,7 @@ function StatCard({
             </span>
           ) : null}
         </div>
-        {sparkline ? <Sparkline data={sparkline} dither className={cn("h-10 w-24 shrink-0 rounded-hairline", trendClass[trend])} /> : null}
+        {sparkline ? <Sparkline data={sparkline} className={cn("h-10 w-24 shrink-0 rounded-hairline", trendClass[trend])} /> : null}
       </div>
     </div>
   );

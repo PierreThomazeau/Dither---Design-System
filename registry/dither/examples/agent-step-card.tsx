@@ -8,7 +8,7 @@ export default function AgentStepCard() {
         <AiGlow />
         Agent run · <span className="ml-1 font-mono text-xs text-muted-foreground tabular">2 of 4</span>
       </div>
-      <div className="rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 shadow-xs">
+      <div className="rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4">
         <AgentSteps>
           <AgentStep status="done" title="Fetched usage" detail="api_calls" />
           <AgentStep status="done" title="Compared plans" />

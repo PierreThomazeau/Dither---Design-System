@@ -1,0 +1,57 @@
+---
+title: Carryover
+description: "What each event leaves behind. It lands solid, then dissolves into dither as it fades. Drag the events to see what is left at the moment that matters."
+status: beta
+variants: 2
+props: 13
+registry: carryover-chart
+---
+
+<ComponentPreview name="chart-carryover" stacked />
+
+## Installation
+
+<InstallCommand name="carryover-chart" />
+
+## Usage
+
+```tsx
+import { CarryoverChart } from "@/components/charts/carryover-chart";
+
+const [events, setEvents] = useState([
+  { id: "a", at: 10, amount: 60, label: "Release 4.1" },
+  { id: "b", at: 34, amount: 90, label: "Release 4.2" },
+]);
+
+<CarryoverChart
+  events={events}
+  onEventsChange={setEvents}
+  domain={[0, 120]}
+  model={{ rise: 9, halfLife: 22 }}
+  marker={{ at: 104, label: "Weekend" }}
+/>
+```
+
+## How to read it
+
+- **Solid** has just landed. **Dots** are what is still there, thinner and thinner.
+- All events make **one surface**: its height is the total left, its density is how fresh that total is. The dots of the selected event are in `chart-1`.
+- The black tag gives the total left at the marker.
+
+## Interaction
+
+- Drag a handle, or focus it: arrows move it by one step, Page Up / Down by ten, Home / End to the ends.
+- With `createEvent`, clicking the plot adds an event. Delete removes the focused one; the last event always stays.
+- Without `onEventsChange`, the chart is read-only.
+
+`carried(event, t, model)` and `carriedTotal(events, t, model)` are exported, to use the same numbers elsewhere on the page.
+
+## Guidelines
+
+- For effects that fade by themselves: support load, campaign interest, server warm-up, fatigue after an on-call.
+- Not for a stock that is spent (use [Waterfall](/docs/charts/waterfall-chart)) or a goal (use [Bullet](/docs/charts/bullet-chart)).
+- Set `rise` and `halfLife` from your own data. The model is a simple estimate: say so near the chart.
+
+## Props
+
+<TypeTable type={{"events": {"type": "{ id; at; amount; label }[]", "required": true}, "domain": {"type": "[number, number]", "required": true}, "model": {"type": "{ rise; halfLife }", "required": true, "description": "Time to the peak, then time for half of it to be gone."}, "onEventsChange": {"type": "(events) => void", "description": "Makes the events draggable."}, "createEvent": {"type": "(at) => CarryoverEvent", "description": "Adds an event where the plot is clicked."}, "step": {"type": "number", "default": "1"}, "marker": {"type": "{ at; label }"}, "limit": {"type": "number", "description": "Dashed level not to cross."}, "ticks": {"type": "number[]"}, "format": {"type": "(n) => string"}, "formatTime": {"type": "(t) => string"}, "formatTick": {"type": "(t) => string", "default": "formatTime"}, "height": {"type": "number", "default": "240"}}} />
