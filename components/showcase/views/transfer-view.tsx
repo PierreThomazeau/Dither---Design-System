@@ -42,7 +42,7 @@ export function TransferView() {
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[380px_1fr]">
-      <section className="rounded-surface border bg-surface shadow-xs">
+      <section className="rounded-surface border bg-surface">
         <LiftAction
           resetKey={round}
           className="min-h-[500px] rounded-[inherit]"

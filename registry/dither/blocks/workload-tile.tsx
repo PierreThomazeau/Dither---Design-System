@@ -33,7 +33,7 @@ function WorkloadTile({ count, status = "backlog", title, due, progress, assigne
     <div
       data-slot="workload-tile"
       data-status={status}
-      className={cn("flex items-center gap-3 rounded-field border bg-surface p-3 shadow-xs", className)}
+      className={cn("flex items-center gap-3 rounded-field border bg-surface p-3", className)}
       {...props}
     >
       <span className={cn("relative flex size-9 shrink-0 items-center justify-center", meta.ring)}>

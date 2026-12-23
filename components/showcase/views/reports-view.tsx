@@ -67,7 +67,7 @@ export function ReportsView() {
           <h2 className="text-base font-semibold tracking-tight">All reports</h2>
           <SearchField value={query} onValueChange={setQuery} label="Search reports" className="max-w-56" />
         </div>
-        <ul className="flex flex-col divide-y rounded-surface border bg-surface px-2 shadow-xs">
+        <ul className="flex flex-col divide-y rounded-surface border bg-surface px-2">
           {shown.map((r) => (
             <li key={r.href} className="py-1">
               <PageLink href={r.href} className="group flex items-center gap-4 rounded-field p-3 outline-none hover:bg-hover focus-visible:shadow-focus">

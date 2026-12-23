@@ -10,7 +10,7 @@ import { LiftAction } from "@/registry/dither/ui/lift-action";
 export default function LiftActionDemo() {
   const [round, setRound] = React.useState(0);
   return (
-    <div className="w-full max-w-sm rounded-surface border bg-surface shadow-xs">
+    <div className="w-full max-w-sm rounded-surface border bg-surface">
       <LiftAction
         resetKey={round}
         className="rounded-[inherit]"

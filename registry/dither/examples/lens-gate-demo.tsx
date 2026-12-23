@@ -6,7 +6,7 @@ import { Input } from "@/registry/dither/ui/input";
 export default function LensGateDemo() {
   return (
     <LensGate brand="Lumen" className="h-[600px] w-full rounded-field">
-      <form className="flex w-full max-w-sm flex-col gap-5 rounded-surface border bg-surface p-6 shadow-xs">
+      <form className="flex w-full max-w-sm flex-col gap-5 rounded-surface border bg-surface p-6">
         <p className="text-2xl font-semibold tracking-tight">Sign in to Lumen</p>
         <Field>
           <FieldLabel>Work email</FieldLabel>

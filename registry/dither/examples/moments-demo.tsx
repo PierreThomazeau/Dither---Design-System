@@ -31,7 +31,7 @@ export default function MomentsDemo() {
         <div className="flex flex-col gap-1.5">
           {items.map((it) => (
             <Disintegrate key={it.id} gone={it.gone} reassemble={it.back}>
-              <div className="flex items-center justify-between gap-2 rounded-field border bg-surface py-1.5 pr-1.5 pl-3 text-sm shadow-xs">
+              <div className="flex items-center justify-between gap-2 rounded-field border bg-surface py-1.5 pr-1.5 pl-3 text-sm">
                 {it.title}
                 <Button size="icon-sm" variant="ghost" aria-label={`Delete ${it.title}`} onClick={() => remove(it.id, it.title)}>
                   <Icon icon={Delete02Icon} />

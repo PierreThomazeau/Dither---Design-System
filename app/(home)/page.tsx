@@ -63,7 +63,7 @@ export default function HomePage() {
               <Link href="/showcase">See the showcase</Link>
             </Button>
           </div>
-          <code className="inline-flex h-control items-center gap-3 rounded-control border bg-surface px-4 font-mono text-sm shadow-xs">
+          <code className="inline-flex h-control items-center gap-3 rounded-control border bg-surface px-4 font-mono text-sm">
             <span className="text-muted-foreground">$</span>
             npx shadcn add @dither/button
           </code>
@@ -94,12 +94,12 @@ export default function HomePage() {
         </div>
         <div className="flex flex-col gap-4 md:col-span-2">
           <StatCard label="Revenue" value="€482.9k" delta="+12.4%" caption="vs last month" trend="up" icon={<Icon icon={DollarCircleIcon} />} sparkline={[12, 14, 13, 16, 15, 18, 17, 21, 20, 24]} />
-          <div className="flex flex-col gap-4 rounded-surface border bg-surface p-5 shadow-xs">
+          <div className="flex flex-col gap-4 rounded-surface border bg-surface p-5">
             <UsageMeter label="API calls" max={10000} segments={[{ label: "Production", value: 4200 }, { label: "Staging", value: 2040 }]} caption="62% used" />
             <Switch variant="box" placement="end" label="Weekly digest" description="Every Monday at 9:00." defaultChecked />
           </div>
         </div>
-        <div className="flex flex-col items-start gap-4 rounded-surface border bg-surface p-5 shadow-xs md:col-span-3">
+        <div className="flex flex-col items-start gap-4 rounded-surface border bg-surface p-5 md:col-span-3">
           <Tabs defaultValue="week">
             <TabsList>
               <TabsTrigger value="day">Day</TabsTrigger>
@@ -121,7 +121,7 @@ export default function HomePage() {
             <Button variant="secondary">Draft</Button>
           </div>
         </div>
-        <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-5 shadow-xs md:col-span-3">
+        <div className="relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-5 md:col-span-3">
           <AiGlow direction="to-b" className="bottom-1/2" />
           <p className="text-sm font-semibold">Agent run</p>
           <Timeline>
@@ -162,7 +162,7 @@ export default function HomePage() {
             ] as const
           ).map((c) => (
             <div key={c.scene} className="flex flex-col gap-1 rounded-surface bg-background-muted p-1">
-              <Dither3D scene={c.scene} label={c.label} className="aspect-[4/3] rounded-[calc(var(--radius-surface)-4px)] border bg-surface shadow-xs" />
+              <Dither3D scene={c.scene} label={c.label} className="aspect-[4/3] rounded-[calc(var(--radius-surface)-4px)] border bg-surface" />
               <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
                 <h3 className="text-sm font-semibold">{c.title}</h3>
                 <p className="text-sm text-muted-foreground">{c.text}</p>
@@ -181,7 +181,7 @@ export default function HomePage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {grammar.map((g, i) => (
             <div key={g.title} className="flex flex-col gap-1 rounded-surface bg-background-muted p-1">
-              <div className="relative isolate h-20 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface shadow-xs">
+              <div className="relative isolate h-20 overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface">
                 <DitherFill shape={(["cloud", "scatter", "halo", "flow"] as const)[i % 4]} seed={i + 3} />
               </div>
               <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
@@ -202,7 +202,7 @@ export default function HomePage() {
             Dither is free to use with an access code, <Link href="/license" className="underline underline-offset-4">not open source</Link>.
           </p>
         </div>
-        <div className="flex flex-col divide-y rounded-surface border bg-surface shadow-xs">
+        <div className="flex flex-col divide-y rounded-surface border bg-surface">
           {faqs.map((f) => (
             <details key={f.q} className="group px-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold outline-none focus-visible:underline">

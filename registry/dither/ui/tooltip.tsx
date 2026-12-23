@@ -35,7 +35,7 @@ function TooltipContent({ className, sideOffset = 6, children, ref, ...props }: 
         className={cn(
           "z-50 flex w-fit max-w-xs origin-(--radix-tooltip-content-transform-origin) items-center gap-1.5 rounded-micro bg-foreground px-2 py-1 text-xs text-balance text-primary-foreground shadow-md",
           "pixel-overlay",
-          "*:data-[slot=kbd]:h-4 *:data-[slot=kbd]:border-primary-foreground/20 *:data-[slot=kbd]:bg-primary-foreground/10 *:data-[slot=kbd]:text-primary-foreground *:data-[slot=kbd]:shadow-none",
+          "*:data-[slot=kbd]:h-4 *:data-[slot=kbd]:border-primary-foreground/20 *:data-[slot=kbd]:bg-primary-foreground/10 *:data-[slot=kbd]:text-primary-foreground",
           className,
         )}
         {...props}

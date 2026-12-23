@@ -16,7 +16,7 @@ import type { Replies } from "../assistant-chat";
 import { CopilotChat, CopilotComposer, CopilotMessages } from "../copilot-composer";
 import { Panel } from "../page-header";
 
-const card = "w-full rounded-field border bg-surface p-4 shadow-xs";
+const card = "w-full rounded-field border bg-surface p-4";
 
 type Chat = {
   question: string;

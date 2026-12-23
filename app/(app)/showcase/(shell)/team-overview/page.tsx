@@ -102,7 +102,7 @@ export default function TeamOverview() {
                 </Button>
               </SidePanelTrigger>
             </div>
-            <div className="flex flex-1 flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 shadow-xs">
+            <div className="flex flex-1 flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4">
               {squads.map((s) => (
                 <div key={s.name} className="flex flex-col gap-2">
                   <div className="flex items-baseline justify-between text-sm">
@@ -166,7 +166,7 @@ export default function TeamOverview() {
 
         <div className="grid gap-4 @5xl:grid-cols-[1.6fr_1fr]">
           <RecentActivity />
-          <section className="relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-5 shadow-xs">
+          <section className="relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-5">
             <AiGlow direction="to-b" className="bottom-1/2" />
             <span className="flex size-8 items-center justify-center rounded-control border bg-surface">
               <Icon icon={SparklesIcon} />

@@ -105,7 +105,7 @@ export function OnboardingView() {
                 </li>
               ))}
             </ol>
-            <div className="rounded-[calc(var(--radius-sheet)-4px)] border bg-surface p-6 shadow-xs md:p-8">
+            <div className="rounded-[calc(var(--radius-sheet)-4px)] border bg-surface p-6 md:p-8">
               {done ? (
                 <DitherDevelop ready>
                   <div className="flex flex-col items-start gap-6">

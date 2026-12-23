@@ -48,7 +48,7 @@ export function SignInView({ frost = false }: { frost?: boolean }) {
   return (
     <div className={cn("relative isolate flex w-full max-w-sm flex-col gap-1 overflow-hidden rounded-surface", frost ? "frost border shadow-xl" : "bg-background-muted p-1")}>
       <MomentSweep play={swept} direction="up" duration={1300} />
-      <div className={cn("flex flex-col gap-6 p-6", !frost && "rounded-[calc(var(--radius-surface)-4px)] border bg-surface shadow-xs")}>
+      <div className={cn("flex flex-col gap-6 p-6", !frost && "rounded-[calc(var(--radius-surface)-4px)] border bg-surface")}>
         {step === "email" ? (
           <form
             className="flex flex-col gap-5"

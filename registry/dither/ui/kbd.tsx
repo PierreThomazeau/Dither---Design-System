@@ -7,10 +7,10 @@ function Kbd({ className, ...props }: React.ComponentProps<"kbd">) {
     <kbd
       data-slot="kbd"
       className={cn(
-        "pointer-events-none inline-flex h-5 min-w-5 items-center justify-center gap-1 rounded-hairline border bg-surface px-1 font-mono text-xs font-medium text-muted-foreground shadow-2xs select-none",
+        "pointer-events-none inline-flex h-5 min-w-5 items-center justify-center gap-1 rounded-hairline border bg-surface px-1 font-mono text-xs font-medium text-muted-foreground select-none",
         "[&_svg]:size-3",
         /* Inside a primary button: translucent on the dark fill. */
-        "in-data-[variant=default]:border-primary-foreground/20 in-data-[variant=default]:bg-primary-foreground/10 in-data-[variant=default]:text-primary-foreground in-data-[variant=default]:shadow-none",
+        "in-data-[variant=default]:border-primary-foreground/20 in-data-[variant=default]:bg-primary-foreground/10 in-data-[variant=default]:text-primary-foreground",
         className,
       )}
       {...props}

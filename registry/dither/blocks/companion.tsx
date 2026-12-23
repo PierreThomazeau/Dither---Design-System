@@ -628,7 +628,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
   /* ---------- Face ---------- */
   function drawFace(t: number) {
     const Z = ZH, m = cur;
-    // A small companion in dots: bolder strokes and no word on the screen, a stroke is only two dots wide there.
+    // A small companion in dots: bolder strokes, they are only two dots wide there.
     const small = mode === "dither" && size.h < 220;
     const lw = Z * (small ? 0.044 : 0.036);
     ex.setTransform(1, 0, 0, 1, 0, 0);
@@ -755,7 +755,7 @@ function mountCompanion(THREE: typeof Three, host: HTMLDivElement, live: { curre
       }
       ex.globalAlpha = 1;
     }
-    if (extra.text > 0.01 && !small) {
+    if (extra.text > 0.01 && mode === "material") {
       ex.globalAlpha = extra.text;
       ex.textAlign = "center";
       ex.font = `800 ${Z * 0.14}px ${fontFamily}`;

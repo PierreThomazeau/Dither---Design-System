@@ -25,7 +25,7 @@ export function Preview({
     <div
       className={cn(
         mode,
-        "relative flex min-h-48 items-center justify-center overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-8 text-foreground shadow-xs",
+        "relative flex min-h-48 items-center justify-center overflow-hidden rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-8 text-foreground",
         panelClassName,
       )}
     >

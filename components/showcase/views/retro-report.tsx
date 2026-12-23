@@ -67,7 +67,7 @@ export function RetroReport() {
           <section key={col.title} className="flex flex-col gap-2 rounded-surface bg-background-muted p-2">
             <h2 className="flex items-center gap-2 px-2 py-1 text-sm font-semibold"><span className={cn("size-2.5 rounded-[2px]", col.tone)} />{col.title}</h2>
             {[...col.notes].sort((a, b) => b.votes - a.votes).map((n) => (
-              <article key={n.text} className="flex flex-col gap-3 rounded-field border bg-surface p-3 shadow-xs">
+              <article key={n.text} className="flex flex-col gap-3 rounded-field border bg-surface p-3">
                 <p className="text-sm leading-6">{n.text}</p>
                 <div className="flex items-center justify-between">
                   <Avatar size="xs"><AvatarFallback>{n.who}</AvatarFallback></Avatar>

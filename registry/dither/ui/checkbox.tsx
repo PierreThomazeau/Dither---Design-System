@@ -19,7 +19,7 @@ function Checkbox({ className, id, label, description, variant, placement, inval
       data-slot="checkbox"
       aria-invalid={invalid || undefined}
       className={cn(
-        "peer flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-border-strong bg-surface shadow-2xs outline-none",
+        "peer flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-border-strong bg-surface outline-none",
         "transition-[background-color,border-color,box-shadow] duration-150",
         "focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50",
         "data-[state=checked]:border-brand data-[state=checked]:bg-brand data-[state=checked]:text-brand-foreground",

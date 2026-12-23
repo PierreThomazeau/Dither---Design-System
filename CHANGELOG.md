@@ -5,6 +5,13 @@
 - Companion: new `mode`. `"dither"`, the default, sets the whole 3D volume in the system dot: body, screen, face and shadow. A status recolours the dots one by one, and a finished answer sends the signature colours up the body. `"material"` keeps the lit bodies (glass, chrome, ceramic…). Click the companion to switch; setting `material` still shows that material.
 - Showcase: the assistant lives in Atlas Copilot only, on its home and in its chats. The side panel assistant, its button in the top bar and the companion that popped up in a corner are gone from the other screens; "Ask Copilot" now opens the Atlas home.
 
+## 0.11.1 · 2026-12-23
+
+- No shadow on what rests on the page: cards, alerts, tables, blocks, charts, fields and choices keep only their 1px border.
+- Softer shadows on what floats (menus, popovers, toasts, tooltips, dialogs, sheets, drawers): wider and lighter, 5 to 8 % instead of 10 %. The active tab keeps a faint one.
+- The `shadow-*` tokens keep their names; every step of the scale is lighter. Focus rings do not change.
+- Showcase sidebar: the current page is marked by a grey fill instead of a white one with a shadow.
+
 ## 0.11.0 · 2026-12-23
 
 The showcase becomes three connected products instead of a set of separate screens.

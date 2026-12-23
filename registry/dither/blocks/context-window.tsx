@@ -23,7 +23,7 @@ const compact = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`)
 function ContextWindow({ max, segments, title = "Context window", className, ...props }: ContextWindowProps) {
   const used = segments.reduce((sum, s) => sum + s.tokens, 0);
   return (
-    <div data-slot="context-window" className={cn("flex w-full max-w-xs flex-col gap-3 rounded-field border bg-surface p-4 shadow-xs", className)} {...props}>
+    <div data-slot="context-window" className={cn("flex w-full max-w-xs flex-col gap-3 rounded-field border bg-surface p-4", className)} {...props}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-sm font-medium">{title}</span>
         <span className="font-mono text-xs text-muted-foreground tabular">
