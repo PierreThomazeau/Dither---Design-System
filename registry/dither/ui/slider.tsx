@@ -30,7 +30,7 @@ function Slider({ className, defaultValue, value, min = 0, max = 100, "aria-labe
         <SliderPrimitive.Thumb
           key={i}
           aria-label={values.length > 1 ? `${ariaLabel ? `${ariaLabel} ` : ""}${i === 0 ? "minimum" : "maximum"}` : (ariaLabel ?? "Value")}
-          className="block size-5 shrink-0 rounded-full border bg-surface shadow-xs outline-none transition-[scale,box-shadow] duration-(--duration-liquid) ease-(--ease-liquid) hover:scale-110 focus-visible:shadow-focus active:scale-95 disabled:pointer-events-none"
+          className="block size-5 shrink-0 rounded-full border bg-surface outline-none transition-[scale,box-shadow] duration-(--duration-liquid) ease-(--ease-liquid) hover:scale-110 focus-visible:shadow-focus active:scale-95 disabled:pointer-events-none"
         />
       ))}
     </SliderPrimitive.Root>

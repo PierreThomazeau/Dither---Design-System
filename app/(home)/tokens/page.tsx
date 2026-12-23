@@ -30,14 +30,14 @@ function Section({ id, title, description, children }: { id: string; title: stri
 function Inset({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className="rounded-surface bg-background-muted p-1">
-      <div className={cn("rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-6 shadow-xs", className)}>{children}</div>
+      <div className={cn("rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-6", className)}>{children}</div>
     </div>
   );
 }
 
 function ColorPanel({ mode }: { mode: Mode }) {
   return (
-    <div className={cn(mode, "rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 text-foreground shadow-xs")}>
+    <div className={cn(mode, "rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 text-foreground")}>
       <p className="mb-3 text-xs font-medium text-muted-foreground capitalize">{mode}</p>
       <ul className="grid gap-1">
         {colorEntries.map(([name, value]) => (
@@ -196,7 +196,7 @@ export default function TokensPage() {
         <div className="rounded-surface bg-background-muted p-1">
           <div className="grid gap-1 md:grid-cols-2">
             {(["light", "dark"] as const).map((mode) => (
-              <div key={mode} className={cn(mode, "grid grid-cols-2 gap-3 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 text-foreground shadow-xs")}>
+              <div key={mode} className={cn(mode, "grid grid-cols-2 gap-3 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 text-foreground")}>
                 {(["cloud", "scatter", "halo", "flow"] as const).map((shape) => (
                   <figure key={shape} className="flex flex-col gap-1.5">
                     <div className="relative h-28 overflow-hidden rounded-control-min border">

@@ -84,7 +84,7 @@ export function AgentsView() {
       <ul className="grid gap-4 @2xl:grid-cols-2">
         {AGENTS.map((a) => (
           <li key={a.id} className="flex flex-col gap-1 rounded-surface bg-background-muted p-1">
-            <div className="flex flex-1 flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4 shadow-xs">
+            <div className="flex flex-1 flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-4">
               <div className="flex items-start gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-full border"><Icon icon={a.icon} /></span>
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">

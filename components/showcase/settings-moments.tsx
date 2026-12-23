@@ -50,7 +50,7 @@ export function ApiKeys() {
     <div className="flex flex-col gap-2">
       {state.map((k) => (
         <Disintegrate key={k.id} gone={k.gone} reassemble={k.back}>
-          <div className="flex items-center gap-3 rounded-field border bg-surface py-2 pr-2 pl-3.5 shadow-xs">
+          <div className="flex items-center gap-3 rounded-field border bg-surface py-2 pr-2 pl-3.5">
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-center gap-2 text-sm font-medium">
                 {k.name}

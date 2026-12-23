@@ -30,7 +30,7 @@ function InsetPanel({ title, subtitle, children }: { title: string; subtitle: st
         <h2 className="text-sm font-semibold">{title}</h2>
         <p className="text-xs text-muted-foreground">{subtitle}</p>
       </div>
-      <div className="flex flex-col gap-2 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-3 shadow-xs">{children}</div>
+      <div className="flex flex-col gap-2 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-3">{children}</div>
     </section>
   );
 }
@@ -52,7 +52,7 @@ export default function CopilotChatPage() {
           <Message from="assistant" meta="Copilot · 9:41">
             <CompanionAnchor size={72} className="-mb-1" />
             <ReasoningBlock label="Thought for 9 seconds">Pulled open tasks from the Checkout board, grouped review items by squad, then ranked risks by blocked specs and capacity.</ReasoningBlock>
-            <div className="w-full rounded-field border bg-surface p-3 shadow-xs">
+            <div className="w-full rounded-field border bg-surface p-3">
               <p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Icon icon={SparklesIcon} size={12} />
                 Worked for 38 s · 4 tools
@@ -96,7 +96,7 @@ export default function CopilotChatPage() {
             <SourceCard index={2} icon={<Icon icon={File02Icon} />} title="critique-notes-w46.pdf" meta="Uploaded by you" className="max-w-none" />
             <SourceCard index={3} title="Checkout flows" meta="Design file · 24 frames" className="max-w-none" />
           </InsetPanel>
-          <section className="relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-4 shadow-xs">
+          <section className="relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-4">
             <AiGlow direction="to-b" className="bottom-1/2" />
             <span className="flex size-8 items-center justify-center rounded-control border bg-surface">
               <Icon icon={SparklesIcon} />

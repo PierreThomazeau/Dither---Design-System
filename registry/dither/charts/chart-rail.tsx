@@ -82,7 +82,7 @@ export function ChartRail({ items, min, max, step = 1, format = (n) => `${n}`, s
             className="group/handle absolute -top-4 flex h-14 w-8 -translate-x-1/2 cursor-grab touch-none flex-col items-center outline-none select-none data-dragging:cursor-grabbing data-selected:z-10"
             style={{ left: `${pct(item.value)}%` }}
           >
-            <span className="mt-1.5 size-5 shrink-0 rounded-full border bg-surface p-[5px] shadow-xs transition-[scale] duration-(--duration-liquid) ease-(--ease-liquid) group-hover/handle:scale-110 group-focus-visible/handle:shadow-focus group-data-dragging/handle:scale-125">
+            <span className="mt-1.5 size-5 shrink-0 rounded-full border bg-surface p-[5px] transition-[scale] duration-(--duration-liquid) ease-(--ease-liquid) group-hover/handle:scale-110 group-focus-visible/handle:shadow-focus group-data-dragging/handle:scale-125">
               <span className={cn("block size-full rounded-full", on ? "bg-chart-1" : "bg-foreground")} />
             </span>
             <span className={cn("mt-1 font-mono text-[11px] leading-4 whitespace-nowrap tabular", on ? "text-chart-1-ink" : "text-muted-foreground opacity-0 group-hover/handle:opacity-100")}>

@@ -8,11 +8,11 @@ export default function TabsDemo() {
         <TabsTrigger value="reports">Reports</TabsTrigger>
         <TabsTrigger value="settings" disabled>Settings</TabsTrigger>
       </TabsList>
-      <TabsContent value="overview" className="rounded-surface border bg-surface p-4 shadow-xs">
+      <TabsContent value="overview" className="rounded-surface border bg-surface p-4">
         <p className="font-medium">Overview</p>
         <p className="text-muted-foreground">You have <span className="font-mono tabular">12</span> active projects and <span className="font-mono tabular">3</span> pending tasks.</p>
       </TabsContent>
-      <TabsContent value="reports" className="rounded-surface border bg-surface p-4 shadow-xs">4 reports scheduled.</TabsContent>
+      <TabsContent value="reports" className="rounded-surface border bg-surface p-4">4 reports scheduled.</TabsContent>
     </Tabs>
   );
 }

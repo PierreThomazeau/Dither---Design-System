@@ -15,7 +15,7 @@ function StarterPrompt({ icon, title, description, className, ...props }: Starte
       type="button"
       data-slot="starter-prompt"
       className={cn(
-        "flex w-full flex-col items-start gap-3 rounded-field border bg-surface p-4 text-left shadow-xs outline-none transition-colors hover:bg-hover focus-visible:shadow-focus",
+        "flex w-full flex-col items-start gap-3 rounded-field border bg-surface p-4 text-left outline-none transition-colors hover:bg-hover focus-visible:shadow-focus",
         className,
       )}
       {...props}

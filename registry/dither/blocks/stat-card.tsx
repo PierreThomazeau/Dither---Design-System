@@ -47,7 +47,7 @@ function StatCard({
     <div
       data-slot="stat-card"
       data-trend={trend}
-      className={cn("relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-4 shadow-xs", className)}
+      className={cn("relative isolate flex flex-col gap-3 overflow-hidden rounded-surface border bg-surface p-4", className)}
       {...props}
     >
       {variant === "gradient" && !sparkline ? (

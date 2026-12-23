@@ -21,7 +21,7 @@ function RadioGroupItem({ className, id, label, description, variant, placement,
       data-slot="radio-group-item"
       aria-invalid={invalid || undefined}
       className={cn(
-        "peer flex size-4 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface shadow-2xs outline-none",
+        "peer flex size-4 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface outline-none",
         "transition-[border-color,box-shadow] duration-150 focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50",
         "data-[state=checked]:border-brand data-[state=checked]:bg-brand",
         "aria-invalid:border-destructive aria-invalid:focus-visible:shadow-focus-destructive",

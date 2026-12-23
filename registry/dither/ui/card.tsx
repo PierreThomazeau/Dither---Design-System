@@ -6,14 +6,14 @@ import { cn } from "@/registry/dither/lib/utils";
 
 /**
  * Card.
- * - default: a surface panel (border, shadow-xs, rounded-surface).
+ * - default: a surface panel (border, no shadow, rounded-surface).
  * - inset (grammar 2, the Dither signature): a muted shell with p-1 holding the header,
  *   and an inner surface panel (<CardInset>) for the content.
  */
 const cardVariants = cva("group/card flex flex-col text-foreground", {
   variants: {
     variant: {
-      default: "rounded-surface border bg-surface shadow-xs",
+      default: "rounded-surface border bg-surface",
       inset: "rounded-surface bg-background-muted p-1",
     },
     size: {
@@ -134,7 +134,7 @@ function CardInset({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-inset"
       className={cn(
-        "flex flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-5 shadow-xs",
+        "flex flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-5",
         "group-data-[size=sm]/card:p-4",
         className,
       )}

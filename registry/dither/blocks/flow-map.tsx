@@ -327,7 +327,7 @@ export function FlowNode({ id, x, y, label, fixed = false, className, children, 
         move(pos, by[0], by[1]);
       }}
       className={cn(
-        "absolute rounded-field border bg-surface p-3 shadow-xs outline-none focus-visible:shadow-focus",
+        "absolute rounded-field border bg-surface p-3 outline-none focus-visible:shadow-focus",
         !fixed && "cursor-grab touch-none select-none data-held:z-10 data-held:cursor-grabbing data-held:border-border-strong",
         className,
       )}

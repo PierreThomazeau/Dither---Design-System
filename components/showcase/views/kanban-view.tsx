@@ -117,7 +117,7 @@ function Board({ tasks, selected, onOpen }: { tasks: Task[]; selected?: string; 
 
 function List({ tasks, onOpen }: { tasks: Task[]; onOpen: (id: string) => void }) {
   return (
-    <div className="min-w-0 rounded-surface border bg-surface p-2 shadow-xs">
+    <div className="min-w-0 rounded-surface border bg-surface p-2">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -156,7 +156,7 @@ const at = (day: number) => `${((day - FROM) / (TO - FROM)) * 100}%`;
 
 function Schedule({ tasks, onOpen }: { tasks: Task[]; onOpen: (id: string) => void }) {
   return (
-    <div className="overflow-x-auto rounded-surface border bg-surface p-5 shadow-xs">
+    <div className="overflow-x-auto rounded-surface border bg-surface p-5">
       <div className="relative min-w-3xl">
         <div className="relative ml-56 h-6 font-mono text-xs text-muted-foreground">
           {[9, 16, 23, 30, 37].map((d) => <span key={d} className="absolute -translate-x-1/2" style={{ left: at(d) }}>{dayLabel(d)}</span>)}

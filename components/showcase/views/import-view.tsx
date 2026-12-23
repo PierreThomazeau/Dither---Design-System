@@ -91,7 +91,7 @@ export function ImportView() {
       </ol>
 
       {step === 0 ? (
-        <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5 shadow-xs">
+        <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5">
           <h2 className="text-base font-semibold tracking-tight">Choose a CSV export</h2>
           <button
             type="button"
@@ -111,7 +111,7 @@ export function ImportView() {
       ) : null}
 
       {step === 1 ? (
-        <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5 shadow-xs">
+        <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-base font-semibold tracking-tight">Map columns</h2>
             <span className="text-sm text-muted-foreground">4 of 4 matched</span>
@@ -147,7 +147,7 @@ export function ImportView() {
       ) : null}
 
       {step === 2 ? (
-        <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5 shadow-xs">
+        <section className="flex flex-col gap-4 rounded-surface border bg-surface p-5">
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-base font-semibold tracking-tight">{phase === "done" ? "Imported" : "Importing transactions"}</h2>
             <span className="font-mono text-sm text-muted-foreground tabular">

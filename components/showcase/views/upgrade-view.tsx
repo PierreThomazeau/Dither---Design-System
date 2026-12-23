@@ -30,7 +30,7 @@ export function UpgradeView() {
   if (state === "paid")
     return (
       <DitherDevelop ready duration={1500} className="mx-auto w-full max-w-lg">
-        <section className="flex flex-col gap-5 rounded-surface border bg-surface p-6 shadow-xs">
+        <section className="flex flex-col gap-5 rounded-surface border bg-surface p-6">
           <span className="flex size-10 items-center justify-center rounded-full bg-positive/10 text-positive-ink">
             <Icon icon={CheckmarkCircle02Icon} />
           </span>
@@ -94,7 +94,7 @@ export function UpgradeView() {
         </section>
       </div>
       <aside className="flex flex-col gap-1 self-start rounded-surface bg-background-muted p-1">
-        <div className="flex flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-5 shadow-xs">
+        <div className="flex flex-col gap-4 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-5">
           <h2 className="text-sm font-semibold">Summary</h2>
           <dl className="grid grid-cols-2 gap-y-2 text-sm">
             <dt className="text-muted-foreground">{PLANS[plan].label} × {seats[0]}</dt>

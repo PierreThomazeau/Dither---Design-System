@@ -190,7 +190,7 @@ export function InvoicesView({ view }: { view?: "overdue" | "enterprise" }) {
         <SearchField value={query} onValueChange={(v) => { setQuery(v); setPage(0); }} label="Search invoices" className="ml-auto max-w-56" />
         <PeriodMenu label="Sort by" value={sort} options={SORTS} onValueChange={setSort} />
       </div>
-      <div className="min-w-0 rounded-surface border bg-surface p-2 shadow-xs">
+      <div className="min-w-0 rounded-surface border bg-surface p-2">
         {rows.length ? (
           <Table>
             <TableHeader>
