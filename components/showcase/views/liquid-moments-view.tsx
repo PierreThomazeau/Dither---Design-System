@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { flushSync } from "react-dom";
 import { ArrowLeft01Icon, ArrowUp02Icon, Notification01Icon } from "@hugeicons/core-free-icons";
 
+import { AllScreensLink } from "@/components/showcase/page-transition";
 import { createToaster, GlassToaster } from "@/registry/dither/lib/liquid-glass/glass-toast";
 import { Icon } from "@/registry/dither/lib/icon";
 import { pixelRipple } from "@/registry/dither/lib/pixel-moments";
@@ -85,9 +85,9 @@ export function LiquidMomentsView() {
   return (
     <main className="min-h-dvh bg-background px-4 py-10 md:px-10">
       <div className="mx-auto flex max-w-5xl flex-col gap-8">
-        <Link href="/showcase" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <AllScreensLink className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <Icon icon={ArrowLeft01Icon} /> Showcase
-        </Link>
+        </AllScreensLink>
         <header className="flex flex-col gap-2">
           <h1 className="text-3xl font-semibold tracking-tight">Liquid moments</h1>
           <p className="max-w-2xl text-muted-foreground">

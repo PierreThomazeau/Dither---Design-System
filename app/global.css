@@ -10,6 +10,8 @@
 @import "../styles/density.css";
 @import "../styles/inks.css";
 @import "../styles/frost.css";
+@import "../styles/page-front.css";
+@import "../styles/page-transition.css";
 
 /* `dark:` applies under .dark, except inside a forced .light scope (docs previews). */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));

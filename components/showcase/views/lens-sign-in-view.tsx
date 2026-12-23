@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 
+import { AllScreensLink } from "@/components/showcase/page-transition";
 import { LogoMark } from "@/components/site/logo";
 import { SignInView } from "@/components/showcase/views/sign-in-view";
 import { LensGate } from "@/registry/dither/blocks/lens-gate";
@@ -18,12 +18,12 @@ export function LensSignInView() {
         <SignInView key={run} />
       </LensGate>
       <header className="pointer-events-none absolute inset-x-0 top-0 flex h-16 items-center justify-between px-6 *:pointer-events-auto">
-        <Link href="/showcase" className="flex items-center gap-2 rounded-full text-sm font-semibold outline-none focus-visible:shadow-focus">
+        <AllScreensLink className="flex items-center gap-2 rounded-full text-sm font-semibold outline-none focus-visible:shadow-focus">
           <span className="flex size-7 items-center justify-center rounded-full bg-foreground text-background">
             <LogoMark className="size-3.5" />
           </span>
           Northwind Studio
-        </Link>
+        </AllScreensLink>
         {open ? (
           <Button
             variant="outline"

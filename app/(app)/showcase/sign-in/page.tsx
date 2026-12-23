@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
+import { AllScreensLink } from "@/components/showcase/page-transition";
 import { LogoMark } from "@/components/site/logo";
 import { photoSrc } from "@/components/site/photos";
 import { SignInView } from "@/components/showcase/views/sign-in-view";
@@ -25,12 +25,12 @@ export default function SignInPage() {
           className="light absolute inset-y-0 left-0 w-full min-w-[86dvh]"
         />
         <div className="relative flex h-full flex-col justify-between p-10 text-white">
-          <Link href="/showcase" className="flex items-center gap-2 text-sm font-semibold">
+          <AllScreensLink className="flex items-center gap-2 text-sm font-semibold">
             <span className="flex size-7 items-center justify-center rounded-full bg-white text-black">
               <LogoMark className="size-3.5" />
             </span>
             Northwind Studio
-          </Link>
+          </AllScreensLink>
           <blockquote className="flex max-w-md flex-col gap-3">
             <p className="text-2xl leading-snug font-semibold tracking-tight">“Our delivery reviews went from two hours to twenty minutes.”</p>
             <footer className="text-sm text-white/80">Inès Tanaka · Product lead</footer>

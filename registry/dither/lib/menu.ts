@@ -14,7 +14,7 @@ export const menuItemClass = [
   "data-[variant=destructive]:text-destructive-ink data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:data-[highlighted]:bg-destructive/10 data-[variant=destructive]:[&_svg]:text-destructive-ink",
 ].join(" ");
 
-export const menuLabelClass = "px-3 pt-2 pb-1 font-mono text-xs text-muted-foreground uppercase";
+export const menuLabelClass = "px-3 pt-2 pb-1 text-xs text-muted-foreground";
 
 export const menuSeparatorClass = "-mx-1 my-1 h-px bg-border";
 
