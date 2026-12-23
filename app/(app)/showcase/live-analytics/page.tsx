@@ -32,7 +32,7 @@ const pages = [
 export default function LiveAnalytics() {
   return (
     <AppShell {...lumen("Live")} breadcrumb={["Analytics", "Live"]}>
-      <AnnouncementBar variant="promo" icon={<Icon icon={SparklesIcon} />} action={<a href="#">See what’s new →</a>} className="rounded-t-[calc(var(--radius-body)-1px)]">
+      <AnnouncementBar variant="promo" icon={<Icon icon={SparklesIcon} />} action={<a href="#">See what’s new →</a>} className="mt-1">
         Live analytics now refreshes every 5 seconds.
       </AnnouncementBar>
       <div className="flex flex-col gap-5 p-5 md:p-6">
@@ -43,7 +43,7 @@ export default function LiveAnalytics() {
               <span className="font-heading text-5xl leading-none font-semibold tracking-tight tabular">1,284</span>
               <Badge variant="positive">+12% vs 1 h ago</Badge>
             </div>
-            <Sparkline data={[820, 880, 910, 940, 1010, 1080, 1060, 1150, 1190, 1240, 1220, 1284]} dither className="h-16 text-chart-1" label="Visitors, rising over the last hour" />
+            <Sparkline data={[820, 880, 910, 940, 1010, 1080, 1060, 1150, 1190, 1240, 1220, 1284]} className="h-16 text-chart-1" label="Visitors, rising over the last hour" />
           </Panel>
           <Panel title="Site health" subtitle="Uptime, errors and latency">
             <div className="flex flex-wrap items-end justify-around gap-4">

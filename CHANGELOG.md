@@ -1,10 +1,23 @@
 # Changelog
 
-## 0.9.1 · 2026-12-23
+## 0.9.3 · 2026-12-23
 
 - Showcase Sign in: the green leaves fill the screen, and the sign-in card floats in the middle in frost. The quote is gone, so no text sits on the picture.
 - On frost, error text uses its own ink and keeps 4.5:1 over any colour (`pnpm qa:frost` checks it).
 - Photos and Materials rules: a sign-in screen is the one place where a picture may fill the screen, behind a single frosted card.
+
+## 0.9.2 · 2026-12-23
+
+- Announcement Bar: a compact rounded pill on a neutral surface, centred and as wide as its message, instead of a full-width block of colour. Only the icon takes the colour of the variant. The `variant`, `icon`, `action` and `dismissible` props do not change.
+
+## 0.9.1 · 2026-12-23
+
+More organic curves, and a single layer of dither.
+
+- Dither under curves: dots scattered like grain instead of a woven matrix, so a density fades without bands or steps. The solid part closes one dot at a time.
+- Carryover: the events make one surface with one texture instead of stacked ones. Soft rise, round peak, loose edge. `carried` follows the same curve: the half-life still holds, the fall starts slower.
+- Sparkline and Stat Card: a smooth line with only its own dither. The grey texture behind it is gone (`dither` is deprecated), and the `gradient` corner is skipped when there is a sparkline.
+- Stacked Area and Combo: smooth lines.
 
 ## 0.9.0 · 2026-12-22
 

@@ -1,6 +1,6 @@
 ---
 title: Announcement Bar
-description: "Full-width banner above the app header, for launches, promos and incidents."
+description: "Compact rounded banner, centred at the top of a page, for launches, promos and incidents."
 status: stable
 variants: 3
 props: 5
@@ -27,6 +27,8 @@ import { AnnouncementBar } from "@/components/blocks/announcement-bar";
 
 <TypeTable type={{"variant": {"type": "\"info\" | \"promo\" | \"warning\"", "default": "\"info\""}, "icon": {"type": "ReactNode"}, "action": {"type": "ReactNode"}, "dismissible": {"type": "boolean", "default": "true"}, "onDismiss": {"type": "() => void"}}} />
 
-## Examples
+## Guidelines
 
-See the preview above.
+- The bar takes the width of its message and keeps a margin on small screens, where the text wraps.
+- The surface stays neutral. Only the icon takes the colour of the variant, so the bar never competes with the primary action.
+- One bar at a time, with one short sentence and one link.

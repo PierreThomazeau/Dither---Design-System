@@ -1,6 +1,6 @@
 ---
 title: Stat Card
-description: "KPI card: label, big value, mono delta and caption, sparkline over dither."
+description: "KPI card: label, big value, mono delta and caption, sparkline with dither under it."
 status: stable
 variants: 3
 props: 8
@@ -29,7 +29,7 @@ import { StatCard } from "@/components/blocks/stat-card";
 
 ### Gradient
 
-A dither corner fades in from the top right.
+A dither corner fades in from the top right. It is left out when the card has a sparkline: one layer of dither per card.
 
 <ComponentPreview name="stat-card-gradient" />
 
