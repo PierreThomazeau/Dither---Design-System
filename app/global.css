@@ -56,6 +56,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* A picture that fills the screen reaches the edge: no strip kept for a scrollbar. */
+html:has([data-full-bleed]) {
+  scrollbar-gutter: auto;
+}
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;

@@ -7,6 +7,7 @@ import { DitherDevelop } from "@/registry/dither/lib/dither-develop";
 import { Icon } from "@/registry/dither/lib/icon";
 import { MomentSweep } from "@/registry/dither/lib/moment-sweep";
 import { emitMoment } from "@/registry/dither/lib/moments";
+import { cn } from "@/registry/dither/lib/utils";
 import { Avatar, AvatarFallback } from "@/registry/dither/ui/avatar";
 import { Button } from "@/registry/dither/ui/button";
 import { Field, FieldControl, FieldLabel } from "@/registry/dither/ui/field";
@@ -18,8 +19,9 @@ const WORKSPACES = [
   { name: "Lumen Finance", role: "Viewer", initials: "LF" },
 ];
 
-/** Sign-in: email → one-time code → success (sweep + the workspace list develops). "000000" shows the error. */
-export function SignInView() {
+/** Sign-in: email → one-time code → success (sweep + the workspace list develops). "000000" shows the error.
+ * `frost`: one frosted panel, for a card that floats on an image. */
+export function SignInView({ frost = false }: { frost?: boolean }) {
   const [step, setStep] = React.useState<"email" | "code" | "verifying" | "done">("email");
   const [email, setEmail] = React.useState("lea@northwind.studio");
   const [error, setError] = React.useState<string>();
@@ -44,9 +46,9 @@ export function SignInView() {
   };
 
   return (
-    <div className="relative isolate flex w-full max-w-sm flex-col gap-1 overflow-hidden rounded-surface bg-background-muted p-1">
+    <div className={cn("relative isolate flex w-full max-w-sm flex-col gap-1 overflow-hidden rounded-surface", frost ? "frost border shadow-xl" : "bg-background-muted p-1")}>
       <MomentSweep play={swept} direction="up" duration={1300} />
-      <div className="flex flex-col gap-6 rounded-[calc(var(--radius-surface)-4px)] border bg-surface p-6 shadow-xs">
+      <div className={cn("flex flex-col gap-6 p-6", !frost && "rounded-[calc(var(--radius-surface)-4px)] border bg-surface shadow-xs")}>
         {step === "email" ? (
           <form
             className="flex flex-col gap-5"
@@ -71,27 +73,29 @@ export function SignInView() {
             </Button>
           </form>
         ) : step === "done" ? (
-          <DitherDevelop ready duration={1500} className="flex flex-col gap-5">
-            <div className="flex flex-col gap-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight">Welcome back, Léa</h1>
-              <p className="text-sm text-muted-foreground">Choose a workspace to continue.</p>
+          <DitherDevelop ready duration={1500}>
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-col gap-1.5">
+                <h1 className="text-2xl font-semibold tracking-tight">Welcome back, Léa</h1>
+                <p className="text-sm text-muted-foreground">Choose a workspace to continue.</p>
+              </div>
+              <ul className="flex flex-col gap-2">
+                {WORKSPACES.map((w) => (
+                  <li key={w.name}>
+                    <button type="button" className="flex w-full items-center gap-3 rounded-field border p-3 text-left outline-none hover:bg-hover focus-visible:shadow-focus">
+                      <Avatar size="sm">
+                        <AvatarFallback className="bg-foreground text-primary-foreground">{w.initials}</AvatarFallback>
+                      </Avatar>
+                      <span className="flex flex-1 flex-col">
+                        <span className="text-sm font-medium">{w.name}</span>
+                        <span className="text-xs text-muted-foreground">{w.role}</span>
+                      </span>
+                      <Icon icon={ArrowRight01Icon} className="text-muted-foreground" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="flex flex-col gap-2">
-              {WORKSPACES.map((w) => (
-                <li key={w.name}>
-                  <button type="button" className="flex w-full items-center gap-3 rounded-field border p-3 text-left outline-none hover:bg-hover focus-visible:shadow-focus">
-                    <Avatar size="sm">
-                      <AvatarFallback className="bg-foreground text-primary-foreground">{w.initials}</AvatarFallback>
-                    </Avatar>
-                    <span className="flex flex-1 flex-col">
-                      <span className="text-sm font-medium">{w.name}</span>
-                      <span className="text-xs text-muted-foreground">{w.role}</span>
-                    </span>
-                    <Icon icon={ArrowRight01Icon} className="text-muted-foreground" />
-                  </button>
-                </li>
-              ))}
-            </ul>
           </DitherDevelop>
         ) : (
           <div className="flex flex-col gap-5">
