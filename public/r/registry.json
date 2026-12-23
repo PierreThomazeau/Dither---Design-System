@@ -388,6 +388,26 @@
       ]
     },
     {
+      "name": "reveal-group",
+      "type": "registry:ui",
+      "title": "Reveal Group",
+      "description": "A button group of icons where one title is open at a time: pointing at an icon opens its title and closes the other, in pixels.",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@dither/button-group",
+        "@dither/pixel-burst"
+      ],
+      "files": [
+        {
+          "path": "registry/dither/ui/reveal-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",

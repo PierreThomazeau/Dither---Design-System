@@ -16,7 +16,7 @@ import { DitherFill } from "@/registry/dither/lib/dither";
 import { Icon } from "@/registry/dither/lib/icon";
 import { Badge } from "@/registry/dither/ui/badge";
 import { Button } from "@/registry/dither/ui/button";
-import { ButtonGroup, ButtonGroupSeparator } from "@/registry/dither/ui/button-group";
+import { RevealGroup } from "@/registry/dither/ui/reveal-group";
 import { Switch } from "@/registry/dither/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/registry/dither/ui/tabs";
 
@@ -107,13 +107,14 @@ export default function HomePage() {
               <TabsTrigger value="month">Month</TabsTrigger>
             </TabsList>
           </Tabs>
-          <ButtonGroup aria-label="Report actions">
-            <Button variant="ghost" size="sm"><Icon icon={Share08Icon} />Share</Button>
-            <ButtonGroupSeparator />
-            <Button variant="ghost" size="sm"><Icon icon={Copy01Icon} />Duplicate</Button>
-            <ButtonGroupSeparator />
-            <Button variant="ghost" size="sm"><Icon icon={Archive02Icon} />Archive</Button>
-          </ButtonGroup>
+          <RevealGroup
+            aria-label="Report actions"
+            items={[
+              { id: "share", label: "Share", icon: <Icon icon={Share08Icon} /> },
+              { id: "duplicate", label: "Duplicate", icon: <Icon icon={Copy01Icon} /> },
+              { id: "archive", label: "Archive", icon: <Icon icon={Archive02Icon} /> },
+            ]}
+          />
           <div className="flex flex-wrap gap-2">
             <Button>Save changes</Button>
             <Button variant="outline">Cancel</Button>
